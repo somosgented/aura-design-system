@@ -1,0 +1,1791 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Emberwell · Describe it and it gets built</title>
+  <link rel="stylesheet" href="/aura/main.css">
+  <link rel="stylesheet" href="theme.css">
+  <script>
+    (() => {
+      const root = document.documentElement;
+      const choice = new URLSearchParams(location.search).get("appearance");
+      const scheme = matchMedia("(prefers-color-scheme: dark)");
+      const motion = matchMedia("(prefers-reduced-motion: no-preference)");
+      root.dataset.appearance = ["light", "dark"].includes(choice) ? choice : "system";
+      function applyAppearance() {
+        const mode = root.dataset.appearance === "system" ? (scheme.matches ? "dark" : "light") : root.dataset.appearance;
+        root.classList.toggle("light", mode === "light");
+        root.classList.toggle("dark", mode === "dark");
+        root.style.colorScheme = mode;
+      }
+      function applyMotion() {
+        root.classList.toggle("motion", motion.matches);
+      }
+      applyAppearance();
+      applyMotion();
+      scheme.addEventListener("change", applyAppearance);
+      motion.addEventListener("change", applyMotion);
+      document.addEventListener("appearancechange", applyAppearance);
+    })();
+  </script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    html { background: var(--canvas); }
+    body.ew {
+      --gutter: 53px;
+      --section: 80px;
+      --heading-pad: 28px;
+      --fade-solid: 15%;
+      --fade-clear: 44%;
+      --aura-link: var(--focus);
+      --aura-outline: 2px solid var(--focus);
+      --aura-input-bg: var(--card);
+      margin: 0;
+      min-width: 0;
+      overflow-x: visible;
+      background: var(--canvas);
+      color: var(--ink);
+      font: 400 16px/24px var(--aura-font-stack);
+      -webkit-font-smoothing: antialiased;
+    }
+    html.dark body.ew { --fade-solid: 30%; --fade-clear: 54%; }
+    .ew :where(main, section, article, form, div, li, figure, nav, label, fieldset, dl) { min-width: 0; }
+    .ew :is(h1, h2, h3, h4, p, ul, ol, figure, dl, dd, fieldset, blockquote) { margin: 0; }
+    .ew :is(ul, ol) { padding: 0; list-style: none; }
+    .ew :is(h1, h2, h3, h4) {
+      font-family: var(--aura-font-display);
+      font-weight: 600;
+      letter-spacing: -0.03em;
+      color: inherit;
+      text-wrap: balance;
+    }
+    .ew p { font: inherit; color: inherit; }
+    .ew :is(a, button, input, select, textarea) { font-family: inherit; }
+    .ew a, .ew a:visited { color: inherit; text-decoration: none; }
+    .ew button { cursor: pointer; font: 400 14px/20px var(--aura-font-label); letter-spacing: normal; color: inherit; }
+    .ew svg { display: block; }
+    .ew .icon { width: 18px; height: 18px; flex: none; }
+    .ew .symbol-bank { position: absolute; width: 0; height: 0; overflow: hidden; pointer-events: none; }
+    .ew [hidden] { display: none !important; }
+    .ew .sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
+    .ew .wrap { width: min(calc(100% - var(--gutter) * 2), 1174px); margin-inline: auto; }
+    .ew :focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+    .ew :is(.launch, .footer, .slide) :focus-visible { outline-color: var(--on-dark); box-shadow: 0 0 0 5px var(--photo-scrim); }
+    .ew .slide:not(.is-open) .slide-tab:focus-visible { outline-offset: -4px; }
+    .ew .prompt-card :focus-visible, .ew .slide .pill:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; box-shadow: none; }
+    .ew .slide .pill:focus-visible { outline-color: var(--on-dark); box-shadow: 0 0 0 5px var(--photo-scrim); }
+    .ew .skip {
+      position: fixed;
+      inset: 8px auto auto 8px;
+      z-index: 50;
+      transform: translateY(calc(-100% - 20px));
+      border-radius: 9999px;
+      padding: 10px 20px;
+      color: var(--on-primary);
+      background: var(--primary);
+    }
+    .ew .skip:focus { transform: none; }
+    .ew .skip:visited { color: var(--on-primary); }
+
+    .ew .mark {
+      display: inline-block;
+      flex: none;
+      width: 15px;
+      height: 15px;
+      margin: 3px;
+      border-radius: 0 50% 50% 50%;
+      transform: rotate(45deg);
+      background:
+        radial-gradient(circle at 62% 62%, color-mix(in oklch, var(--on-dark) 42%, transparent), transparent 42%),
+        linear-gradient(135deg, var(--glow-orange), var(--glow-coral) 34%, var(--glow-magenta) 62%, var(--glow-violet));
+    }
+    .ew .mark--lg { width: 26px; height: 26px; margin: 5px; }
+    .ew .mark--xl { width: 34px; height: 34px; margin: 7px; }
+
+    .ew .pill {
+      display: inline-flex;
+      flex: none;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      height: 42px;
+      min-height: 0;
+      padding: 0 20px;
+      border: 1px solid var(--primary);
+      border-radius: 9999px;
+      background-color: var(--primary);
+      background-image: linear-gradient(180deg, color-mix(in oklch, var(--on-primary) 14%, transparent), transparent 62%);
+      color: var(--on-primary);
+      font: 400 16px/20px var(--aura-font-label);
+      letter-spacing: normal;
+      white-space: nowrap;
+      box-shadow: 0 1px 2px var(--shadow), 0 6px 14px -8px var(--shadow);
+      transition: none;
+    }
+    .ew a.pill:visited { color: var(--on-primary); }
+    .ew .pill.solid:hover { background-color: var(--primary-hover); }
+    .ew .pill.ghost, .ew a.pill.ghost:visited {
+      border-color: var(--control-line);
+      background-color: var(--card);
+      background-image: linear-gradient(180deg, var(--card), color-mix(in oklch, var(--card) 92%, var(--ink)));
+      color: var(--ink);
+    }
+    .ew .pill.ghost:hover { background-color: var(--surface); background-image: none; }
+    .ew .pill.sm { height: 32px; padding: 0 16px; font-size: 14px; }
+    .ew .round {
+      display: inline-grid;
+      place-items: center;
+      flex: none;
+      width: 32px;
+      height: 32px;
+      padding: 0;
+      border: 1px solid var(--control-line);
+      border-radius: 50%;
+      background: color-mix(in oklch, var(--card) 80%, transparent);
+      color: var(--ink);
+    }
+    .ew .round:hover { background: var(--surface); }
+    .ew .round.bare { border: 0; background: transparent; }
+    .ew .round.bare:hover { background: var(--surface); }
+    .ew .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+
+    .ew .mast {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      height: 56px;
+      background: color-mix(in oklch, var(--canvas) 86%, transparent);
+      backdrop-filter: blur(12px);
+    }
+    .ew .nav-row {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: 16px;
+      height: 56px;
+    }
+    .ew .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      justify-self: start;
+      color: var(--ink);
+      font: 600 21px/24px var(--aura-font-display);
+      letter-spacing: -0.04em;
+      border-radius: 4px;
+    }
+    .ew a.brand:visited { color: var(--ink); }
+    .ew .primary-nav { display: flex; align-items: center; }
+    .ew .nav-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      height: 32px;
+      padding: 0 12px;
+      border: 0;
+      border-radius: 9999px;
+      background: transparent;
+      color: color-mix(in oklch, var(--ink) 90%, var(--muted));
+      font: 400 14px/21px var(--aura-font-label);
+      white-space: nowrap;
+    }
+    .ew .nav-link:hover { background: color-mix(in oklch, var(--ink) 6%, transparent); }
+    .ew .nav-link .icon { width: 14px; height: 14px; }
+    .ew .nav-link[aria-expanded="true"] .icon { transform: rotate(180deg); }
+    .ew .drop { position: relative; }
+    .ew .flyout {
+      position: absolute;
+      top: calc(100% + 10px);
+      left: 0;
+      width: 360px;
+      padding: 8px;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      background: var(--card);
+      color: var(--ink);
+      box-shadow: 0 24px 48px -16px var(--shadow), 0 2px 8px -2px var(--shadow);
+    }
+    .ew .flyout-list a { display: grid; gap: 2px; padding: 10px 12px; border-radius: 10px; font: 500 14px/20px var(--aura-font-label); }
+    .ew .flyout-list a:hover { background: var(--surface); }
+    .ew .flyout-list small { color: var(--muted); font: 400 13px/18px var(--aura-font-stack); }
+    .ew .mast-actions { display: flex; align-items: center; gap: 13px; justify-self: end; }
+    .ew .menu-btn { display: none; width: 36px; height: 36px; background: var(--card); }
+    .ew .menu-btn .icon { width: 18px; height: 18px; }
+    .ew dialog.drawer {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      max-width: none;
+      max-height: none;
+      margin: 0;
+      padding: 12px 16px 24px;
+      border: 0;
+      border-radius: 0;
+      background: var(--canvas);
+      color: var(--ink);
+      overflow-y: auto;
+      overscroll-behavior: contain;
+    }
+    .ew dialog.drawer[open] { display: flex; flex-direction: column; align-items: stretch; justify-content: flex-start; gap: 8px; }
+    .ew dialog.drawer::backdrop { background: color-mix(in oklch, var(--ink) 30%, transparent); }
+    .ew.drawer-open { overflow-y: hidden; }
+    .ew .drawer-head { display: flex; align-items: center; justify-content: space-between; height: 40px; margin-bottom: 16px; }
+    .ew .drawer-head .round { width: 36px; height: 36px; }
+    .ew .drawer-nav h2 { margin: 20px 0 4px; color: var(--muted); font: 500 14px/20px var(--aura-font-label); letter-spacing: normal; }
+    .ew .drawer-nav a { display: block; padding: 10px 0; font: 500 22px/28px var(--aura-font-display); letter-spacing: -0.02em; border-radius: 6px; }
+    .ew .drawer-nav li + li { border-top: 1px solid var(--line); }
+    .ew .drawer-actions { display: grid; gap: 10px; margin-top: auto; padding-top: 28px; }
+    .ew .drawer-actions .pill { width: 100%; height: 48px; }
+
+    .ew .hero { position: relative; padding: 0 8px; }
+    .ew .field {
+      position: relative;
+      isolation: isolate;
+      display: grid;
+      justify-items: center;
+      align-content: start;
+      height: 736px;
+      padding: 201px 12px 120px;
+      border-radius: 0 0 12px 12px;
+      overflow: hidden;
+      text-align: center;
+      background-color: var(--canvas);
+      background-image:
+        linear-gradient(180deg, var(--canvas) 0 var(--fade-solid), color-mix(in oklch, var(--canvas) 72%, transparent) calc(var(--fade-solid) + 11%), transparent var(--fade-clear)),
+        radial-gradient(ellipse var(--halo, 38% 14%) at 50% 37%, color-mix(in oklch, var(--canvas) 84%, transparent), transparent 100%),
+        radial-gradient(ellipse 13% 15% at 50% 64%, color-mix(in oklch, var(--glow-haze) 92%, transparent), color-mix(in oklch, var(--glow-haze) 40%, transparent) 55%, transparent 100%),
+        radial-gradient(ellipse 22% 42% at 50% 74%, color-mix(in oklch, var(--glow-sky) 86%, transparent), color-mix(in oklch, var(--glow-periwinkle) 46%, transparent) 50%, transparent 100%),
+        radial-gradient(ellipse 34% 30% at 14% 100%, color-mix(in oklch, var(--glow-coral) 70%, var(--glow-magenta)), color-mix(in oklch, var(--glow-magenta) 60%, transparent) 46%, transparent 100%),
+        radial-gradient(ellipse 34% 30% at 86% 100%, color-mix(in oklch, var(--glow-coral) 70%, var(--glow-magenta)), color-mix(in oklch, var(--glow-magenta) 60%, transparent) 46%, transparent 100%),
+        linear-gradient(180deg, var(--glow-sky) 30%, color-mix(in oklch, var(--glow-cobalt) 76%, var(--glow-sky)) 43%, var(--glow-cobalt) 51%, var(--glow-periwinkle) 62%, color-mix(in oklch, var(--glow-violet) 60%, var(--glow-pink)) 69%, var(--glow-pink) 79%, color-mix(in oklch, var(--glow-pink) 50%, var(--glow-magenta)) 90%, var(--glow-coral) 100%);
+    }
+    .ew .field h1 {
+      font-size: 52px;
+      line-height: 1;
+      letter-spacing: -0.04em;
+      color: var(--ink);
+    }
+    .ew .field .lede { margin-top: 10px; max-width: 64ch; color: var(--muted); font-size: 18px; line-height: 26px; }
+    .ew .field .prompt-card { margin-top: 36px; }
+
+    .ew .prompt-card {
+      position: relative;
+      width: min(660px, 100%);
+      border-radius: 28px;
+      background: var(--composer);
+      color: var(--composer-ink);
+      text-align: left;
+      box-shadow: 0 0 0 2px var(--composer-halo), 0 28px 64px -24px var(--shadow), 0 6px 16px -8px var(--shadow);
+    }
+    .ew .prompt-card textarea {
+      display: block;
+      width: 100%;
+      height: 98px;
+      margin: 0;
+      padding: 19px 20px 52px;
+      border: 1px solid var(--composer-line);
+      border-radius: 28px;
+      background: transparent;
+      color: inherit;
+      font: 400 16px/24px var(--aura-font-stack);
+      resize: none;
+    }
+    .ew .prompt-card textarea::placeholder { color: var(--muted); opacity: 1; }
+    .ew .prompt-tools {
+      position: absolute;
+      left: 12px;
+      right: 12px;
+      bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      pointer-events: none;
+    }
+    .ew .prompt-tools > * { pointer-events: auto; }
+    .ew .prompt-card .round { color: var(--composer-ink); }
+    .ew .prompt-card .round .icon { width: 16px; height: 16px; }
+    .ew .mode {
+      margin: 0 0 0 auto;
+      width: auto;
+      height: 32px;
+      padding: 0 30px 0 12px;
+      border: 1px solid var(--control-line);
+      border-radius: 9999px;
+      appearance: none;
+      background-color: transparent;
+      background-image: linear-gradient(45deg, transparent 49%, currentColor 50%), linear-gradient(135deg, currentColor 49%, transparent 50%);
+      background-position: right 17px center, right 12px center;
+      background-size: 5px 5px;
+      background-repeat: no-repeat;
+      color: var(--composer-ink);
+      font: 400 14px/20px var(--aura-font-label);
+      cursor: pointer;
+    }
+    .ew .mode option { color: var(--ink); background: var(--card); }
+
+    .ew .showcase { padding: var(--section) 0 60px; text-align: center; }
+    .ew .showcase h2 { padding: 0 var(--heading-pad); font-size: 44px; line-height: 1.2; letter-spacing: -0.04em; }
+    .ew .showcase .actions { justify-content: center; margin-top: 24px; }
+    .ew .reel { position: relative; height: 376px; margin-top: 32px; overflow: clip; }
+    .ew .reel-track { position: absolute; left: 50%; bottom: 0; display: flex; width: max-content; transform: translateX(-25%); }
+    .ew .reel-set { display: flex; align-items: flex-end; gap: 24px; padding-right: 24px; }
+    html.motion .ew .reel-track { animation: ew-reel 96s linear infinite; }
+    html.motion .ew .reel:hover .reel-track, html.motion .ew .showcase:has(.pause[aria-pressed="true"]) .reel-track { animation-play-state: paused; }
+    @keyframes ew-reel {
+      from { transform: translateX(-25%); }
+      to { transform: translateX(-75%); }
+    }
+    .ew .pause { display: none; margin: 20px var(--gutter) 0 auto; width: 36px; height: 36px; }
+    html.motion .ew .pause { display: grid; }
+    .ew .pause[aria-pressed="false"] .glyph-play, .ew .pause[aria-pressed="true"] .glyph-pause { display: none; }
+    .ew .shot { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; text-align: left; }
+    .ew .shot-col { display: flex; flex-direction: column; gap: 24px; }
+    .ew .bubble {
+      padding: 11px 14px;
+      border: 1px solid var(--line-soft);
+      border-radius: 18px;
+      background: var(--bubble);
+      color: var(--ink);
+      font: 400 12px/16px var(--aura-font-stack);
+      white-space: nowrap;
+      box-shadow: 0 1px 2px var(--shadow), 0 8px 18px -12px var(--shadow);
+    }
+    .ew .mock { position: relative; overflow: hidden; flex: none; }
+    .ew .bar { display: block; height: 6px; border-radius: 3px; background: currentColor; opacity: .85; }
+    .ew .bar.dim { opacity: .35; }
+    .ew .dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: currentColor; }
+    .ew .ava { flex: none; width: 22px; height: 22px; border-radius: 50%; background: linear-gradient(135deg, var(--glow-coral), var(--glow-magenta) 50%, var(--glow-violet)); }
+    .ew .petal { position: absolute; color: var(--glow-cream); }
+    .ew .m-quiz {
+      width: 240px;
+      height: 288px;
+      border-radius: 22px;
+      padding: 22px;
+      color: var(--on-dark);
+      background: linear-gradient(160deg, var(--glow-periwinkle), var(--glow-violet) 30%, var(--glow-pink) 62%, var(--glow-magenta));
+    }
+    .ew .m-quiz .bar { width: 60%; margin-bottom: 10px; }
+    .ew .m-quiz .opts { position: absolute; left: 22px; right: 22px; bottom: 22px; display: grid; gap: 8px; }
+    .ew .m-quiz .opts span { height: 30px; border-radius: 9999px; background: color-mix(in oklch, var(--on-dark) 92%, transparent); }
+    .ew .m-quiz .opts span + span { background: color-mix(in oklch, var(--on-dark) 30%, transparent); }
+    .ew .phone {
+      width: 157px;
+      height: 328px;
+      padding: 40px 13px 0;
+      border-radius: 26px;
+      background: var(--device-dark);
+      color: var(--on-dark);
+    }
+    .ew .phone::before {
+      content: "";
+      position: absolute;
+      top: 10px;
+      left: 50%;
+      width: 42px;
+      height: 13px;
+      border-radius: 9999px;
+      background: var(--photo-ink);
+      transform: translateX(-50%);
+    }
+    .ew .phone::after {
+      content: "";
+      position: absolute;
+      bottom: 8px;
+      left: 50%;
+      width: 64px;
+      height: 3px;
+      border-radius: 2px;
+      background: currentColor;
+      opacity: .7;
+      transform: translateX(-50%);
+    }
+    .ew .phone.light { width: 154px; border: 1px solid var(--line); background: var(--device-light); color: var(--ink); }
+    .ew .phone.light::before { background: var(--device-dark); }
+    .ew .who { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; }
+    .ew .who .lines { display: grid; gap: 4px; flex: 1; }
+    .ew .who .bar:first-child { width: 80%; }
+    .ew .who .bar.dim { width: 50%; height: 4px; }
+    .ew .tile-art {
+      position: relative;
+      height: 135px;
+      border-radius: 12px;
+      background:
+        radial-gradient(ellipse 70% 50% at 20% 0%, color-mix(in oklch, var(--glow-cobalt) 80%, transparent), transparent 70%),
+        linear-gradient(160deg, var(--glow-periwinkle), var(--glow-violet) 30%, var(--glow-pink) 55%, var(--glow-magenta) 80%, var(--glow-coral));
+    }
+    .ew .tile-art .petal { left: 50%; top: 50%; width: 64px; height: 64px; transform: translate(-50%, -50%); }
+    .ew .phone .row3 { display: flex; gap: 8px; margin: 14px 0 12px 4px; opacity: .55; }
+    .ew .phone .stack { display: grid; gap: 7px; }
+    .ew .phone .stack .bar:last-child { width: 70%; }
+    .ew .card-chart {
+      width: 200px;
+      height: 126px;
+      padding: 14px 14px 0;
+      border: 1px solid var(--line-soft);
+      border-radius: 12px;
+      background: var(--device-light);
+      color: var(--ink);
+    }
+    .ew .card-chart .bar { width: 58px; color: var(--muted); opacity: .4; }
+    .ew .card-chart strong { display: block; margin-top: 6px; color: var(--muted); font: 600 22px/28px var(--aura-font-display); letter-spacing: -0.03em; }
+    .ew .card-chart svg { position: absolute; left: 12px; right: 12px; bottom: 16px; width: calc(100% - 24px); height: 40px; overflow: visible; }
+    .ew .stroke-a { stop-color: var(--glow-cobalt); }
+    .ew .stroke-b { stop-color: var(--glow-violet); }
+    .ew .stroke-c { stop-color: var(--glow-magenta); }
+    .ew .stroke-d { stop-color: var(--glow-coral); }
+    .ew .stroke-e { stop-color: var(--glow-orange); }
+    .ew .card-dark {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      width: 200px;
+      height: 52px;
+      padding: 0 12px;
+      border-radius: 10px;
+      background: var(--device-dark);
+      color: var(--on-dark);
+    }
+    .ew .card-dark .lines { display: grid; gap: 5px; flex: 1; }
+    .ew .card-dark .bar { width: 64px; }
+    .ew .card-dark .bar.dim { width: 46px; height: 4px; }
+    .ew .app-chip { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 8px; background: color-mix(in oklch, var(--on-dark) 16%, transparent); }
+    .ew .app-chip .mark { width: 10px; height: 10px; margin: 0; background: var(--glow-cream); }
+    .ew .toggle {
+      position: relative;
+      flex: none;
+      width: 34px;
+      height: 20px;
+      border-radius: 9999px;
+      background: linear-gradient(90deg, var(--glow-magenta), var(--glow-coral) 60%, var(--glow-orange));
+    }
+    .ew .toggle::after { content: ""; position: absolute; top: 3px; right: 3px; width: 14px; height: 14px; border-radius: 50%; background: var(--on-dark); }
+    .ew .m-landing {
+      width: 358px;
+      height: 212px;
+      padding: 12px 18px;
+      border-radius: 8px;
+      color: var(--on-dark);
+      background:
+        radial-gradient(ellipse 60% 40% at 30% -6%, color-mix(in oklch, var(--glow-periwinkle) 90%, transparent), transparent 72%),
+        linear-gradient(170deg, var(--glow-violet) 0%, var(--glow-pink) 26%, color-mix(in oklch, var(--glow-magenta) 70%, var(--glow-pink)) 56%, var(--glow-magenta) 80%, var(--glow-coral) 100%);
+    }
+    .ew .m-landing .top { display: flex; align-items: center; gap: 4px; }
+    .ew .m-landing .top .dot { width: 5px; height: 5px; opacity: .6; }
+    .ew .m-landing .nav { display: flex; align-items: center; gap: 8px; margin-top: 10px; }
+    .ew .m-landing .nav .bar { width: 22px; height: 4px; opacity: .55; }
+    .ew .m-landing .nav .bar:first-child { width: 34px; opacity: .9; margin-right: auto; }
+    .ew .m-landing .nav .cta { width: 56px; height: 15px; margin-left: 8px; border-radius: 9999px; background: var(--glow-cream); }
+    .ew .m-landing b { display: block; margin-top: 22px; font: 700 20px/20px var(--aura-font-display); letter-spacing: -0.03em; }
+    .ew .m-landing .copy { display: grid; gap: 6px; width: 136px; margin-top: 12px; }
+    .ew .m-landing .copy .bar { height: 4px; opacity: .55; }
+    .ew .m-landing .copy .bar:last-child { width: 72%; }
+    .ew .m-landing .btns { display: flex; gap: 6px; margin-top: 16px; }
+    .ew .m-landing .btns span { width: 70px; height: 21px; border-radius: 9999px; background: var(--glow-cream); }
+    .ew .m-landing .btns span + span { background: transparent; box-shadow: inset 0 0 0 1px color-mix(in oklch, var(--glow-cream) 70%, transparent); }
+    .ew .m-landing .petal { right: 30px; bottom: 26px; width: 126px; height: 126px; }
+    .ew .card-filter { justify-content: space-between; height: 50px; }
+    .ew .card-filter span { height: 18px; width: 56px; border-radius: 9999px; box-shadow: inset 0 0 0 1px color-mix(in oklch, var(--on-dark) 30%, transparent); }
+    .ew .card-filter span:first-child { display: grid; place-items: center; box-shadow: none; background: linear-gradient(90deg, var(--glow-coral), var(--glow-magenta)); }
+    .ew .card-filter span:first-child::after { content: ""; width: 30px; height: 3px; border-radius: 2px; background: var(--on-dark); }
+    .ew .card-grid {
+      width: 200px;
+      height: 127px;
+      padding: 14px 16px;
+      border: 1px solid var(--line-soft);
+      border-radius: 12px;
+      background: var(--device-light);
+      color: var(--ink);
+    }
+    .ew .card-grid .head { display: flex; align-items: center; gap: 3px; margin-bottom: 10px; }
+    .ew .card-grid .head .bar { width: 64px; margin-right: auto; color: var(--muted); opacity: .4; }
+    .ew .card-grid .head i { width: 7px; height: 7px; border-radius: 2px; }
+    .ew .streaks { display: grid; grid-template-columns: repeat(13, 8px); gap: 3px; }
+    .ew .streaks i, .ew .card-grid .head i { display: block; background: color-mix(in oklch, var(--ink) 8%, transparent); }
+    .ew .streaks i { height: 8px; border-radius: 2px; }
+    .ew :is(.streaks, .card-grid .head) .b { background: var(--glow-cobalt); }
+    .ew :is(.streaks, .card-grid .head) .p { background: var(--glow-pink); }
+    .ew :is(.streaks, .card-grid .head) .m { background: var(--glow-magenta); }
+    .ew :is(.streaks, .card-grid .head) .o { background: var(--glow-orange); }
+    .ew .story-bars { display: flex; gap: 4px; margin: -12px 0 12px; }
+    .ew .story-bars .bar { flex: 1; height: 2px; }
+    .ew .story-art {
+      position: relative;
+      height: 200px;
+      border-radius: 12px;
+      background: linear-gradient(170deg, var(--glow-cobalt), var(--glow-periwinkle) 22%, var(--glow-pink) 52%, var(--glow-magenta) 76%, var(--glow-orange));
+    }
+    .ew .story-art .sun { position: absolute; left: 50%; top: 52px; width: 50px; height: 50px; border-radius: 50% 50% 50% 0; transform: translateX(-50%) rotate(-45deg); background: var(--glow-cream); }
+    .ew .story-art .btn { position: absolute; left: 24px; right: 24px; bottom: 14px; height: 22px; border-radius: 9999px; background: var(--glow-cream); }
+    .ew .phone .reply { display: flex; align-items: center; gap: 8px; margin-top: 12px; }
+    .ew .phone .reply span { flex: 1; height: 26px; border-radius: 9999px; box-shadow: inset 0 0 0 1px var(--line); }
+    .ew .phone .reply i { width: 16px; height: 16px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px var(--line); }
+    .ew .m-dash {
+      width: 240px;
+      height: 288px;
+      padding: 18px;
+      border-radius: 22px;
+      background: var(--device-dark);
+      color: var(--on-dark);
+    }
+    .ew .m-dash .top { display: flex; gap: 6px; margin-bottom: 18px; }
+    .ew .m-dash .top .dot { width: 8px; height: 8px; opacity: .8; }
+    .ew .m-dash strong { display: block; font: 600 26px/30px var(--aura-font-display); letter-spacing: -0.03em; }
+    .ew .m-dash .stack { display: grid; gap: 8px; margin-top: 14px; }
+    .ew .m-dash .stack .bar:nth-child(2) { width: 70%; }
+    .ew .m-dash .stack .bar:nth-child(3) { width: 84%; }
+    .ew .m-dash .tile { position: absolute; left: 18px; right: 18px; bottom: 18px; height: 86px; border-radius: 12px; background: linear-gradient(120deg, var(--glow-magenta), var(--glow-coral) 60%, var(--glow-orange)); }
+
+    .ew .trusted { padding: 48px 0; }
+    .ew .trusted h2 { padding: 0 16px; color: var(--muted); font: 500 18px/21.6px var(--aura-font-stack); letter-spacing: normal; text-align: center; }
+    .ew .logo-row { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 16px; margin-top: 27px; }
+    .ew .logo-card {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      height: 88px;
+      padding: 0 12px;
+      border: 1px solid var(--line-soft);
+      border-radius: 16px;
+      background: var(--logo-card);
+      color: var(--muted);
+      white-space: nowrap;
+    }
+    .ew .logo-card svg { width: 22px; height: 22px; flex: none; }
+    .ew .wm-a { font: 600 19px/1 var(--aura-font-display); letter-spacing: 0.08em; text-transform: uppercase; }
+    .ew .wm-b { font: 600 25px/1 var(--aura-font-display); letter-spacing: -0.05em; }
+    .ew .wm-c { font: italic 700 23px/1 var(--aura-font-display); letter-spacing: -0.04em; }
+    .ew .wm-d { font: 500 15px/1 var(--aura-font-label); letter-spacing: 0.32em; text-transform: uppercase; }
+    .ew .wm-e { font: 600 22px/1 var(--aura-font-display); letter-spacing: -0.02em; }
+    .ew .ring { width: 20px; height: 20px; border: 4px solid currentColor; border-radius: 50%; }
+    .ew .block { width: 18px; height: 18px; border-radius: 5px; background: currentColor; }
+
+    .ew .bento, .ew .cases, .ew .numbers, .ew .kit { padding-block: var(--section); }
+    .ew .section-title { padding: 0 var(--heading-pad); font-size: 36px; line-height: 41.76px; letter-spacing: -0.03em; }
+    .ew .duo { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; margin-top: 32px; }
+    .ew .big-card {
+      position: relative;
+      isolation: isolate;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      min-height: 518px;
+      padding: 28px;
+      border: 1px solid var(--line-soft);
+      border-radius: 26px;
+      overflow: hidden;
+      background: var(--surface);
+    }
+    .ew .big-card h3, .ew .mini-card h3 { font: 500 18px/21.6px var(--aura-font-display); letter-spacing: -0.01em; }
+    .ew .big-card p, .ew .mini-card p { margin-top: 10px; max-width: 54ch; color: var(--muted); }
+    .ew .big-card.wired {
+      color: var(--on-dark);
+      border: 0;
+      background:
+        linear-gradient(0deg, color-mix(in oklch, var(--glow-berry) 92%, transparent) 0, color-mix(in oklch, var(--glow-berry) 68%, transparent) 140px, transparent 240px),
+        radial-gradient(ellipse 60% 34% at 88% 4%, color-mix(in oklch, var(--glow-violet) 72%, transparent), transparent 72%),
+        linear-gradient(180deg, color-mix(in oklch, var(--glow-cobalt) 76%, var(--glow-sky)) 0%, var(--glow-periwinkle) 20%, color-mix(in oklch, var(--glow-violet) 64%, var(--glow-pink)) 38%, var(--glow-pink) 56%, var(--glow-magenta) 78%, var(--glow-berry) 100%);
+    }
+    .ew .big-card.wired p { color: var(--on-dark); }
+    .ew .orbit { position: absolute; inset: 104px 0 auto; display: grid; justify-items: center; gap: 10px; }
+    .ew .orbit-row { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; }
+    .ew .orb {
+      display: grid;
+      place-items: center;
+      flex: none;
+      width: 64px;
+      height: 64px;
+      border-radius: 50%;
+      background: color-mix(in oklch, var(--on-dark) 44%, transparent);
+      box-shadow: inset 0 0 0 1px color-mix(in oklch, var(--on-dark) 50%, transparent), 0 8px 20px -12px var(--photo-scrim);
+      color: var(--figure-cobalt-fixed);
+    }
+    .ew .orb.solid { background: color-mix(in oklch, var(--on-dark) 88%, transparent); }
+    .ew .orb .icon { width: 24px; height: 24px; }
+    .ew .orb.pink { color: var(--figure-magenta-fixed); }
+    .ew .orb.warm { color: var(--figure-orange-fixed); }
+    .ew .orb.ink { color: var(--photo-ink); }
+    .ew .orb.core { width: 76px; height: 76px; background: var(--on-dark); box-shadow: 0 12px 30px -12px var(--photo-scrim); }
+    .ew .stage { position: absolute; top: 0; left: 50%; width: 578px; height: 400px; transform: translateX(-50%); transform-origin: 50% 0; }
+    .ew .globe {
+      position: absolute;
+      top: 40px;
+      left: 31px;
+      width: 516px;
+      height: 516px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 42% 30%, var(--card) 0%, color-mix(in oklch, var(--card) 70%, var(--surface)) 40%, color-mix(in oklch, var(--ink) 6%, var(--surface)) 74%, color-mix(in oklch, var(--ink) 12%, var(--surface)) 100%);
+      box-shadow: inset 0 0 0 1px var(--line-soft);
+      -webkit-mask-image: linear-gradient(180deg, black 40%, transparent 70%);
+      mask-image: linear-gradient(180deg, black 40%, transparent 70%);
+    }
+    .ew .atlas { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+    .ew .land { fill: color-mix(in oklch, var(--ink) 8%, transparent); }
+    .ew .arc { fill: none; stroke-width: 1.3; stroke-linecap: round; }
+    .ew .arc.b { stroke: var(--glow-cobalt); }
+    .ew .arc.p { stroke: var(--glow-magenta); }
+    .ew .node { fill: var(--card); stroke-width: 1.3; }
+    .ew .paid {
+      position: absolute;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      height: 24px;
+      padding: 0 9px 0 5px;
+      border-radius: 9999px;
+      background: var(--card);
+      color: var(--ink);
+      font: 500 11px/1 var(--aura-font-label);
+      white-space: nowrap;
+      box-shadow: 0 2px 10px -3px var(--shadow);
+    }
+    .ew .paid small { color: var(--muted); font-size: 11px; font-weight: 400; }
+    .ew .paid i { width: 13px; height: 13px; border-radius: 50%; }
+    .ew .paid .c1 { background: linear-gradient(180deg, var(--glow-cobalt) 50%, var(--glow-coral) 50%); }
+    .ew .paid .c2 { background: linear-gradient(90deg, var(--glow-cobalt) 40%, var(--glow-orange) 40%); }
+    .ew .paid .c3 { background: radial-gradient(circle, var(--glow-orange) 30%, var(--glow-coral) 32%); }
+    .ew .paid .c4 { background: linear-gradient(180deg, var(--glow-coral) 33%, var(--glow-cream) 33% 66%, var(--glow-cobalt) 66%); }
+    .ew .paid .c5 { background: linear-gradient(90deg, var(--glow-violet) 50%, var(--glow-pink) 50%); }
+    .ew .trio { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; margin-top: 18px; }
+    .ew .mini-card { min-height: 194px; padding: 28px; border: 1px solid var(--line-soft); border-radius: 26px; background: var(--surface); }
+    .ew .mini-card .icon { width: 28px; height: 28px; margin-bottom: 32px; }
+    .ew .mini-card p { margin-top: 8px; }
+    .ew .tone-b { color: var(--figure-cobalt); }
+    .ew .tone-p { color: var(--figure-magenta); }
+    .ew .tone-o { color: var(--figure-orange); }
+    .ew .lead-row { display: flex; align-items: center; justify-content: space-between; gap: 24px; padding: 32px var(--heading-pad) 0; }
+    .ew .lead-row p { max-width: 560px; font: 600 18px/22px var(--aura-font-display); letter-spacing: -0.01em; }
+    @media (prefers-reduced-motion: no-preference) {
+      html.motion .ew :is(.logo-card, .mini-card, .plan) { transition: transform .25s ease, box-shadow .25s ease; }
+      html.motion .ew :is(.logo-card, .mini-card, .plan):hover { transform: translateY(-3px); box-shadow: 0 14px 30px -18px var(--shadow); }
+    }
+
+    .ew .slides { display: flex; gap: 18px; height: 520px; margin-top: 32px; }
+    .ew .slide {
+      position: relative;
+      isolation: isolate;
+      flex: 0 0 60px;
+      border-radius: 14px;
+      overflow: hidden;
+      color: var(--on-dark);
+      background: var(--photo-ink);
+    }
+    .ew .slide.is-open { flex: 1 1 auto; }
+    html.motion .ew .slide { transition: flex-basis .45s cubic-bezier(.2, .8, .2, 1); }
+    .ew .photo { position: absolute; inset: 0; z-index: -1; overflow: hidden; background-color: var(--photo-ink); background-repeat: no-repeat; }
+    .ew .photo::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background:
+        linear-gradient(180deg, color-mix(in oklch, var(--photo-scrim) 52%, transparent), color-mix(in oklch, var(--photo-scrim) 20%, transparent) 16%, transparent 28%),
+        linear-gradient(0deg, var(--photo-scrim) 0%, color-mix(in oklch, var(--photo-scrim) 86%, transparent) 20%, color-mix(in oklch, var(--photo-scrim) 42%, transparent) 40%, transparent 58%);
+    }
+    .ew .photo--dusk {
+      background-color: var(--photo-rust);
+      background-image:
+        radial-gradient(ellipse 22% 34% at 20% 34%, color-mix(in oklch, var(--photo-lilac) 90%, transparent), transparent 72%),
+        radial-gradient(ellipse 46% 76% at 6% 58%, color-mix(in oklch, var(--photo-lavender) 94%, transparent), transparent 78%),
+        radial-gradient(ellipse 40% 56% at 66% 26%, color-mix(in oklch, var(--photo-amber) 86%, transparent), transparent 76%),
+        radial-gradient(ellipse 44% 80% at 96% 44%, color-mix(in oklch, var(--photo-ember) 94%, transparent), transparent 82%),
+        linear-gradient(100deg, var(--photo-lavender) 0%, color-mix(in oklch, var(--photo-lavender) 50%, var(--photo-amber)) 36%, var(--photo-amber) 52%, var(--photo-ember) 74%, var(--photo-rust) 100%);
+    }
+    .ew .photo--tide { background-image: linear-gradient(180deg, var(--photo-stone) 0%, var(--photo-ember) 34%, var(--photo-rust) 52%, var(--photo-teal) 86%); }
+    .ew .photo--moss { background-image: linear-gradient(180deg, var(--photo-moss) 0%, color-mix(in oklch, var(--photo-moss) 60%, var(--photo-ink)) 46%, color-mix(in oklch, var(--photo-teal) 70%, var(--photo-ink)) 100%); }
+    .ew .photo--slate { background-image: linear-gradient(180deg, var(--photo-teal) 0%, var(--photo-ink) 44%, var(--photo-stone) 100%); }
+    .ew .photo--plum { background-image: linear-gradient(180deg, color-mix(in oklch, var(--photo-plum) 70%, var(--photo-rust)) 0%, var(--photo-plum) 40%, color-mix(in oklch, var(--photo-plum) 60%, var(--photo-lavender)) 100%); }
+    .ew .figure-art { position: absolute; left: 50%; bottom: 0; width: 46%; height: 92%; transform: translateX(-46%); }
+    .ew .slide-panel { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: space-between; padding: 21px 28px 28px; }
+    .ew .slide-panel:focus { outline: none; }
+    .ew .slide-panel:focus-visible { outline: 2px solid var(--on-dark); outline-offset: -4px; }
+    .ew .slide-top { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 42px; }
+    .ew .case-mark { display: inline-flex; align-items: center; gap: 8px; font: 600 24px/1 var(--aura-font-display); letter-spacing: -0.04em; }
+    .ew .case-mark svg { width: 22px; height: 22px; }
+    .ew .slide .pill.ghost, .ew .slide a.pill.ghost:visited { border-color: var(--on-dark); background: var(--on-dark); color: var(--photo-ink); }
+    .ew .slide .pill.ghost:hover { background: color-mix(in oklch, var(--on-dark) 86%, var(--photo-lilac)); }
+    .ew .slide .pill.ghost { box-shadow: 0 0 0 1px color-mix(in oklch, var(--photo-scrim) 55%, transparent), 0 6px 14px -8px var(--photo-scrim); }
+    .ew .slide h3 { max-width: 44ch; font-size: 30px; line-height: 34.8px; letter-spacing: -0.03em; }
+    .ew .case-stats { display: flex; flex-wrap: wrap; gap: 8px 32px; margin-top: 18px; color: var(--on-dark-muted); }
+    .ew .case-stats b { color: var(--on-dark); font-weight: 500; }
+    .ew .slide-tab {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      padding: 24px 0 22px;
+      border: 0;
+      border-radius: inherit;
+      background: transparent;
+      color: var(--on-dark);
+      font: 600 16px/20px var(--aura-font-display);
+      text-align: left;
+    }
+    .ew .slide-tab .tab-mark { width: 26px; height: 26px; }
+    .ew .slide-tab .tab-name { writing-mode: vertical-rl; transform: rotate(180deg); white-space: nowrap; letter-spacing: -0.01em; }
+    .ew .slide-tab :is(.tab-plus, .tab-summary) { display: none; }
+    .ew .slide.is-open .slide-tab { display: none; }
+
+    .ew .numbers { padding-bottom: 160px; }
+    .ew .growth {
+      position: relative;
+      isolation: isolate;
+      height: 520px;
+      margin-top: 32px;
+      padding: 52px 56px;
+      border: 1px solid var(--line-soft);
+      border-radius: 14px;
+      overflow: hidden;
+      background: var(--canvas);
+    }
+    .ew .figures { position: relative; z-index: 1; display: grid; gap: 30px; width: max-content; max-width: 100%; }
+    .ew .figures div { display: flex; flex-direction: column-reverse; gap: 10px; }
+    .ew .figures dd {
+      width: max-content;
+      font: 600 64px/1 var(--aura-font-display);
+      letter-spacing: -0.04em;
+      color: transparent;
+      background: linear-gradient(90deg, var(--figure-cobalt), var(--figure-violet));
+      -webkit-background-clip: text;
+      background-clip: text;
+    }
+    .ew .figures div:nth-child(2) dd { background-image: linear-gradient(90deg, var(--figure-violet), var(--figure-magenta)); }
+    .ew .figures div:nth-child(3) dd { background-image: linear-gradient(90deg, var(--figure-magenta), var(--figure-orange)); }
+    .ew .figures dt { max-width: 32ch; font: 500 16px/20px var(--aura-font-display); }
+    .ew .chart { position: absolute; inset: 0; z-index: -1; }
+    .ew .bars {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(90deg, var(--glow-cobalt), var(--glow-violet) 42%, var(--glow-pink) 66%, var(--glow-magenta) 84%, var(--glow-coral));
+      clip-path: polygon(0.0% 91.6%,6.0% 91%,11.9% 90.2%,17.9% 89.3%,23.9% 88.2%,29.8% 86.9%,35.8% 85.2%,41.7% 83.1%,47.7% 80.5%,53.7% 77.3%,59.6% 73.4%,61.7% 71.9%,63.7% 70.2%,65.8% 68.4%,67.8% 66.5%,69.8% 64.4%,71.9% 62.2%,73.9% 59.8%,76.0% 57.3%,78.0% 54.5%,80.1% 51.6%,82.1% 48.4%,84.2% 45%,86.2% 41.3%,88.2% 37.4%,90.3% 33.2%,92.3% 28.6%,94.4% 23.7%,96.4% 18.5%,98.5% 12.8%,100.0% 8.3%,100% 100%,0% 100%);
+      -webkit-mask-image: repeating-linear-gradient(90deg, black 0 1.5px, transparent 1.5px 8px), linear-gradient(180deg, color-mix(in srgb, black 80%, transparent) 0%, color-mix(in srgb, black 46%, transparent) 70%, transparent 98%);
+      -webkit-mask-composite: source-in;
+      mask-image: repeating-linear-gradient(90deg, black 0 1.5px, transparent 1.5px 8px), linear-gradient(180deg, color-mix(in srgb, black 80%, transparent) 0%, color-mix(in srgb, black 46%, transparent) 70%, transparent 98%);
+      mask-composite: intersect;
+    }
+    .ew .curve { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+    .ew .curve path { fill: none; stroke-width: 2; vector-effect: non-scaling-stroke; }
+
+    .ew .kit { border-top: 1px solid var(--line); }
+    .ew .kit-head { display: flex; align-items: end; justify-content: space-between; gap: 24px; padding-right: var(--heading-pad); }
+    .ew .kit-head p { max-width: 40ch; color: var(--muted); }
+    .ew .kit-block { margin-top: 56px; }
+    .ew .kit-block > h3 { padding: 0 var(--heading-pad); margin-bottom: 20px; font-size: 24px; line-height: 30px; }
+    .ew .stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px; margin-top: 32px; }
+    .ew .stats div { display: flex; flex-direction: column-reverse; gap: 6px; padding: 24px 28px; border: 1px solid var(--line-soft); border-radius: 26px; background: var(--surface); }
+    .ew .stats dt { color: var(--muted); font-size: 15px; line-height: 20px; }
+    .ew .stats dd { font: 600 36px/1.1 var(--aura-font-display); letter-spacing: -0.03em; }
+    .ew .table-region { overflow-x: auto; border: 1px solid var(--line); border-radius: 26px; background: var(--card); }
+    .ew table { width: 100%; min-width: 560px; border-spacing: 0; color: var(--ink); }
+    .ew caption { padding: 20px 28px 12px; text-align: left; color: var(--muted); font-size: 15px; }
+    .ew :is(th, td) { padding: 14px 28px; border-top: 1px solid var(--line); text-align: left; font-size: 15px; line-height: 22px; }
+    .ew th { font-weight: 500; }
+    .ew thead th { background: var(--surface); }
+    .ew .request { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); gap: 32px; padding: 36px; border: 1px solid var(--line-soft); border-radius: 26px; background: var(--surface); }
+    .ew .request h3 { font-size: 24px; line-height: 30px; }
+    .ew .request-intro p { margin-top: 12px; max-width: 34ch; color: var(--muted); }
+    .ew .fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+    .ew .fields label, .ew .fields .label { display: grid; gap: 6px; font: 500 15px/20px var(--aura-font-label); }
+    .ew .full { grid-column: 1 / -1; }
+    .ew .fields :is(input, textarea, select) {
+      display: block;
+      width: 100%;
+      height: 48px;
+      margin: 0;
+      padding: 0 14px;
+      border: 1px solid var(--control-line);
+      border-radius: 14px;
+      background-color: var(--card);
+      color: var(--ink);
+      font: 400 17px/24px var(--aura-font-stack);
+    }
+    .ew .fields textarea { height: 112px; padding-block: 12px; resize: vertical; }
+    .ew .fields select {
+      appearance: none;
+      padding-right: 40px;
+      cursor: pointer;
+      background-image: linear-gradient(45deg, transparent 49%, var(--ink) 50%), linear-gradient(135deg, var(--ink) 49%, transparent 50%);
+      background-position: right 21px center, right 15px center;
+      background-size: 6px 6px;
+      background-repeat: no-repeat;
+    }
+    .ew .fields :is(input, textarea)::placeholder { color: var(--muted); opacity: 1; }
+    .ew .fields :is(input, textarea, select):user-invalid, .ew .fields [aria-invalid="true"] { border: 2px solid var(--invalid); }
+    .ew .switch-row { display: flex; align-items: center; gap: 12px; font: 400 15px/20px var(--aura-font-label); }
+    .ew .switch {
+      position: relative;
+      flex: none;
+      width: 44px;
+      height: 26px;
+      padding: 0;
+      border: 1px solid var(--control-line);
+      border-radius: 9999px;
+      background: var(--card);
+    }
+    .ew .switch::after {
+      content: "";
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: var(--muted);
+    }
+    .ew .switch[aria-checked="true"] { border-color: var(--primary); background: var(--primary); }
+    .ew .switch[aria-checked="true"]::after { left: 21px; background: var(--on-primary); }
+    html.motion .ew .switch::after { transition: left .18s ease; }
+    .ew .status:not(:empty) { margin-top: 12px; font-weight: 500; }
+    .ew .status.is-error { color: var(--invalid); }
+    .ew .plans { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+    .ew .plan { display: flex; flex-direction: column; align-items: start; padding: 28px; border: 1px solid var(--line-soft); border-radius: 26px; background: var(--surface); }
+    .ew .plan.featured { border-color: transparent; background: linear-gradient(var(--card), var(--card)) padding-box, linear-gradient(120deg, var(--glow-cobalt), var(--glow-violet), var(--glow-magenta), var(--glow-orange)) border-box; border: 2px solid transparent; }
+    .ew .plan h4 { font-size: 20px; line-height: 26px; }
+    .ew .tag { margin-top: 8px; padding: 2px 10px; border-radius: 9999px; background: var(--ink); color: var(--canvas); font-size: 12px; line-height: 20px; }
+    .ew .price { margin-top: 16px; font: 600 36px/40px var(--aura-font-display); letter-spacing: -0.03em; }
+    .ew .price small { color: var(--muted); font: 400 15px/20px var(--aura-font-stack); letter-spacing: normal; }
+    .ew .plan > p:not(.price) { margin-top: 10px; color: var(--muted); }
+    .ew .plan .actions { margin-top: auto; padding-top: 24px; }
+    .ew .faq { max-width: 760px; margin-inline: auto; }
+    .ew .faq li { border-bottom: 1px solid var(--line); }
+    .ew .faq li:first-child { border-top: 1px solid var(--line); }
+    .ew .question {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      width: 100%;
+      padding: 18px 4px;
+      border: 0;
+      background: transparent;
+      color: var(--ink);
+      font: 500 18px/24px var(--aura-font-display);
+      text-align: left;
+    }
+    .ew .faq li p { padding: 0 32px 18px 4px; color: var(--muted); }
+    html.motion .ew .question .icon { transition: transform .18s ease; }
+    .ew .question[aria-expanded="true"] .icon { transform: rotate(180deg); }
+    .ew .quote { max-width: 820px; margin: 72px auto 0; text-align: center; }
+    .ew blockquote, .ew blockquote p {
+      margin: 0;
+      padding: 0;
+      border: 0;
+      color: var(--ink);
+      font: 600 28px/1.25 var(--aura-font-display);
+      letter-spacing: -0.03em;
+      text-transform: none;
+    }
+    .ew .quote figcaption { margin-top: 16px; color: var(--muted); }
+
+    .ew .launch {
+      position: relative;
+      isolation: isolate;
+      overflow: hidden;
+      padding: 160px 28px;
+      background: var(--band);
+      color: var(--on-dark);
+      text-align: center;
+    }
+    .ew .launch::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      background:
+        radial-gradient(ellipse 14% 40% at 50% 86%, color-mix(in oklab, var(--band) 64%, var(--glow-cobalt)), transparent 100%),
+        radial-gradient(ellipse var(--arc, 25% 40%) at var(--arc-x, 24%) 104%, color-mix(in oklch, var(--glow-coral) 50%, var(--glow-magenta)) 0%, var(--glow-magenta) 26%, var(--glow-pink) 64%, color-mix(in oklch, var(--glow-pink) 70%, var(--glow-violet)) 82%, transparent 94%),
+        radial-gradient(ellipse var(--arc, 25% 40%) at calc(100% - var(--arc-x, 24%)) 104%, color-mix(in oklch, var(--glow-coral) 50%, var(--glow-magenta)) 0%, var(--glow-magenta) 26%, var(--glow-pink) 64%, color-mix(in oklch, var(--glow-pink) 70%, var(--glow-violet)) 82%, transparent 94%),
+        radial-gradient(ellipse 66% 58% at 50% 100%, var(--glow-cobalt) 0%, color-mix(in oklch, var(--glow-cobalt) 70%, transparent) 46%, transparent 92%),
+        radial-gradient(ellipse 30% 46% at 0% 78%, color-mix(in oklch, var(--glow-cobalt) 80%, transparent), transparent 100%),
+        radial-gradient(ellipse 30% 46% at 100% 78%, color-mix(in oklch, var(--glow-cobalt) 80%, transparent), transparent 100%);
+    }
+    .ew .launch h2 { font-size: 36px; line-height: 41.76px; color: var(--on-dark); }
+    .ew .launch .prompt-card { width: min(496px, 100%); margin: 40px auto 0; }
+
+    .ew .footer { padding: 96px 0 48px; background: var(--footer); color: var(--on-dark-muted); }
+    .ew .footer-grid { display: grid; grid-template-columns: 198px minmax(0, 1fr); align-items: start; }
+    .ew .footer-grid > .brand { width: max-content; }
+    .ew .footer-cols { display: flex; justify-content: space-between; gap: 32px; }
+    .ew .footer h2 { color: var(--on-dark); font: 500 16px/19.2px var(--aura-font-display); letter-spacing: normal; }
+    .ew .footer .links { display: grid; gap: 8px; margin-top: 16px; }
+    .ew .footer a:hover { color: var(--on-dark); text-decoration: underline; text-underline-offset: 3px; }
+    .ew .footer-base { display: flex; align-items: center; gap: 32px; margin-top: 96px; }
+    .ew .lang { position: relative; display: inline-flex; align-items: center; color: var(--on-dark); }
+    .ew .lang .icon { position: absolute; left: 13px; width: 16px; height: 16px; pointer-events: none; }
+    .ew .lang select {
+      width: auto;
+      height: 38px;
+      margin: 0;
+      padding: 0 34px 0 38px;
+      border: 1px solid var(--on-dark-line);
+      border-radius: 9999px;
+      appearance: none;
+      background-color: transparent;
+      background-image: linear-gradient(45deg, transparent 49%, currentColor 50%), linear-gradient(135deg, currentColor 49%, transparent 50%);
+      background-position: right 19px center, right 14px center;
+      background-size: 5px 5px;
+      background-repeat: no-repeat;
+      color: var(--on-dark);
+      font: 500 14px/20px var(--aura-font-label);
+      cursor: pointer;
+    }
+    .ew .lang option { color: var(--ink); background: var(--card); }
+    .ew .legal { display: flex; flex-wrap: wrap; gap: 8px 32px; margin-left: 66px; font-size: 14px; line-height: 20px; }
+    .ew .socials { display: flex; gap: 12px; margin-left: auto; }
+    .ew .socials a { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 8px; }
+    .ew .socials svg { width: 22px; height: 22px; }
+
+    .ew .nav-items { display: flex; align-items: center; }
+    .ew .end-dot { fill: var(--glow-orange); }
+    .ew .node.b { stroke: var(--glow-cobalt); }
+    .ew .node.p { stroke: var(--glow-magenta); }
+    .ew .fig-top { fill: var(--photo-sweater); }
+    .ew .fig-skin { fill: var(--photo-skin); }
+    .ew .fig-skin-shade { fill: color-mix(in oklch, var(--photo-skin) 72%, var(--photo-rust)); }
+    .ew .fig-hair { fill: var(--photo-hair); }
+    .ew .fig-device { fill: var(--photo-steel); }
+    .ew .mini-card h4 { font: 500 18px/21.6px var(--aura-font-display); letter-spacing: -0.01em; }
+    @media (max-width: 1099px) {
+      .ew .nav-link { padding: 0 9px; }
+      .ew .mast-actions { gap: 8px; }
+    }
+    @media (max-width: 999px) {
+      .ew .primary-nav, .ew .login { display: none; }
+      .ew .nav-row { display: flex; justify-content: space-between; }
+      .ew .menu-btn { display: inline-grid; }
+      .ew .footer-grid { grid-template-columns: minmax(0, 1fr); gap: 40px; }
+    }
+    @media (max-width: 899px) {
+      body.ew { --gutter: 24px; }
+      .ew .logo-row { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+      .ew .logo-card { grid-column: span 2; }
+      .ew .logo-card:nth-child(n + 4) { grid-column: span 3; }
+      .ew .duo, .ew .trio, .ew .plans, .ew .request { grid-template-columns: minmax(0, 1fr); }
+      .ew .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .ew .footer-cols { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 40px 24px; }
+      .ew .footer-base { flex-wrap: wrap; gap: 24px; }
+      .ew .legal { order: 3; width: 100%; margin-left: 0; }
+    }
+    @media (max-width: 799px) {
+      .ew .slides { flex-direction: column; height: auto; gap: 8px; padding-inline: 16px; }
+      .ew .slide, .ew .slide.is-open { flex: none; }
+      .ew .slide.is-open { height: 460px; }
+      .ew .slide-panel { padding: 20px; }
+      .ew .slide h3 { font-size: 24px; line-height: 26.4px; }
+      .ew .slide-top { gap: 8px; }
+      .ew .case-mark { font-size: 20px; gap: 6px; }
+      .ew .case-mark svg { width: 18px; height: 18px; }
+      .ew .slide-top .pill { height: 36px; padding: 0 14px; font-size: 14px; }
+      .ew .case-stats { display: grid; gap: 4px; }
+      .ew .slide:not(.is-open) { min-height: 155px; border: 1px solid var(--line-soft); border-radius: 16px; background: var(--surface); color: var(--ink); }
+      .ew .slide:not(.is-open) > .photo { display: none; }
+      .ew .slide-tab {
+        position: static;
+        display: grid;
+        grid-template-columns: auto minmax(0, 1fr) auto;
+        align-items: center;
+        gap: 18px 10px;
+        min-height: 155px;
+        padding: 20px;
+        color: var(--ink);
+      }
+      .ew .slide-tab .tab-mark { color: var(--ink); }
+      .ew .slide-tab .tab-name { writing-mode: horizontal-tb; transform: none; font-size: 22px; letter-spacing: -0.03em; }
+      .ew .slide-tab .tab-plus { display: grid; place-items: center; width: 32px; height: 32px; border: 1px solid var(--control-line); border-radius: 50%; background: var(--card); }
+      .ew .slide-tab .tab-summary { display: block; grid-column: 1 / -1; font: 500 18px/22px var(--aura-font-display); letter-spacing: -0.01em; }
+      .ew .slide:not(.is-open) .slide-tab:focus-visible { outline-color: var(--focus); box-shadow: none; outline-offset: 2px; }
+      .ew .figure-art { width: 70%; height: 78%; }
+      .ew .lead-row { flex-direction: column; align-items: start; }
+      .ew .growth { height: auto; padding: 24px 24px 0; }
+      .ew .chart { position: relative; inset: auto; height: 300px; margin: 24px -24px 0; z-index: 0; }
+      .ew .kit-head { display: grid; }
+      .ew .kit-head p { padding-left: var(--heading-pad); }
+    }
+    @media (max-width: 639px) {
+      body.ew { --gutter: 12px; --section: 48px; --heading-pad: 16px; }
+      .ew .wrap.nav-row { width: calc(100% - 32px); }
+      .ew .hero { padding: 0; }
+      .ew .field { --halo: 86% 17%; --fade-solid: 20%; --fade-clear: 50%; height: max(620px, calc(100svh - 56px)); padding: 156px 12px 48px; border-radius: 0; }
+      html.dark .ew .field { --fade-solid: 32%; --fade-clear: 58%; }
+      .ew .field h1 { font-size: 36px; line-height: 41.76px; letter-spacing: -0.03em; }
+      .ew .field .lede { max-width: 30ch; font-size: 18px; line-height: 24px; }
+      .ew .field .prompt-card { margin-top: 32px; }
+      .ew .prompt-card textarea { height: 120px; font-size: 17px; }
+      .ew .prompt-tools { bottom: 14px; }
+      .ew .mode { font-size: 16px; }
+      .ew .showcase h2 { font-size: 30px; line-height: 34.8px; letter-spacing: -0.03em; }
+      .ew .reel { zoom: .8; }
+      .ew .trusted h2 { max-width: 26ch; margin-inline: auto; }
+      .ew .logo-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .ew .logo-card, .ew .logo-card:nth-child(n + 4) { grid-column: auto; }
+      .ew .logo-card:last-child { grid-column: 1 / -1; }
+      .ew .section-title { font-size: 30px; line-height: 34.8px; }
+      .ew .big-card { min-height: 407px; padding: 20px; }
+      .ew .orbit { top: 104px; zoom: .72; }
+      .ew .stage { transform: translateX(-50%) scale(.6); }
+      .ew .mini-card { padding: 20px; }
+      .ew .mini-card .icon { margin-bottom: 30px; }
+      .ew .lead-row { padding-inline: 16px; }
+      .ew .figures dd { font-size: 40px; }
+      .ew .bars { -webkit-mask-image: repeating-linear-gradient(90deg, black 0 2px, transparent 2px 7px), linear-gradient(180deg, color-mix(in srgb, black 80%, transparent) 0%, color-mix(in srgb, black 46%, transparent) 70%, transparent 98%); mask-image: repeating-linear-gradient(90deg, black 0 2px, transparent 2px 7px), linear-gradient(180deg, color-mix(in srgb, black 80%, transparent) 0%, color-mix(in srgb, black 46%, transparent) 70%, transparent 98%); }
+      .ew .stats div { padding: 20px; }
+      .ew .request { padding: 20px; }
+      .ew .fields { grid-template-columns: minmax(0, 1fr); }
+      .ew .plan { padding: 20px; }
+      .ew .launch { --arc: 46% 26%; --arc-x: 16%; padding: 128px 28px; }
+      .ew .launch h2 { font-size: 30px; line-height: 34.8px; max-width: 12ch; margin-inline: auto; }
+      .ew .footer { padding-top: 96px; }
+      .ew .footer .wrap { width: calc(100% - 56px); }
+      .ew .footer-cols { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 40px 16px; }
+      .ew .footer .links { gap: 13px; font-size: 14px; line-height: 20px; }
+      .ew .footer-base { margin-top: 64px; }
+      .ew .socials { gap: 4px; }
+      .ew .legal { gap: 16px 24px; }
+    }
+    html:not(.motion) .ew *, html:not(.motion) .ew *::before, html:not(.motion) .ew *::after {
+      animation: none !important;
+      transition: none !important;
+    }
+  </style>
+</head>
+<body class="ew">
+  <a class="skip" href="#main-content">Skip to content</a>
+  <svg class="symbol-bank" aria-hidden="true" focusable="false">
+    <defs>
+      <linearGradient id="g-rev" x1="0" y1="0" x2="1" y2="0">
+        <stop class="stroke-a" offset="0"/>
+        <stop class="stroke-b" offset=".45"/>
+        <stop class="stroke-c" offset=".75"/>
+        <stop class="stroke-d" offset="1"/>
+      </linearGradient>
+      <linearGradient id="g-curve" x1="0" y1="0" x2="1174" y2="0" gradientUnits="userSpaceOnUse">
+        <stop class="stroke-a" offset="0"/>
+        <stop class="stroke-b" offset=".42"/>
+        <stop class="stroke-c" offset=".78"/>
+        <stop class="stroke-e" offset="1"/>
+      </linearGradient>
+    </defs>
+    <symbol id="i-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-menu" viewBox="0 0 24 24"><path d="M6 9.5h12M6 14.5h12" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol>
+    <symbol id="i-mic" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></g></symbol>
+    <symbol id="i-pause" viewBox="0 0 24 24"><path d="M9 6.5v11m6-11v11" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="m8.5 5.5 10 6.5-10 6.5Z" fill="currentColor"/></symbol>
+    <symbol id="i-globe" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c-3 3.4-3 13.6 0 17m0-17c3 3.4 3 13.6 0 17"/></g></symbol>
+    <symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13.5 2.5 5 13.5h6l-1 8 8.5-11h-6Z" fill="currentColor"/></symbol>
+    <symbol id="i-cloud" viewBox="0 0 24 24"><path d="M7 18.5a4.5 4.5 0 0 1-.6-8.96A6 6 0 0 1 17.8 8.6 5 5 0 0 1 17 18.5Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></symbol>
+    <symbol id="i-mail" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="3" y="5.5" width="18" height="13" rx="2.5"/><path d="m3.5 7 8.5 6.5L20.5 7"/></g></symbol>
+    <symbol id="i-calendar" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4m8-4v4"/></g></symbol>
+    <symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 20V4m0 16h16M8 16v-4m4 4V8m4 8v-6" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></symbol>
+    <symbol id="i-db" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8"><ellipse cx="12" cy="6" rx="7.5" ry="3"/><path d="M4.5 6v12c0 1.7 3.4 3 7.5 3s7.5-1.3 7.5-3V6M4.5 12c0 1.7 3.4 3 7.5 3s7.5-1.3 7.5-3"/></g></symbol>
+    <symbol id="i-flame" viewBox="0 0 24 24"><path d="M12 2.5c1 3.6 6 6 6 11.2A6 6 0 0 1 6 13.9c0-2.6 1.4-4.2 2.8-5.4.2 2 1 3 2.2 3.4C10.6 8.6 11 5.4 12 2.5Z" fill="currentColor"/></symbol>
+    <symbol id="i-asterisk" viewBox="0 0 24 24"><path d="M12 3v18M4.2 7.5l15.6 9M4.2 16.5l15.6-9M9.5 4.5 12 7l2.5-2.5m-5 15L12 17l2.5 2.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-branch" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="7" cy="5.5" r="2.3"/><circle cx="7" cy="18.5" r="2.3"/><circle cx="17" cy="8.5" r="2.3"/><path d="M7 8v8m10-5c0 3-4 3-8.6 5.6"/></g></symbol>
+    <symbol id="i-card" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="2.5" y="5" width="19" height="14" rx="3"/><path d="M2.5 10h19M6 15h4"/></g></symbol>
+    <symbol id="i-chat" viewBox="0 0 24 24"><path d="M4 5.5h16v10.5H10l-4.5 3.5V16H4Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
+    <symbol id="i-cube" viewBox="0 0 24 24"><path d="m12 2.8 8 4.6v9.2l-8 4.6-8-4.6V7.4Zm0 9.2 8-4.6M12 12v9.2M12 12 4 7.4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="5" y="10" width="14" height="11" rx="3"/><path d="M8.5 10V7a3.5 3.5 0 0 1 7 0v3M12 14.5v2"/></g></symbol>
+    <symbol id="i-devices" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="14.5" y="9.5" width="6.5" height="11" rx="1.6"/><path d="M12 18H3.5v-1.6M5 16.4V5.5a1.5 1.5 0 0 1 1.5-1.5h11A1.5 1.5 0 0 1 19 5.5v2"/></g></symbol>
+    <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 3c.8 4.6 4.4 8.2 9 9-4.6.8-8.2 4.4-9 9-.8-4.6-4.4-8.2-9-9 4.6-.8 8.2-4.4 9-9Z" fill="currentColor"/></symbol>
+    <symbol id="i-bubble" viewBox="0 0 24 24"><path d="M12 3.5c5 0 9 3.4 9 7.6s-4 7.6-9 7.6c-1 0-2-.1-2.9-.4L4.5 20.5l1.2-4C4 15 3 13.2 3 11.1 3 6.9 7 3.5 12 3.5Z" fill="currentColor"/></symbol>
+    <symbol id="i-screen" viewBox="0 0 24 24"><path d="M5.5 4.5h13a3 3 0 0 1 3 3v9a3 3 0 0 1-3 3h-13a3 3 0 0 1-3-3v-9a3 3 0 0 1 3-3Zm4.5 4.3v6.4l5.4-3.2Z" fill="currentColor" fill-rule="evenodd"/></symbol>
+    <symbol id="i-orbit" viewBox="0 0 24 24"><path d="M12 2.5a9.5 9.5 0 1 1 0 19 9.5 9.5 0 0 1 0-19Zm0 5a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9Z" fill="currentColor" fill-rule="evenodd"/></symbol>
+    <symbol id="i-wave" viewBox="0 0 24 24"><path d="M3.5 3.5h17v17h-17Zm3 10.5q2.75-5 5.5 0t5.5 0" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></symbol>
+    <symbol id="s-petal" viewBox="-4 -4 108 108"><path d="M38.5 22.3C34.7-16.4 65.3-16.4 61.5 22.3C86.1-7.8 107.8 13.9 77.7 38.5C116.4 34.7 116.4 65.3 77.7 61.5C107.8 86.1 86.1 107.8 61.5 77.7C65.3 116.4 34.7 116.4 38.5 77.7C13.9 107.8-7.8 86.1 22.3 61.5C-16.4 65.3-16.4 34.7 22.3 38.5C-7.8 13.9 13.9-7.8 38.5 22.3Z" fill="currentColor"/></symbol>
+    <symbol id="m-peak" viewBox="0 0 24 24"><path d="M2 20 9.5 6l4 7 2.5-4L22 20Z" fill="currentColor"/></symbol>
+    <symbol id="m-kite" viewBox="0 0 24 24"><path d="M12 2 20 10 12 22 4 10Z" fill="currentColor"/></symbol>
+    <symbol id="m-leaf" viewBox="0 0 24 24"><path d="M4 20C4 9 10 4 20 4c0 10-5 16-16 16Zm0 0 9-9" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
+    <symbol id="m-quill" viewBox="0 0 24 24"><path d="M3 21h18M6 17l9-13 3 2-9 13H6Z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/></symbol>
+    <symbol id="m-lens" viewBox="0 0 24 24"><path d="M3 12a9 9 0 0 1 18 0H3Zm0 2h18a9 9 0 0 1-18 0Z" fill="currentColor"/></symbol>
+  </svg>
+  <header class="mast">
+    <div class="wrap nav-row">
+      <a class="brand" href="#" aria-label="Emberwell home"><span class="mark" aria-hidden="true"></span><span>Emberwell</span></a>
+      <nav class="primary-nav" aria-label="Main">
+        <ul class="nav-items">
+          <li class="drop">
+            <button class="nav-link" type="button" data-dropdown aria-expanded="false" aria-controls="panel-studio">Studio <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-down"/></svg></button>
+            <div class="flyout" id="panel-studio" hidden>
+              <ul class="flyout-list">
+                <li><a href="#">Prompt studio<small>Describe a tool and watch it assemble</small></a></li>
+                <li><a href="#">Visual editor<small>Nudge layouts, colors and copy by hand</small></a></li>
+                <li><a href="#">Data and auth<small>Tables, sign-in and roles in one switch</small></a></li>
+                <li><a href="#">Publishing<small>Ship to a custom domain in a click</small></a></li>
+              </ul>
+            </div>
+          </li>
+          <li class="drop">
+            <button class="nav-link" type="button" data-dropdown aria-expanded="false" aria-controls="panel-learn">Learn <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-down"/></svg></button>
+            <div class="flyout" id="panel-learn" hidden>
+              <ul class="flyout-list">
+                <li><a href="#">Guides<small>Short walkthroughs from blank page to live app</small></a></li>
+                <li><a href="#">Starter gallery<small>Remix projects other makers shared</small></a></li>
+                <li><a href="#">Office hours<small>Weekly sessions with the Emberwell crew</small></a></li>
+                <li><a href="#">Journal<small>Release notes and field reports</small></a></li>
+              </ul>
+            </div>
+          </li>
+          <li><a class="nav-link" href="#">Gallery</a></li>
+          <li><a class="nav-link" href="#">For teams</a></li>
+          <li><a class="nav-link" href="#">Pricing</a></li>
+          <li><a class="nav-link" href="#">Trust</a></li>
+        </ul>
+      </nav>
+      <div class="mast-actions">
+        <a class="pill ghost sm login button-pill" href="#">Log in</a>
+        <a class="pill solid sm button-fill" href="#">Start building</a>
+        <button class="round menu-btn" type="button" aria-label="Open menu" aria-controls="drawer" aria-expanded="false"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-menu"/></svg></button>
+      </div>
+    </div>
+  </header>
+  <dialog class="drawer" id="drawer" aria-modal="true" aria-labelledby="drawer-title">
+    <div class="drawer-head">
+      <a class="brand" href="#" aria-label="Emberwell home"><span class="mark" aria-hidden="true"></span><span id="drawer-title">Emberwell</span></a>
+      <button class="round drawer-close" type="button" aria-label="Close menu"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-close"/></svg></button>
+    </div>
+    <nav class="drawer-nav" aria-label="Site">
+      <h2>Studio</h2>
+      <ul>
+        <li><a href="#">Prompt studio</a></li>
+        <li><a href="#">Visual editor</a></li>
+        <li><a href="#">Data and auth</a></li>
+        <li><a href="#">Publishing</a></li>
+      </ul>
+      <h2>Learn</h2>
+      <ul>
+        <li><a href="#">Guides</a></li>
+        <li><a href="#">Starter gallery</a></li>
+        <li><a href="#">Office hours</a></li>
+        <li><a href="#">Journal</a></li>
+      </ul>
+      <h2>More</h2>
+      <ul>
+        <li><a href="#">Gallery</a></li>
+        <li><a href="#">For teams</a></li>
+        <li><a href="#">Pricing</a></li>
+        <li><a href="#">Trust</a></li>
+      </ul>
+    </nav>
+    <div class="drawer-actions">
+      <a class="pill ghost button-pill" href="#">Log in</a>
+      <a class="pill solid button-fill" href="#">Start building</a>
+    </div>
+  </dialog>
+  <main id="main-content" tabindex="-1">
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="field">
+        <h1 id="hero-title">From a sentence to software</h1>
+        <p class="lede">Tell Emberwell what you need and a working app takes shape in minutes.</p>
+        <form class="prompt-card" data-sample="Sample composer: your prompt stays on this page.">
+          <textarea id="prompt-hero" name="prompt" aria-label="Describe what Emberwell should make" placeholder="Ask Emberwell for a booking tool that…"></textarea>
+          <div class="prompt-tools">
+            <button class="round" type="button" aria-label="Attach a file (sample)"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-plus"/></svg></button>
+            <select class="mode default" aria-label="Mode">
+              <option>Build</option>
+              <option>Plan</option>
+              <option>Chat</option>
+            </select>
+            <button class="round bare" type="button" aria-label="Dictate a prompt (sample)"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-mic"/></svg></button>
+          </div>
+          <p class="sr-only status" aria-live="polite"></p>
+        </form>
+      </div>
+    </section>
+    <section class="showcase" aria-labelledby="showcase-title">
+      <h2 id="showcase-title">Start with a sentence.<br>Leave with a product.</h2>
+      <div class="actions">
+        <a class="pill ghost button-pill" href="#">Browse starters</a>
+        <a class="pill solid button-fill" href="#">Start building</a>
+      </div>
+      <div class="reel">
+        <div class="reel-track">
+          <ul class="reel-set" aria-label="Sample prompts and the screens they produced">
+            <li class="shot"><p class="bubble">Plan a weekly quiz for the team.</p><div class="mock m-quiz" aria-hidden="true"><span class="bar"></span><span class="bar dim"></span><div class="opts"><span></span><span></span><span></span></div></div></li>
+            <li class="shot"><p class="bubble">Turn my notes into a phone app.</p><div class="mock phone" aria-hidden="true"><div class="who"><span class="ava"></span><span class="lines"><span class="bar"></span><span class="bar dim"></span></span></div><div class="tile-art"><svg class="petal" viewBox="-4 -4 108 108"><use href="#s-petal"/></svg></div><div class="row3"><span class="dot"></span><span class="dot"></span><span class="dot"></span></div><div class="stack"><span class="bar dim"></span><span class="bar dim"></span></div></div></li>
+            <li class="shot-col">
+              <div class="shot"><p class="bubble">Chart revenue for this quarter.</p><div class="mock card-chart" aria-hidden="true"><span class="bar"></span><strong>$84K</strong><svg viewBox="0 0 176 40" preserveAspectRatio="none"><polyline points="0,34 14,31 28,33 42,28 56,30 70,24 84,27 98,20 112,23 126,15 140,17 154,10 170,7" fill="none" stroke="url(#g-rev)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="171" cy="7" r="3.5" class="end-dot"/></svg></div></div>
+              <div class="shot"><p class="bubble">Add a night mode switch.</p><div class="mock card-dark" aria-hidden="true"><span class="app-chip"><span class="mark"></span></span><span class="lines"><span class="bar"></span><span class="bar dim"></span></span><span class="toggle"></span></div></div>
+            </li>
+            <li class="shot"><p class="bubble">Draft a page for the autumn drop.</p><div class="mock m-landing" aria-hidden="true"><div class="top"><span class="dot"></span><span class="dot"></span><span class="dot"></span></div><div class="nav"><span class="bar"></span><span class="bar"></span><span class="bar"></span><span class="bar"></span><span class="cta"></span></div><b>Autumn<br>drop</b><div class="copy"><span class="bar"></span><span class="bar"></span></div><div class="btns"><span></span><span></span></div><svg class="petal" viewBox="-4 -4 108 108"><use href="#s-petal"/></svg></div></li>
+            <li class="shot-col">
+              <div class="shot"><p class="bubble">Filter the catalog by color.</p><div class="mock card-dark card-filter" aria-hidden="true"><span></span><span></span><span></span></div></div>
+              <div class="shot"><p class="bubble">Track reading streaks by day.</p><div class="mock card-grid" aria-hidden="true"><div class="head"><span class="bar"></span><i class="b"></i><i class="p"></i><i class="m"></i><i class="o"></i></div><div class="streaks"><i></i><i></i><i></i><i class="b"></i><i></i><i class="b"></i><i class="b"></i><i class="m"></i><i class="p"></i><i class="m"></i><i class="p"></i><i class="m"></i><i class="m"></i><i class="b"></i><i></i><i></i><i></i><i class="p"></i><i></i><i class="b"></i><i></i><i class="p"></i><i></i><i class="p"></i><i class="m"></i><i class="m"></i><i></i><i class="b"></i><i></i><i></i><i></i><i class="b"></i><i></i><i class="p"></i><i class="p"></i><i class="p"></i><i class="m"></i><i class="m"></i><i class="m"></i><i></i><i></i><i></i><i class="p"></i><i></i><i class="b"></i><i></i><i class="m"></i><i></i><i class="b"></i><i class="p"></i><i class="p"></i><i class="m"></i><i></i><i class="b"></i><i></i><i></i><i class="b"></i><i></i><i class="p"></i><i class="m"></i><i></i><i class="p"></i><i class="m"></i><i class="m"></i><i class="m"></i></div></div></div>
+            </li>
+            <li class="shot"><p class="bubble">Make a story cover for the café.</p><div class="mock phone light" aria-hidden="true"><div class="story-bars"><span class="bar"></span><span class="bar dim"></span><span class="bar dim"></span></div><div class="who"><span class="ava"></span><span class="lines"><span class="bar dim"></span></span></div><div class="story-art"><span class="sun"></span><span class="btn"></span></div><div class="reply"><span></span><i></i></div></div></li>
+            <li class="shot"><p class="bubble">Show today’s orders at a glance.</p><div class="mock m-dash" aria-hidden="true"><div class="top"><span class="dot"></span><span class="dot"></span><span class="dot"></span></div><strong>128 orders</strong><div class="stack"><span class="bar"></span><span class="bar dim"></span><span class="bar dim"></span></div><span class="tile"></span></div></li>
+          </ul>
+          <ul class="reel-set" aria-hidden="true">
+            <li class="shot"><p class="bubble">Plan a weekly quiz for the team.</p><div class="mock m-quiz"><span class="bar"></span><span class="bar dim"></span><div class="opts"><span></span><span></span><span></span></div></div></li>
+            <li class="shot"><p class="bubble">Turn my notes into a phone app.</p><div class="mock phone"><div class="who"><span class="ava"></span><span class="lines"><span class="bar"></span><span class="bar dim"></span></span></div><div class="tile-art"><svg class="petal" viewBox="-4 -4 108 108"><use href="#s-petal"/></svg></div><div class="row3"><span class="dot"></span><span class="dot"></span><span class="dot"></span></div><div class="stack"><span class="bar dim"></span><span class="bar dim"></span></div></div></li>
+            <li class="shot-col">
+              <div class="shot"><p class="bubble">Chart revenue for this quarter.</p><div class="mock card-chart"><span class="bar"></span><strong>$84K</strong><svg viewBox="0 0 176 40" preserveAspectRatio="none"><polyline points="0,34 14,31 28,33 42,28 56,30 70,24 84,27 98,20 112,23 126,15 140,17 154,10 170,7" fill="none" stroke="url(#g-rev)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="171" cy="7" r="3.5" class="end-dot"/></svg></div></div>
+              <div class="shot"><p class="bubble">Add a night mode switch.</p><div class="mock card-dark"><span class="app-chip"><span class="mark"></span></span><span class="lines"><span class="bar"></span><span class="bar dim"></span></span><span class="toggle"></span></div></div>
+            </li>
+            <li class="shot"><p class="bubble">Draft a page for the autumn drop.</p><div class="mock m-landing"><div class="top"><span class="dot"></span><span class="dot"></span><span class="dot"></span></div><div class="nav"><span class="bar"></span><span class="bar"></span><span class="bar"></span><span class="bar"></span><span class="cta"></span></div><b>Autumn<br>drop</b><div class="copy"><span class="bar"></span><span class="bar"></span></div><div class="btns"><span></span><span></span></div><svg class="petal" viewBox="-4 -4 108 108"><use href="#s-petal"/></svg></div></li>
+            <li class="shot-col">
+              <div class="shot"><p class="bubble">Filter the catalog by color.</p><div class="mock card-dark card-filter"><span></span><span></span><span></span></div></div>
+              <div class="shot"><p class="bubble">Track reading streaks by day.</p><div class="mock card-grid"><div class="head"><span class="bar"></span><i class="b"></i><i class="p"></i><i class="m"></i><i class="o"></i></div><div class="streaks"><i></i><i></i><i></i><i class="b"></i><i></i><i class="b"></i><i class="b"></i><i class="m"></i><i class="p"></i><i class="m"></i><i class="p"></i><i class="m"></i><i class="m"></i><i class="b"></i><i></i><i></i><i></i><i class="p"></i><i></i><i class="b"></i><i></i><i class="p"></i><i></i><i class="p"></i><i class="m"></i><i class="m"></i><i></i><i class="b"></i><i></i><i></i><i></i><i class="b"></i><i></i><i class="p"></i><i class="p"></i><i class="p"></i><i class="m"></i><i class="m"></i><i class="m"></i><i></i><i></i><i></i><i class="p"></i><i></i><i class="b"></i><i></i><i class="m"></i><i></i><i class="b"></i><i class="p"></i><i class="p"></i><i class="m"></i><i></i><i class="b"></i><i></i><i></i><i class="b"></i><i></i><i class="p"></i><i class="m"></i><i></i><i class="p"></i><i class="m"></i><i class="m"></i><i class="m"></i></div></div></div>
+            </li>
+            <li class="shot"><p class="bubble">Make a story cover for the café.</p><div class="mock phone light"><div class="story-bars"><span class="bar"></span><span class="bar dim"></span><span class="bar dim"></span></div><div class="who"><span class="ava"></span><span class="lines"><span class="bar dim"></span></span></div><div class="story-art"><span class="sun"></span><span class="btn"></span></div><div class="reply"><span></span><i></i></div></div></li>
+            <li class="shot"><p class="bubble">Show today’s orders at a glance.</p><div class="mock m-dash"><div class="top"><span class="dot"></span><span class="dot"></span><span class="dot"></span></div><strong>128 orders</strong><div class="stack"><span class="bar"></span><span class="bar dim"></span><span class="bar dim"></span></div><span class="tile"></span></div></li>
+          </ul>
+        </div>
+      </div>
+      <button class="round pause" type="button" aria-label="Pause showcase motion" aria-pressed="false">
+        <svg class="icon glyph-pause" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-pause"/></svg>
+        <svg class="icon glyph-play" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-play"/></svg>
+      </button>
+    </section>
+    <section class="trusted" aria-labelledby="trusted-title">
+      <div class="wrap">
+        <h2 id="trusted-title">Studios, schools and fast-growing teams already make their tools here</h2>
+        <ul class="logo-row">
+          <li class="logo-card"><svg aria-hidden="true" viewBox="0 0 24 24"><use href="#m-peak"/></svg><span class="wm-a">Northpine</span></li>
+          <li class="logo-card"><span class="ring" aria-hidden="true"></span><span class="wm-b">corvel</span></li>
+          <li class="logo-card"><span class="wm-c">Atlas&amp;Oak</span></li>
+          <li class="logo-card"><span class="wm-d">Meridian Lab</span></li>
+          <li class="logo-card"><span class="block" aria-hidden="true"></span><span class="wm-e">Quillstone</span></li>
+        </ul>
+      </div>
+    </section>
+    <section class="bento" aria-labelledby="bento-title">
+      <div class="wrap">
+        <h2 class="section-title" id="bento-title">Everything around the build</h2>
+        <div class="duo">
+          <article class="big-card wired">
+            <div class="orbit" aria-hidden="true">
+              <div class="orbit-row">
+                <span class="orb"><svg class="icon" viewBox="0 0 24 24"><use href="#i-cloud"/></svg></span>
+                <span class="orb"><svg class="icon" viewBox="0 0 24 24"><use href="#i-mail"/></svg></span>
+                <span class="orb pink"><svg class="icon" viewBox="0 0 24 24"><use href="#i-asterisk"/></svg></span>
+                <span class="orb solid ink"><svg class="icon" viewBox="0 0 24 24"><use href="#i-chat"/></svg></span>
+                <span class="orb"><svg class="icon" viewBox="0 0 24 24"><use href="#i-calendar"/></svg></span>
+                <span class="orb warm"><svg class="icon" viewBox="0 0 24 24"><use href="#i-card"/></svg></span>
+              </div>
+              <div class="orbit-row">
+                <span class="orb pink"><svg class="icon" viewBox="0 0 24 24"><use href="#i-cube"/></svg></span>
+                <span class="orb"><svg class="icon" viewBox="0 0 24 24"><use href="#i-db"/></svg></span>
+                <span class="orb solid ink"><svg class="icon" viewBox="0 0 24 24"><use href="#i-branch"/></svg></span>
+                <span class="orb core"><span class="mark mark--xl"></span></span>
+                <span class="orb solid warm"><svg class="icon" viewBox="0 0 24 24"><use href="#i-bolt"/></svg></span>
+                <span class="orb warm"><svg class="icon" viewBox="0 0 24 24"><use href="#i-chart"/></svg></span>
+                <span class="orb pink"><svg class="icon" viewBox="0 0 24 24"><use href="#i-mail"/></svg></span>
+              </div>
+              <div class="orbit-row">
+                <span class="orb warm"><svg class="icon" viewBox="0 0 24 24"><use href="#i-flame"/></svg></span>
+                <span class="orb"><svg class="icon" viewBox="0 0 24 24"><use href="#i-asterisk"/></svg></span>
+                <span class="orb solid ink"><svg class="icon" viewBox="0 0 24 24"><use href="#i-orbit"/></svg></span>
+                <span class="orb solid pink"><svg class="icon" viewBox="0 0 24 24"><use href="#i-spark"/></svg></span>
+                <span class="orb pink"><svg class="icon" viewBox="0 0 24 24"><use href="#i-db"/></svg></span>
+                <span class="orb"><svg class="icon" viewBox="0 0 24 24"><use href="#i-branch"/></svg></span>
+              </div>
+            </div>
+            <h3>Your tools, already wired in</h3>
+            <p>Hook Emberwell up to the calendars, inboxes and databases your team already runs on. No glue code to babysit.</p>
+          </article>
+          <article class="big-card">
+            <div class="stage" aria-hidden="true">
+              <div class="globe"></div>
+              <svg class="atlas" viewBox="0 0 578 400">
+                <path class="land" d="M118 150c22-30 70-44 104-34 20 6 26 26 14 40-10 12-30 12-36 30-6 20 12 34 2 52-12 22-44 18-60 2-20-20-44-54-24-90Z"/>
+                <path class="land" d="M262 108c30-22 80-26 112-10 22 11 18 32 0 42-14 8-34 4-44 18-8 12 2 28-10 38-16 12-40 0-52-16-14-20-26-56-6-72Z"/>
+                <path class="land" d="M392 128c34-12 78 2 92 28 10 18-4 38-26 40-20 2-30-12-48-6-16 6-20 26-36 22-18-4-20-30-14-48 6-18 14-30 32-36Z"/>
+                <path class="land" d="M300 238c18-8 40-2 46 14 6 14-6 30-22 40-12 8-26 4-30-10-4-14-8-36 6-44Z"/>
+                <path class="arc b" d="M100 168C150 86 300 84 375 148"/>
+                <path class="arc p" d="M375 148C418 116 486 78 520 94"/>
+                <path class="arc b" d="M304 222C318 184 344 160 375 148"/>
+                <path class="arc p" d="M255 250C270 240 290 230 304 222"/>
+                <circle class="node b" cx="100" cy="168" r="3"/>
+                <circle class="node p" cx="375" cy="148" r="3.5"/>
+                <circle class="node p" cx="520" cy="94" r="3"/>
+                <circle class="node b" cx="304" cy="222" r="3"/>
+                <circle class="node b" cx="255" cy="250" r="3"/>
+              </svg>
+              <span class="paid" style="left: 70px; top: 166px;"><i class="c1"></i>$64 <small>Paid</small></span>
+              <span class="paid" style="left: 300px; top: 138px;"><i class="c2"></i>520 kr <small>Paid</small></span>
+              <span class="paid" style="left: 402px; top: 142px;"><i class="c3"></i>₩9,800 <small>Paid</small></span>
+              <span class="paid" style="left: 236px; top: 210px;"><i class="c4"></i>£38 <small>Paid</small></span>
+              <span class="paid" style="left: 214px; top: 256px;"><i class="c5"></i>€27 <small>Paid</small></span>
+            </div>
+            <h3>Get paid in any currency</h3>
+            <p>Checkout, currency conversion and sales tax are handled for buyers in more than 180 regions.</p>
+          </article>
+        </div>
+        <ul class="trio">
+          <li class="mini-card"><svg class="icon tone-b" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-cloud"/></svg><h3>Hosting without the pager</h3><p>Emberwell keeps servers, certificates and backups running. Your code and data remain yours.</p></li>
+          <li class="mini-card"><svg class="icon tone-p" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-lock"/></svg><h3>Guardrails from day one</h3><p>Automatic checks, access rules and audit trails come switched on for every project.</p></li>
+          <li class="mini-card"><svg class="icon tone-o" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-devices"/></svg><h3>Open it on any screen</h3><p>Edit from the browser, the desktop app or your phone, wherever the idea shows up.</p></li>
+        </ul>
+        <div class="lead-row">
+          <p>Every Emberwell app runs on hardened, watched infrastructure that grows with your traffic.</p>
+          <a class="pill solid button-fill" href="#">Start building</a>
+        </div>
+      </div>
+    </section>
+    <section class="cases" aria-labelledby="cases-title">
+      <div class="wrap">
+        <h2 class="section-title" id="cases-title">Teams already shipping with it</h2>
+        <ul class="slides">
+          <li class="slide is-open">
+            <div class="photo photo--dusk" aria-hidden="true">
+              <svg class="figure-art" viewBox="0 0 400 480" preserveAspectRatio="xMidYMax meet">
+                <path class="fig-top" d="M30 480C42 384 108 334 200 326c92 8 158 58 170 154Z"/>
+                <rect class="fig-skin-shade" x="176" y="246" width="48" height="92" rx="18"/>
+                <ellipse class="fig-skin" cx="200" cy="206" rx="60" ry="76"/>
+                <path class="fig-hair" d="M132 220c-8-92 30-122 70-122 46 0 80 30 70 122-2 40 6 74 24 96-30 2-44-14-48-44V172c-30-8-66-8-94 0v100c-4 30-18 46-48 44 18-22 28-56 26-96Z"/>
+                <path class="fig-device" d="M104 480 126 372h148l22 108Z"/>
+              </svg>
+            </div>
+            <button class="slide-tab" type="button" aria-expanded="true" aria-controls="case-1"><svg class="tab-mark" aria-hidden="true" viewBox="0 0 24 24"><use href="#m-peak"/></svg><span class="tab-name">Northpine</span><span class="tab-plus" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><use href="#i-plus"/></svg></span><span class="tab-summary">Northpine swapped slide decks for live prototypes.</span></button>
+            <div class="slide-panel" id="case-1" role="group" aria-label="Northpine" tabindex="-1">
+              <div class="slide-top"><p class="case-mark"><svg aria-hidden="true" viewBox="0 0 24 24"><use href="#m-peak"/></svg>Northpine</p><a class="pill ghost button-pill" href="#">Read the case<span class="sr-only"> about Northpine</span></a></div>
+              <div><h3>Northpine swapped slide decks for live prototypes</h3><p class="case-stats"><span><b>40%</b> shorter sales cycles</span><span><b>5×</b> more pilots each quarter</span><span><b>12 min</b> from call notes to demo</span></p></div>
+            </div>
+          </li>
+          <li class="slide">
+            <div class="photo photo--tide" aria-hidden="true"></div>
+            <button class="slide-tab" type="button" aria-expanded="false" aria-controls="case-2"><svg class="tab-mark" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-orbit"/></svg><span class="tab-name">Corvel</span><span class="tab-plus" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><use href="#i-plus"/></svg></span><span class="tab-summary">Corvel retired four vendor tools with an app its ops crew made in a week.</span></button>
+            <div class="slide-panel" id="case-2" role="group" aria-label="Corvel" tabindex="-1" hidden>
+              <div class="slide-top"><p class="case-mark"><svg aria-hidden="true" viewBox="0 0 24 24"><use href="#i-orbit"/></svg>Corvel</p><a class="pill ghost button-pill" href="#">Read the case<span class="sr-only"> about Corvel</span></a></div>
+              <div><h3>Corvel retired four vendor tools with one app made in a week</h3><p class="case-stats"><span><b>4</b> tools retired</span><span><b>6 days</b> from prompt to launch</span><span><b>120</b> daily users</span></p></div>
+            </div>
+          </li>
+          <li class="slide">
+            <div class="photo photo--moss" aria-hidden="true"></div>
+            <button class="slide-tab" type="button" aria-expanded="false" aria-controls="case-3"><svg class="tab-mark" aria-hidden="true" viewBox="0 0 24 24"><use href="#m-leaf"/></svg><span class="tab-name">Atlas&amp;Oak</span><span class="tab-plus" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><use href="#i-plus"/></svg></span><span class="tab-summary">Atlas&amp;Oak gave every store a stock tracker people actually open.</span></button>
+            <div class="slide-panel" id="case-3" role="group" aria-label="Atlas and Oak" tabindex="-1" hidden>
+              <div class="slide-top"><p class="case-mark"><svg aria-hidden="true" viewBox="0 0 24 24"><use href="#m-leaf"/></svg>Atlas&amp;Oak</p><a class="pill ghost button-pill" href="#">Read the case<span class="sr-only"> about Atlas and Oak</span></a></div>
+              <div><h3>Atlas&amp;Oak gave every store a stock tracker people actually open</h3><p class="case-stats"><span><b>38</b> stores live</span><span><b>2 hrs</b> saved per shift</span><span><b>0</b> shared spreadsheets left</span></p></div>
+            </div>
+          </li>
+          <li class="slide">
+            <div class="photo photo--slate" aria-hidden="true"></div>
+            <button class="slide-tab" type="button" aria-expanded="false" aria-controls="case-4"><svg class="tab-mark" aria-hidden="true" viewBox="0 0 24 24"><use href="#m-lens"/></svg><span class="tab-name">Meridian Lab</span><span class="tab-plus" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><use href="#i-plus"/></svg></span><span class="tab-summary">Meridian Lab moved sample intake from paper to tablets in two days.</span></button>
+            <div class="slide-panel" id="case-4" role="group" aria-label="Meridian Lab" tabindex="-1" hidden>
+              <div class="slide-top"><p class="case-mark"><svg aria-hidden="true" viewBox="0 0 24 24"><use href="#m-lens"/></svg>Meridian Lab</p><a class="pill ghost button-pill" href="#">Read the case<span class="sr-only"> about Meridian Lab</span></a></div>
+              <div><h3>Meridian Lab moved sample intake from paper to tablets in two days</h3><p class="case-stats"><span><b>2 days</b> to roll out</span><span><b>31%</b> fewer intake errors</span><span><b>9</b> labs connected</span></p></div>
+            </div>
+          </li>
+          <li class="slide">
+            <div class="photo photo--plum" aria-hidden="true"></div>
+            <button class="slide-tab" type="button" aria-expanded="false" aria-controls="case-5"><svg class="tab-mark" aria-hidden="true" viewBox="0 0 24 24"><use href="#m-quill"/></svg><span class="tab-name">Quillstone</span><span class="tab-plus" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><use href="#i-plus"/></svg></span><span class="tab-summary">Quillstone editors now publish briefs from a tool they designed.</span></button>
+            <div class="slide-panel" id="case-5" role="group" aria-label="Quillstone" tabindex="-1" hidden>
+              <div class="slide-top"><p class="case-mark"><svg aria-hidden="true" viewBox="0 0 24 24"><use href="#m-quill"/></svg>Quillstone</p><a class="pill ghost button-pill" href="#">Read the case<span class="sr-only"> about Quillstone</span></a></div>
+              <div><h3>Quillstone editors now publish briefs from a tool they designed</h3><p class="case-stats"><span><b>3×</b> faster briefs</span><span><b>14</b> editors on board</span><span><b>1 afternoon</b> to a first draft</span></p></div>
+            </div>
+          </li>
+        </ul>
+        <div class="lead-row">
+          <p>Over 30,000 teams make their own software with Emberwell.<br>Add yours to the list and see how far one prompt goes.</p>
+          <a class="pill ghost button-pill" href="#">Browse all cases</a>
+        </div>
+      </div>
+    </section>
+    <section class="numbers" aria-labelledby="numbers-title">
+      <div class="wrap">
+        <h2 class="section-title" id="numbers-title">The count keeps climbing</h2>
+        <div class="growth">
+          <dl class="figures">
+            <div><dt>Fresh projects each week</dt><dd>2 Million+</dd></div>
+            <div><dt>Apps made with Emberwell so far</dt><dd>85 Million</dd></div>
+            <div><dt>Monthly visits to apps people made here</dt><dd>1.4 Billion+</dd></div>
+          </dl>
+          <div class="chart" aria-hidden="true">
+            <div class="bars"></div>
+            <svg class="curve" viewBox="0 0 1174 520" preserveAspectRatio="none"><path stroke="url(#g-curve)" d="M0 472L70 469L140 465L210 460L280 455L350 448L420 439L490 428L560 414L630 398L700 378L724 370L748 361L772 352L796 342L820 331L844 319L868 307L892 294L916 279L940 264L964 248L988 230L1012 211L1036 190L1060 168L1084 145L1108 119L1132 92L1156 62L1174 39"/></svg>
+          </div>
+        </div>
+        <div class="lead-row">
+          <p>Teachers, founders and finance leads use Emberwell to fix the problem in front of them. Pick yours and start this afternoon.</p>
+          <a class="pill solid button-fill" href="#">Start building</a>
+        </div>
+      </div>
+    </section>
+    <section class="kit" aria-labelledby="kit-title">
+      <div class="wrap">
+        <div class="kit-head">
+          <h2 class="section-title" id="kit-title">Plan your first build</h2>
+          <p>Sample figures, plans and forms for a fictional studio, set in the same tokens as the rest of the page.</p>
+        </div>
+        <dl class="stats">
+          <div><dt>Median time to a first preview (sample)</dt><dd>6 min</dd></div>
+          <div><dt>Previews still in use after a week (sample)</dt><dd>94%</dd></div>
+          <div><dt>Regions with local checkout (sample)</dt><dd>180+</dd></div>
+          <div><dt>Uptime watch on every app (sample)</dt><dd>24/7</dd></div>
+        </dl>
+        <section class="kit-block" aria-labelledby="steps-title">
+          <h3 id="steps-title">How a build comes together</h3>
+          <ul class="trio">
+            <li class="mini-card"><svg class="icon tone-b" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-chat"/></svg><h4>Prompt to plan</h4><p>Emberwell turns your sentence into screens, tables and roles you can edit before anything is made.</p></li>
+            <li class="mini-card"><svg class="icon tone-p" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-spark"/></svg><h4>Live preview</h4><p>Every change lands in a working preview you can click through and share with a link.</p></li>
+            <li class="mini-card"><svg class="icon tone-o" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-bolt"/></svg><h4>One-step publish</h4><p>Push to a custom domain with hosting, backups and certificates already handled.</p></li>
+          </ul>
+        </section>
+        <section class="kit-block" aria-labelledby="compare-title">
+          <h3 id="compare-title">Compare plans</h3>
+          <div class="table-region" role="region" aria-label="Scrollable plan comparison" tabindex="0">
+            <table>
+              <caption>What each plan includes (sample)</caption>
+              <thead><tr><th scope="col">Feature</th><th scope="col">Spark</th><th scope="col">Studio</th><th scope="col">Team</th></tr></thead>
+              <tbody>
+                <tr><th scope="row">Private projects</th><td>3</td><td>Unlimited</td><td>Unlimited</td></tr>
+                <tr><th scope="row">Custom domains</th><td>None</td><td>2</td><td>10</td></tr>
+                <tr><th scope="row">Seats</th><td>1</td><td>3</td><td>25</td></tr>
+                <tr><th scope="row">Audit trail</th><td>None</td><td>30 days</td><td>1 year</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+        <section class="kit-block request" aria-labelledby="request-title">
+          <div class="request-intro">
+            <h3 id="request-title">Request a guided build (sample)</h3>
+            <p>Tell the studio what you want to make. Name, email, project type and a short brief are required.</p>
+          </div>
+          <form class="fields" novalidate data-confirm="Thanks. Your sample request is ready for the studio crew.">
+            <label for="req-name">Name
+              <input id="req-name" name="name" autocomplete="name" placeholder="Your name" required>
+            </label>
+            <label for="req-email">Work email
+              <input id="req-email" name="email" type="email" autocomplete="email" placeholder="name@studio.example" required>
+            </label>
+            <label class="full" for="req-type">Project type
+              <select class="default" id="req-type" name="type" required>
+                <option value="">Choose one</option>
+                <option>Internal tool</option>
+                <option>Client portal</option>
+                <option>Launch page</option>
+                <option>Phone app</option>
+              </select>
+            </label>
+            <label class="full" for="req-brief">Brief
+              <textarea class="default" id="req-brief" name="brief" placeholder="What should it do on day one?" required></textarea>
+            </label>
+            <div class="full switch-row">
+              <button class="switch" id="req-notify" type="button" role="switch" aria-checked="false" aria-labelledby="req-notify-label"></button>
+              <span id="req-notify-label">Email me when the preview is ready</span>
+            </div>
+            <div class="full">
+              <button class="pill solid button-fill" type="submit">Send request</button>
+              <p class="status" aria-live="polite"></p>
+            </div>
+          </form>
+        </section>
+        <section class="kit-block" aria-labelledby="plans-title">
+          <h3 id="plans-title">Pricing (sample)</h3>
+          <ul class="plans">
+            <li class="plan">
+              <h4>Spark</h4>
+              <p class="price">$0 <small>/ month</small></p>
+              <p>Three private projects and a shared preview link for trying ideas out.</p>
+              <div class="actions"><a class="pill ghost button-pill" href="#" aria-label="Choose the Spark plan">Choose Spark</a></div>
+            </li>
+            <li class="plan featured">
+              <h4>Studio</h4>
+              <span class="tag">Most picked</span>
+              <p class="price">$24 <small>/ month</small></p>
+              <p>Unlimited projects, two custom domains and a month of audit history.</p>
+              <div class="actions"><a class="pill solid button-fill" href="#" aria-label="Choose the Studio plan">Choose Studio</a></div>
+            </li>
+            <li class="plan">
+              <h4>Team</h4>
+              <p class="price">$60 <small>/ month</small></p>
+              <p>Twenty-five seats, shared roles, single sign-on and a year of audit history.</p>
+              <div class="actions"><a class="pill ghost button-pill" href="#" aria-label="Choose the Team plan">Choose Team</a></div>
+            </li>
+          </ul>
+        </section>
+        <section class="kit-block faq" aria-labelledby="faq-title">
+          <h3 id="faq-title">Questions before you start</h3>
+          <ul>
+            <li>
+              <button class="question" type="button" aria-expanded="false" aria-controls="answer-1">Do I need to know how to code?<svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-down"/></svg></button>
+              <p id="answer-1" hidden>No. You describe what you want in plain words and refine it by chatting or by editing the preview directly.</p>
+            </li>
+            <li>
+              <button class="question" type="button" aria-expanded="false" aria-controls="answer-2">Who owns what I make?<svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-down"/></svg></button>
+              <p id="answer-2" hidden>You do. Export the full project at any time and run it wherever you like.</p>
+            </li>
+            <li>
+              <button class="question" type="button" aria-expanded="false" aria-controls="answer-3">Can my whole team edit one project?<svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-down"/></svg></button>
+              <p id="answer-3" hidden>Yes. Studio and Team plans add seats with roles, so editors, reviewers and viewers each see the right controls.</p>
+            </li>
+          </ul>
+        </section>
+        <figure class="quote">
+          <blockquote><p>“We described the tool on Monday and the ops crew was using it by Wednesday lunch.”</p></blockquote>
+          <figcaption>Ines Calder, operations lead at Corvel (sample)</figcaption>
+        </figure>
+      </div>
+    </section>
+  </main>
+  <footer>
+    <section class="launch" aria-labelledby="launch-title">
+      <h2 id="launch-title">What will you make first?</h2>
+      <form class="prompt-card" data-sample="Sample composer: your prompt stays on this page.">
+        <textarea id="prompt-launch" name="prompt" aria-label="Describe your first project" placeholder="Ask Emberwell for a booking tool that…"></textarea>
+        <div class="prompt-tools">
+          <button class="round" type="button" aria-label="Attach a file (sample)"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-plus"/></svg></button>
+          <select class="mode default" aria-label="Mode">
+            <option>Build</option>
+            <option>Plan</option>
+            <option>Chat</option>
+          </select>
+          <button class="round bare" type="button" aria-label="Dictate a prompt (sample)"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-mic"/></svg></button>
+        </div>
+        <p class="sr-only status" aria-live="polite"></p>
+      </form>
+    </section>
+    <div class="footer">
+      <div class="wrap">
+        <div class="footer-grid">
+          <a class="brand" href="#" aria-label="Emberwell home"><span class="mark mark--lg" aria-hidden="true"></span></a>
+          <div class="footer-cols">
+            <nav aria-labelledby="f-make">
+              <h2 id="f-make">Make</h2>
+              <ul class="links">
+                <li><a href="#">Pricing</a></li>
+                <li><a href="#">Student plan</a></li>
+                <li><a href="#">Desktop app</a></li>
+                <li><a href="#">Phone apps</a></li>
+                <li><a href="#">Sites and pages</a></li>
+                <li><a href="#">Data apps</a></li>
+                <li><a href="#">Prototypes</a></li>
+                <li><a href="#">Back-office tools</a></li>
+                <li><a href="#">Release notes</a></li>
+                <li><a href="#">System health</a></li>
+              </ul>
+            </nav>
+            <nav aria-labelledby="f-teams">
+              <h2 id="f-teams">For teams</h2>
+              <ul class="links">
+                <li><a href="#">Operations</a></li>
+                <li><a href="#">Small shops</a></li>
+                <li><a href="#">First-time founders</a></li>
+                <li><a href="#">Product leads</a></li>
+                <li><a href="#">Designers</a></li>
+                <li><a href="#">Marketing</a></li>
+                <li><a href="#">Finance</a></li>
+                <li><a href="#">Support desks</a></li>
+              </ul>
+            </nav>
+            <nav aria-labelledby="f-learn">
+              <h2 id="f-learn">Learn</h2>
+              <ul class="links">
+                <li><a href="#">Guides</a></li>
+                <li><a href="#">Starters</a></li>
+                <li><a href="#">Docs</a></li>
+                <li><a href="#">Video lessons</a></li>
+                <li><a href="#">Journal</a></li>
+                <li><a href="#">Help desk</a></li>
+                <li><a href="#">Site index</a></li>
+              </ul>
+            </nav>
+            <nav aria-labelledby="f-community">
+              <h2 id="f-community">Community</h2>
+              <ul class="links">
+                <li><a href="#">Partner program</a></li>
+                <li><a href="#">Hire a partner</a></li>
+                <li><a href="#">Local meetups</a></li>
+                <li><a href="#">House rules</a></li>
+              </ul>
+            </nav>
+            <nav aria-labelledby="f-studio">
+              <h2 id="f-studio">Studio</h2>
+              <ul class="links">
+                <li><a href="#">About us</a></li>
+                <li><a href="#">Open roles</a></li>
+                <li><a href="#">Press kit</a></li>
+                <li><a href="#">Trust</a></li>
+                <li><a href="#">Security</a></li>
+                <li><a href="#">Contact</a></li>
+              </ul>
+            </nav>
+          </div>
+        </div>
+        <div class="footer-base">
+          <label class="lang"><span class="sr-only">Language (sample)</span><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-globe"/></svg>
+            <select class="default">
+              <option>EN</option>
+              <option>ES</option>
+              <option>FR</option>
+            </select>
+          </label>
+          <ul class="legal">
+            <li><a href="#">Privacy</a></li>
+            <li><a href="#">Terms of use</a></li>
+            <li><a href="#">Cookie choices</a></li>
+            <li><a href="#">Accessibility</a></li>
+          </ul>
+          <ul class="socials">
+            <li><a href="#" aria-label="Community channel 1 (sample)"><svg aria-hidden="true" viewBox="0 0 24 24"><use href="#i-spark"/></svg></a></li>
+            <li><a href="#" aria-label="Community channel 2 (sample)"><svg aria-hidden="true" viewBox="0 0 24 24"><use href="#i-bubble"/></svg></a></li>
+            <li><a href="#" aria-label="Community channel 3 (sample)"><svg aria-hidden="true" viewBox="0 0 24 24"><use href="#i-screen"/></svg></a></li>
+            <li><a href="#" aria-label="Community channel 4 (sample)"><svg aria-hidden="true" viewBox="0 0 24 24"><use href="#i-orbit"/></svg></a></li>
+            <li><a href="#" aria-label="Community channel 5 (sample)"><svg aria-hidden="true" viewBox="0 0 24 24"><use href="#i-wave"/></svg></a></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </footer>
+  <script>
+    (() => {
+      const drawer = document.getElementById("drawer");
+      const opener = document.querySelector(".menu-btn");
+      const closer = drawer.querySelector(".drawer-close");
+      const desktop = matchMedia("(min-width: 1000px)");
+      const drops = Array.from(document.querySelectorAll(".drop")).map(drop => {
+        const trigger = drop.querySelector("[data-dropdown]");
+        return { drop, trigger, panel: document.getElementById(trigger.getAttribute("aria-controls")) };
+      });
+
+      function setDrop(entry, open, restoreFocus = false) {
+        entry.panel.hidden = !open;
+        entry.trigger.setAttribute("aria-expanded", String(open));
+        if (restoreFocus) entry.trigger.focus();
+      }
+      function closeDrops(except) {
+        for (const entry of drops) if (entry !== except && !entry.panel.hidden) setDrop(entry, false);
+      }
+      for (const entry of drops) {
+        entry.trigger.addEventListener("click", () => {
+          closeDrops(entry);
+          setDrop(entry, entry.panel.hidden);
+        });
+        entry.drop.addEventListener("focusout", event => {
+          if (!entry.drop.contains(event.relatedTarget)) setDrop(entry, false);
+        });
+      }
+      document.addEventListener("click", event => {
+        for (const entry of drops) if (!entry.drop.contains(event.target)) setDrop(entry, false);
+      });
+
+      function releaseDrawer() {
+        document.body.classList.remove("drawer-open");
+        opener.setAttribute("aria-expanded", "false");
+        if (!desktop.matches && document.activeElement !== opener) opener.focus();
+      }
+      function closeDrawer() {
+        if (!drawer.open) return;
+        drawer.close();
+        releaseDrawer();
+      }
+      opener.addEventListener("click", () => {
+        closeDrops();
+        opener.setAttribute("aria-expanded", "true");
+        document.body.classList.add("drawer-open");
+        drawer.showModal();
+        closer.focus();
+      });
+      closer.addEventListener("click", closeDrawer);
+      drawer.addEventListener("close", releaseDrawer);
+      document.addEventListener("keydown", event => {
+        if (event.key === "Escape") {
+          if (drawer.open) {
+            event.preventDefault();
+            closeDrawer();
+            return;
+          }
+          const open = drops.find(entry => !entry.panel.hidden);
+          if (open) setDrop(open, false, true);
+        }
+        if (event.key === "Tab" && drawer.open) {
+          const items = drawer.querySelectorAll("button, a[href]");
+          const first = items[0];
+          const last = items[items.length - 1];
+          if (event.shiftKey && document.activeElement === first) {
+            event.preventDefault();
+            last.focus();
+          } else if (!event.shiftKey && document.activeElement === last) {
+            event.preventDefault();
+            first.focus();
+          }
+        }
+      });
+      desktop.addEventListener("change", () => {
+        closeDrawer();
+        closeDrops();
+      });
+      document.addEventListener("click", event => {
+        const link = event.target.closest('a[href="#"]');
+        if (!link) return;
+        event.preventDefault();
+        if (drawer.contains(link)) closeDrawer();
+        const owner = drops.find(entry => entry.panel.contains(link));
+        if (owner) setDrop(owner, false, true);
+      });
+
+      const pause = document.querySelector(".pause");
+      pause.addEventListener("click", () => {
+        pause.setAttribute("aria-pressed", String(pause.getAttribute("aria-pressed") !== "true"));
+      });
+
+      const slides = Array.from(document.querySelectorAll(".slide"));
+      function openSlide(target) {
+        for (const slide of slides) {
+          const open = slide === target;
+          const tab = slide.querySelector(".slide-tab");
+          slide.classList.toggle("is-open", open);
+          tab.setAttribute("aria-expanded", String(open));
+          slide.querySelector(".slide-panel").hidden = !open;
+        }
+        target.querySelector(".slide-panel").focus();
+      }
+      for (const slide of slides) {
+        slide.querySelector(".slide-tab").addEventListener("click", () => openSlide(slide));
+      }
+
+      for (const button of document.querySelectorAll(".question")) {
+        const answer = document.getElementById(button.getAttribute("aria-controls"));
+        button.addEventListener("click", () => {
+          button.setAttribute("aria-expanded", String(answer.hidden));
+          answer.hidden = !answer.hidden;
+        });
+      }
+      for (const toggle of document.querySelectorAll(".switch")) {
+        toggle.addEventListener("click", () => {
+          toggle.setAttribute("aria-checked", String(toggle.getAttribute("aria-checked") !== "true"));
+        });
+      }
+      for (const form of document.querySelectorAll("form.prompt-card")) {
+        const status = form.querySelector(".status");
+        form.addEventListener("submit", event => {
+          event.preventDefault();
+          status.textContent = form.dataset.sample;
+        });
+        form.querySelector("textarea").addEventListener("keydown", event => {
+          if (event.key === "Enter" && !event.shiftKey) {
+            event.preventDefault();
+            status.textContent = form.dataset.sample;
+          }
+        });
+      }
+      for (const form of document.querySelectorAll("form[data-confirm]")) {
+        const status = form.querySelector(".status");
+        const controls = Array.from(form.querySelectorAll("input, select, textarea"));
+        form.addEventListener("submit", event => {
+          event.preventDefault();
+          const invalid = controls.filter(control => !control.checkValidity());
+          for (const control of controls) control.setAttribute("aria-invalid", String(invalid.includes(control)));
+          status.classList.toggle("is-error", invalid.length > 0);
+          if (invalid.length) {
+            status.textContent = "Fill in the highlighted fields to send the request.";
+            invalid[0].focus();
+            return;
+          }
+          status.textContent = form.dataset.confirm;
+        });
+        form.addEventListener("input", event => {
+          if (event.target.checkValidity()) event.target.setAttribute("aria-invalid", "false");
+          status.textContent = "";
+          status.classList.remove("is-error");
+        });
+      }
+    })();
+  </script>
+</body>
+</html>
