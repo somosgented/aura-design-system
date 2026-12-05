@@ -62,6 +62,19 @@
           "target": "eslint.aura-shadcn.mjs"
         }
       ]
+    },
+    {
+      "name": "eslint-agent-policy",
+      "type": "registry:file",
+      "title": "ESLint agent policy (Aura)",
+      "description": "Agent-policy ESLint rules: ban zod/yup/valibot, Tailwind uppercase, text-xl+ for primary type, icon size props, and TODO/FIXME/HACK. Merge createAgentPolicyLintConfig into eslint.config. Pair with scripts/agent-docs-check.ts from aura blueprint.",
+      "files": [
+        {
+          "path": "registry/default/lint/eslint.agent-policy.mjs",
+          "type": "registry:file",
+          "target": "eslint.agent-policy.mjs"
+        }
+      ]
     }
   ]
 }

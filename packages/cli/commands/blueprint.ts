@@ -52,7 +52,16 @@ const SHADCN_SKILL = join(".agents", "skills", "shadcn", "SKILL.md");
 const BLUEPRINT_DEV_DEPS: [string, string, ScriptGroup][] = [
   ["sonarqube-scanner", "^4.3.5", "sonar"],
   ["tsx", "^4.19.1", "node"],
+  ["ajv", "^8.17.1", "node"],
 ];
+
+const AGENT_DOCS_LINT = "tsx scripts/agent-docs-check.ts";
+const ESLINT_CONFIG_NAMES = [
+  "eslint.config.mjs",
+  "eslint.config.js",
+  "eslint.config.ts",
+  "eslint.config.mts",
+] as const;
 
 export const NEXT_PROFILE: ProjectProfile = {
   stack: "next",
@@ -145,6 +154,17 @@ export function mergePackageJson(projectRoot: string, profile: ProjectProfile): 
         pkg.scripts[key] = value;
         scriptsAdded += 1;
       }
+    }
+  }
+
+  if (groups.has("node")) {
+    const lint = pkg.scripts.lint;
+    if (lint === undefined) {
+      pkg.scripts.lint = `eslint && ${AGENT_DOCS_LINT}`;
+      scriptsAdded += 1;
+    } else if (!lint.includes("agent-docs-check")) {
+      pkg.scripts.lint = `${lint} && ${AGENT_DOCS_LINT}`;
+      scriptsAdded += 1;
     }
   }
 
@@ -432,6 +452,137 @@ function scaffoldPreflight(projectRoot: string): void {
   writeIfMissing(dest, readTpl("preflight.ts"), "scripts/preflight.ts");
 }
 
+function scaffoldAgentDocsCheck(projectRoot: string, force: boolean): void {
+  writeManaged(
+    join(projectRoot, "scripts", "agent-docs-check.ts"),
+    readTpl("scripts/agent-docs-check.ts"),
+    force,
+    "scripts/agent-docs-check.ts",
+  );
+  writeManaged(
+    join(projectRoot, "eslint.agent-policy.mjs"),
+    readTpl("lint/eslint.agent-policy.mjs"),
+    force,
+    "eslint.agent-policy.mjs",
+  );
+  wireAgentPolicyEslint(projectRoot);
+}
+
+const AGENT_POLICY_IMPORT =
+  'import { createAgentPolicyLintConfig } from "./eslint.agent-policy.mjs";\n';
+const AGENT_POLICY_SNIPPET = "...createAgentPolicyLintConfig(),";
+
+function matchingCloser(
+  src: string,
+  openIndex: number,
+  open: string,
+  close: string,
+): number {
+  let depth = 0;
+  let i = openIndex;
+  while (i < src.length) {
+    const ch = src[i];
+    if (ch === '"' || ch === "'" || ch === "`") {
+      const quote = ch;
+      i += 1;
+      while (i < src.length) {
+        if (src[i] === "\\") {
+          i += 2;
+          continue;
+        }
+        if (src[i] === quote) {
+          i += 1;
+          break;
+        }
+        i += 1;
+      }
+      continue;
+    }
+    if (ch === "/" && src[i + 1] === "/") {
+      i = src.indexOf("\n", i);
+      if (i < 0) return -1;
+      continue;
+    }
+    if (ch === "/" && src[i + 1] === "*") {
+      const end = src.indexOf("*/", i + 2);
+      if (end < 0) return -1;
+      i = end + 2;
+      continue;
+    }
+    if (ch === open) depth += 1;
+    else if (ch === close) {
+      depth -= 1;
+      if (depth === 0) return i;
+    }
+    i += 1;
+  }
+  return -1;
+}
+
+function insertSnippet(src: string, openIndex: number, snippet: string): string | null {
+  const close = matchingCloser(src, openIndex, src[openIndex], src[openIndex] === "[" ? "]" : ")");
+  if (close < 0) return null;
+  let before = src.slice(0, close).replace(/\s*$/, "");
+  const last = before[before.length - 1];
+  if (last !== "," && last !== "[" && last !== "(") {
+    before += ",";
+  }
+  const after = src.slice(close);
+  return `${before}\n  ${snippet}\n${after}`;
+}
+
+function patchAgentPolicyEslint(src: string): string | null {
+  if (src.includes("createAgentPolicyLintConfig")) return src;
+  const withImport = AGENT_POLICY_IMPORT + src;
+  const arrayOpeners = [
+    /const eslintConfig\s*=\s*\[/g,
+    /export default\s*\[/g,
+    /module\.exports\s*=\s*\[/g,
+  ];
+  for (const pattern of arrayOpeners) {
+    const match = pattern.exec(withImport);
+    if (!match) continue;
+    const openIndex = match.index + match[0].length - 1;
+    return insertSnippet(withImport, openIndex, AGENT_POLICY_SNIPPET);
+  }
+  const call =
+    /(?:export default|const eslintConfig\s*=|module\.exports\s*=)\s*(?:tseslint\.config|defineConfig|defineFlatConfig)\s*\(/g.exec(
+      withImport,
+    );
+  if (call) {
+    const openIndex = call.index + call[0].length - 1;
+    return insertSnippet(withImport, openIndex, AGENT_POLICY_SNIPPET);
+  }
+  return null;
+}
+
+function wireAgentPolicyEslint(projectRoot: string): void {
+  const existingName = ESLINT_CONFIG_NAMES.find((name) =>
+    existsSync(join(projectRoot, name)),
+  );
+  if (!existingName) {
+    console.log(
+      "  eslint: no flat config found; add ...createAgentPolicyLintConfig() after creating eslint.config.mjs",
+    );
+    return;
+  }
+  const path = join(projectRoot, existingName);
+  const src = readFileSync(path, "utf-8");
+  if (src.includes("createAgentPolicyLintConfig")) {
+    console.log(`  eslint: agent-policy already present in ${existingName}`);
+    return;
+  }
+  const patched = patchAgentPolicyEslint(src);
+  if (!patched) {
+    console.log(
+      `  eslint: left ${existingName} unchanged (spread createAgentPolicyLintConfig() from eslint.agent-policy.mjs by hand)`,
+    );
+    return;
+  }
+  writeFileSync(path, patched, "utf-8");
+  console.log(`  patch: ${existingName} (agent-policy)`);
+}
+
 async function installShadcnSkills(
   projectRoot: string,
   force: boolean,
@@ -486,7 +637,10 @@ export function scaffoldBlueprintFiles(
   if (profile.react) syncFormAgentFiles(projectRoot, force);
   scaffoldFeatureMapAgentFiles(projectRoot, suffix, force);
   if (profile.images) scaffoldImageSkill(projectRoot, force);
-  if (isNodeStack(profile.stack)) scaffoldPreflight(projectRoot);
+  if (isNodeStack(profile.stack)) {
+    scaffoldPreflight(projectRoot);
+    scaffoldAgentDocsCheck(projectRoot, force);
+  }
   if (profile.sonar) {
     scaffoldSonar(projectRoot, profile.stack, normalizeSuffix(profile.name) || "app");
   }

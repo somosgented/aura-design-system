@@ -331,7 +331,6 @@ p {
 }
 blockquote {
   font-family: var(--aura-font-quotes);
-  text-transform: uppercase;
   font-weight: 600;
 }
 ul:not(.default) {

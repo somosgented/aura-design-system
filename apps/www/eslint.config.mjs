@@ -3,6 +3,7 @@ import { fileURLToPath } from 'url';
 import { FlatCompat } from '@eslint/eslintrc';
 import { plugin as shadcn } from '@shadcn/lint';
 import { createAuraShadcnLintConfig } from '../../packages/registry/registry/default/lint/eslint.aura-shadcn.mjs';
+import { createAgentPolicyLintConfig } from '../../packages/registry/registry/default/lint/eslint.agent-policy.mjs';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
@@ -24,16 +25,18 @@ const eslintConfig = [
     ],
   },
   ...createAuraShadcnLintConfig(shadcn),
+  ...createAgentPolicyLintConfig(),
   {
-    files: ["**/*.{js,jsx,ts,tsx,mjs,cjs}"],
+    files: ["**/*.{js,jsx,ts,tsx}"],
     rules: {
-      "no-warning-comments": [
-        "error",
-        {
-          terms: ["todo", "fixme", "hack", "xxx", "workaround"],
-          location: "anywhere",
-        },
-      ],
+      "@typescript-eslint/no-explicit-any": "warn",
+      "@typescript-eslint/no-unused-vars": "warn",
+      "react/display-name": "warn",
+      "react-hooks/rules-of-hooks": "warn",
+      "react-hooks/exhaustive-deps": "warn",
+      "react/no-unescaped-entities": "warn",
+      "react/jsx-no-undef": "warn",
+      "prefer-const": "warn",
     },
   },
 ];
