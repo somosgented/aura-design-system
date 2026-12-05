@@ -1,18 +1,13 @@
 ---
 alwaysApply: true
 title: Feature map
-description: The only project documentation is a feature map in the Obsidian vault, updated in the PR that changes a feature. No progress logs.
+description: Only project docs are Feature-Map notes, updated in the PR that changes a feature.
 ---
 
 # Feature map
 
-The only project documentation is the feature map: one short note per feature in `wiki/obsidian-aura-design-project/02-Documentación/Feature-Map/`, shown as a table by `Feature-Map.base`.
+Only project documentation: one short note per feature in `wiki/obsidian-aura-design-project/02-Documentación/Feature-Map/` (`Feature-Map.base` is the table). Frontmatter is checked by `scripts/agent-docs-check.ts`.
 
-The vault has four sections: `00-General/` (product context), `01-Identidad/` (brand and image identity), `02-Documentación/` (the feature map), and `03-Configuración/` (services and environment variable names). `.obsidian/` is local editor state and is git-ignored.
-
-* **MUST**: When you open or update a PR, add or update the note of each feature the PR changes, inside that PR. Steps live in skill `update-feature-map`.
-* **MUST NOT**: Read or write the feature map before PR time. Code, types, and tests are the source of truth while you work.
-* **MUST NOT**: Write `00-General/`, `01-Identidad/`, or `03-Configuración/` unless the user asks or a skill says so. Read them only when the task needs product context, identity, or configuration.
-* **MUST NOT**: Keep progress, session, assumption, or decision-log files (for example `Internal-Progress.md`) anywhere in the wiki, or run `brain:progress`.
-* **MUST NOT**: Commit `.obsidian/`.
-* **MUST NOT**: Write secrets into notes. Name environment variables only.
+* At PR time, add or update each changed feature's note (skill `update-feature-map`). Do not touch the map before PR time.
+* Do not read or write other wiki/progress/decision logs as part of a task.
+* Never write secrets; name environment variables only.
