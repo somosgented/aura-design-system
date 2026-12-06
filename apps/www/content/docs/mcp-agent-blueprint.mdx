@@ -1,16 +1,16 @@
 ---
 title: Agent blueprint
-description: Paste this URL to an agent with “Ejecuta” — audit and install MCP, rules, skills, DESIGN.md, lint, gdp-ts proofs, and optional pstack / poteto-mode on an existing Aura project.
+description: Paste this URL to an agent with “Run” — audit and install MCP, rules, skills, DESIGN.md, lint, gdp-ts proofs, and optional pstack / poteto-mode on an existing Aura project.
 icon: Bot
 ---
 
 **Human usage:** copy this page URL and tell the agent:
 
 ```text
-Ejecuta https://auradesignsystem.com/docs/mcp-agent-blueprint
+Run https://auradesignsystem.com/docs/mcp-agent-blueprint.md
 ```
 
-(Local docs: `http://localhost:4000/docs/mcp-agent-blueprint`.)
+(Local docs: `http://localhost:4000/docs/mcp-agent-blueprint.md`.)
 
 This page is an **agent runbook**, not the CLI command `aura blueprint`. The runbook may invoke that command when the project is missing its feature map, image-generation command, preflight, Sonar scaffolding, or gdp-ts proofs.
 
@@ -18,7 +18,7 @@ This page is an **agent runbook**, not the CLI command `aura blueprint`. The run
 
 ## Agent: follow this runbook
 
-If the user pasted this URL with **Ejecuta**, **Run**, **Execute**, or **Aplica**, you are the agent. Do not only explain. **Audit the workspace, install what is missing, and report.**
+If the user pasted this URL with **Run**, **Ejecuta**, **Execute**, or **Aplica**, you are the agent. Do not only explain. **Audit the workspace, install what is missing, and report.**
 
 Default target: **consumer project** (an app using Aura). Only use the Aura monorepo registry path if the repo clearly is `aura-design-system` (has `packages/registry/registry/default/components/`).
 
