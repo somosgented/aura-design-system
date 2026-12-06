@@ -301,8 +301,14 @@ describe("blueprint per stack", () => {
         "sonar:scan",
         "sonar:report",
         "sonar:full",
+        "lint",
       ]);
-      assert.deepEqual(Object.keys(pkg.devDependencies), ["sonarqube-scanner", "tsx"]);
+      assert.equal(pkg.scripts.lint, "eslint && tsx scripts/agent-docs-check.ts");
+      assert.deepEqual(Object.keys(pkg.devDependencies), [
+        "sonarqube-scanner",
+        "tsx",
+        "ajv",
+      ]);
       assert.deepEqual(gitignoreLines(NEXT_PROFILE), [
         ".env",
         "wiki/**/.obsidian/",

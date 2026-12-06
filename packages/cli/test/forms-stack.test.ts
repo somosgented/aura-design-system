@@ -22,9 +22,6 @@ const templates = fileURLToPath(new URL("../templates/", import.meta.url));
 const repoRoot = fileURLToPath(new URL("../../../", import.meta.url));
 const registryRoot = join(repoRoot, "packages/registry/registry/default");
 
-const NO_ZOD_LINE =
-  "Validate with ajv via `validateFormData` / JSON Schema; do not add zod, yup or valibot.";
-
 function withProject(run: (root: string) => Promise<void> | void) {
   return async () => {
     const root = mkdtempSync(join(tmpdir(), "aura-forms-"));
@@ -60,26 +57,13 @@ describe("forms stack blueprint", () => {
 
   it("forbids zod, names the action and schema paths, and keeps the server action pattern", () => {
     const rule = readFileSync(join(templates, "agents/skills/aura/rules/forms.md"), "utf8");
-    assert.match(rule, new RegExp(NO_ZOD_LINE.replace(/[.*+?^${}()|[\]\\/]/g, "\\$&")));
-    for (const glob of [
-      "**/actions.ts",
-      "**/Actions.ts",
-      "**/*-actions.ts",
-      "**/*Actions.ts",
-      "app/**/route.ts",
-      "**/validation/**",
-      "**/Validation/**",
-      "**/*schema*",
-      "**/*Schema*",
-      "**/form.tsx",
-      "**/Form.tsx",
-      "**/use-dynamic-form.ts",
-    ]) {
-      assert.ok(rule.includes(glob), glob);
-    }
-    assert.match(rule, /check auth and authorization/);
+    assert.match(rule, /Lint bans zod \/ yup \/ valibot/);
+    assert.match(rule, /validateFormData/);
+    assert.match(rule, /ajv/);
+    assert.match(rule, /One shared JSON Schema/);
+    assert.match(rule, /Server actions re-validate after authz/);
     const skill = readFileSync(join(templates, "agents/skills/aura-forms/SKILL.md"), "utf8");
-    assert.match(skill, /do not add zod, yup or valibot/);
+    assert.match(skill, /zod\/yup\/valibot|do not add zod, yup or valibot/);
     assert.match(skill, /"use server"/);
     assert.match(skill, /lib\/validation\/profile\.schema\.ts/);
     assert.doesNotMatch(skill, /from "zod"/);

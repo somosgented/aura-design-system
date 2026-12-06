@@ -103,7 +103,7 @@ export function MobileMenu({ tree, variant, triggerRef }: MobileMenuProps) {
         <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
           <nav ref={navRef} aria-label="Docs">
             <SidebarGroup>
-              <SidebarGroupLabel className="text-xs uppercase tracking-wide text-gray-11">
+              <SidebarGroupLabel className="text-xs tracking-wide text-gray-11">
                 Sections
               </SidebarGroupLabel>
               <SidebarGroupContent>
@@ -157,7 +157,7 @@ export function MobileMenu({ tree, variant, triggerRef }: MobileMenuProps) {
 
             {displaySection ? (
               <SidebarGroup>
-                <SidebarGroupLabel className="text-xs uppercase tracking-wide text-gray-11">
+                <SidebarGroupLabel className="text-xs tracking-wide text-gray-11">
                   {displaySection.title}
                 </SidebarGroupLabel>
                 <SidebarGroupContent>

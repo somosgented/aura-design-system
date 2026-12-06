@@ -263,9 +263,7 @@ export function SidebarNodesList({
             <ItemWrapper key={node.$id ?? `separator-${index}`}>
               <SidebarGroupLabel
                 className={
-                  mobile
-                    ? "text-xs uppercase tracking-wide text-gray-11"
-                    : undefined
+                  mobile ? "text-xs tracking-wide text-gray-11" : undefined
                 }
               >
                 {node.name}

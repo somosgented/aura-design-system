@@ -117,7 +117,7 @@ export default function NotFound() {
         <WrapperContainer container="smash" className="px-1">
           <div className="not-found-layer not-found-layer-content">
             <div className="not-found-enter flex flex-col items-center gap-1.5 text-center">
-              <p className="not-found-in m-0 text-sm font-black tracking-widest text-accent-11 uppercase">
+              <p className="not-found-in m-0 text-sm font-black tracking-widest text-accent-11">
                 {copy.eyebrow}
               </p>
               <p className="not-found-in not-found-code mx-0 my-1.5 flex justify-center text-gray-12">

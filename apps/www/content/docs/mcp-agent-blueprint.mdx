@@ -1,16 +1,16 @@
 ---
 title: Agent blueprint
-description: Paste this URL to an agent with “Ejecuta” — audit and install MCP, rules, skills, DESIGN.md, lint, gdp-ts proofs, and optional pstack / poteto-mode on an existing Aura project.
+description: Paste this URL to an agent with “Run” — audit and install MCP, rules, skills, DESIGN.md, lint, gdp-ts proofs, and optional pstack / poteto-mode on an existing Aura project.
 icon: Bot
 ---
 
 **Human usage:** copy this page URL and tell the agent:
 
 ```text
-Ejecuta https://auradesignsystem.com/docs/mcp-agent-blueprint
+Run https://auradesignsystem.com/docs/mcp-agent-blueprint.md
 ```
 
-(Local docs: `http://localhost:4000/docs/mcp-agent-blueprint`.)
+(Local docs: `http://localhost:4000/docs/mcp-agent-blueprint.md`.)
 
 This page is an **agent runbook**, not the CLI command `aura blueprint`. The runbook may invoke that command when the project is missing its feature map, image-generation command, preflight, Sonar scaffolding, or gdp-ts proofs.
 
@@ -18,13 +18,13 @@ This page is an **agent runbook**, not the CLI command `aura blueprint`. The run
 
 ## Agent: follow this runbook
 
-If the user pasted this URL with **Ejecuta**, **Run**, **Execute**, or **Aplica**, you are the agent. Do not only explain. **Audit the workspace, install what is missing, and report.**
+If the user pasted this URL with **Run**, **Ejecuta**, **Execute**, or **Aplica**, you are the agent. Do not only explain. **Audit the workspace, install what is missing, and report.**
 
 Default target: **consumer project** (an app using Aura). Only use the Aura monorepo registry path if the repo clearly is `aura-design-system` (has `packages/registry/registry/default/components/`).
 
 ### Update an existing project
 
-An existing project has any of these: `.agents/`, `.cursor/rules`, `.cursor/skills`, `wiki/obsidian-*`, `components.json` with `@aura`, `DESIGN.md`, or `sonar-project.properties`. For an existing project:
+An existing project has any of these: `.agents/`, legacy `.cursor/rules` or `.cursor/skills`, `wiki/obsidian-*`, `components.json` with `@aura`, `DESIGN.md`, or `sonar-project.properties`. For an existing project:
 
 1. **MUST NOT** run `aura init` or `aura setup`. They rewrite `components.json` and `globals.css` and would replace a customized theme.
 2. Run the latest blueprint from the project root:
@@ -33,7 +33,7 @@ An existing project has any of these: `.agents/`, `.cursor/rules`, `.cursor/skil
    npx @aura-design/cli@latest blueprint .
    ```
 
-   It keeps team-owned files (`package.json` entries, `scripts/preflight.ts`, `sonar-project.properties`, `scripts/sonar.sh`, `bruno/`, gdp-ts proofs, `Image-Identity.md`), writes rules and skills that are missing, keeps the ones that exist (the forms skill files are updated when they are an unmodified older Aura copy), moves `.cursor/rules` into `.agents/rules`, and deletes retired files: Project Brain and older Emil and Vercel skill copies.
+   It keeps team-owned files (`package.json` entries, `scripts/preflight.ts`, `sonar-project.properties`, `scripts/sonar.sh`, `bruno/`, gdp-ts proofs, `Image-Identity.md`), writes rules and skills that are missing, keeps the ones that exist (the forms skill files are updated when they are an unmodified older Aura copy), moves leftover `.cursor/rules`, `.cursor/skills`, and `.cursor/mcp.json` into `.agents/`, scaffolds `eslint.agent-policy.mjs` + `scripts/agent-docs-check.ts` into the lint script, and deletes retired files: Project Brain and older Emil and Vercel skill copies. `.cursor/` must not remain.
 3. Pass `--force` only when the user wants the latest Aura rules and skills over the existing copies. It overwrites Aura-owned rules, skills, and vault config, including customized ones. It never touches the team-owned files above.
 4. Continue with the audit below and install only the rows still missing. Report the `stack:` and `modules:` lines blueprint printed.
 
@@ -53,12 +53,13 @@ Check and record **present / missing** for each:
 | Aura `components.json` | File exists; `registries["@aura"]` points at Aura registry JSON |
 | `DESIGN.md` (root) | File at project root (or install via `@aura/rule-design-md` / `@aura/design-md`) |
 | Agent rules | Always-on process rules in `.agents/rules/*.mdc`. Every agent finds it through the root `AGENTS.md`. Design guardrails in `.agents/skills/aura/` |
-| Cursor skills | `.agents/skills/port-component-to-aura/SKILL.md` and `.agents/skills/generate-brand-images/SKILL.md` |
-| Third-party audits | Not installed by Aura. Older Emil and Vercel copies under `.cursor/skills/` and `.agents/skills/` are gone after blueprint. See [Audits](/docs/audits) |
+| Agent skills | `.agents/skills/port-component-to-aura/SKILL.md` and `.agents/skills/generate-brand-images/SKILL.md` |
+| Agent policy lint | `eslint.agent-policy.mjs` merged into `eslint.config.*`; `scripts/agent-docs-check.ts` on `pnpm lint` |
+| Third-party audits | Not installed by Aura. Older Emil and Vercel copies under `.agents/skills/` are gone after blueprint. See [Audits](/docs/audits) |
 | Image identity | `wiki/obsidian-*/01-Identidad/Image-Identity.md`; `status: ready` only when style, palette, composition/motifs, and exclusions are concrete |
 | Gemini image env | `.env.example` names `GOOGLE_API_KEY`; only check whether `.env` has `GOOGLE_API_KEY` or `GEMINI_API_KEY`, never print its value |
 | `AGENTS.md` entry | Root `AGENTS.md` has the block between `<!-- aura:agents:start -->` and `<!-- aura:agents:end -->`; `CLAUDE.md` has `@AGENTS.md` |
-| Leftover `.cursor` agent files | `.cursor/rules/` and `.cursor/skills/` are absent, or each leftover is a differing duplicate to merge |
+| No `.cursor/` | `.cursor/` is absent (`agent-docs-check` fails if it reappears). Merge any leftover skills into `.agents/skills/` first |
 | shadcn MCP | The MCP config of the agent in use has `shadcn` → `npx shadcn@latest mcp`. See C |
 | `@shadcn/lint` | Dep `@shadcn/lint` present; `eslint.config.*` registers `shadcn/*` rules; optional `eslint.aura-shadcn.mjs`. Policy text is `.agents/skills/aura/rules/lint.md` |
 | pstack / `/poteto-mode` | Marketplace plugin **pstack** enabled for this Cursor workspace **or** project has a usable poteto-mode entry (e.g. `.agents/skills/poteto-mode/SKILL.md` or `AGENTS.md` explicitly requiring `/poteto-mode`). Record: `plugin` / `repo-skill` / `missing` |
@@ -112,8 +113,11 @@ pnpm dlx skills add somosgented/aura-design-system --skill aura
 - `@aura/skills` → `.agents/skills/` (includes `port-component-to-aura` and `generate-brand-images`)
 - `@aura/rule-design-md` → rule + root `DESIGN.md`
 - `@aura/eslint-shadcn-lint` → `eslint.aura-shadcn.mjs` (see **D** below). Lint policy text is in the Aura skill
+- `@aura/eslint-agent-policy` → `eslint.agent-policy.mjs` (see **D**). Blueprint also writes `scripts/agent-docs-check.ts`
 
-`.agents/` is the one home for agent files. `aura blueprint` writes rules to `.agents/rules/`, skills to `.agents/skills/`, and a managed block in the root `AGENTS.md` that points every agent there, plus `CLAUDE.md` with `@AGENTS.md`. It moves `.cursor/rules/*` and `.cursor/skills/*` into `.agents/`. A differing duplicate stays in `.cursor/skills/` with a warning: merge it into `.agents/skills/` by hand, then delete it. Never write a new rule or skill under `.cursor/`.
+`.agents/` is the one home for agent files. `.cursor/` must not exist. `aura blueprint` writes rules to `.agents/rules/`, skills to `.agents/skills/`, and a managed block in the root `AGENTS.md` that points every agent there, plus `CLAUDE.md` with `@AGENTS.md`. It moves leftover `.cursor/rules`, `.cursor/skills`, and `.cursor/mcp.json` into `.agents/`. If a skill differs from the copy already in `.agents/`, merge by hand, then delete `.cursor/` — `pnpm lint` fails while `.cursor/` remains.
+
+**What stays as prose (and why):** irreducible judgment (`DESIGN.md`, Aura skill Incorrect/Correct pairs) and step-by-step procedures (`aura-forms`, `port-component-to-aura`, `update-feature-map`, this runbook). Enforceable “don’ts” live in ESLint and `scripts/agent-docs-check.ts` — prefer a check over new prose.
 
 `.agents/skills/aura/SKILL.md` is the Aura design skill. Its `rules/*.md` files are references that skill links to, same as `.agents/skills/shadcn/`. No agent applies those markdown files every turn. Always-on process rules stay in `.agents/rules/*.mdc`. `@aura/skills` installs procedure skills (`port-component-to-aura`, `verify-aura-ui`, `aura-forms`) to `.agents/skills/`.
 
@@ -135,15 +139,7 @@ Ensure `components.json` has:
 
 #### C. MCP config (create if missing)
 
-MCP config is the one agent file that stays in the tool's folder, because each client reads its own path. Write the project config for the agent in use, if absent:
-
-| Agent | Project config |
-| --- | --- |
-| Cursor | `.cursor/mcp.json` |
-| Claude Code | `.mcp.json` |
-| VS Code / Copilot | `.vscode/mcp.json` (`servers` instead of `mcpServers`) |
-| Codex | `~/.codex/config.toml` (user level) |
-
+Commit project MCP under `.agents/mcp.json` (never `.cursor/`). Clients that read another path can mirror that file locally without committing a tool folder.
 
 ```json
 {
@@ -161,18 +157,19 @@ Then tell the user (you cannot finish this in the terminal):
 1. Restart the agent or reload MCP.
 2. Enable **shadcn** in the client's MCP settings.
 
-#### D. `@shadcn/lint` (Aura Tailwind policy for agents)
+#### D. Lint + agent-docs checks
 
 Machine-checks design-system usage so agents get fixable errors (not only prose rules). Requires **ESLint ≥ 9.30** and **Node ≥ 20.19**.
 
 If missing:
 
 ```bash
-pnpm add -D @shadcn/lint
-pnpm dlx shadcn@latest add @aura/eslint-shadcn-lint
+pnpm add -D @shadcn/lint ajv
+pnpm dlx shadcn@latest add @aura/eslint-shadcn-lint @aura/eslint-agent-policy
+pnpm dlx @aura-design/cli@latest blueprint .
 ```
 
-That installs `eslint.aura-shadcn.mjs`. The matching agent text is `.agents/skills/aura/rules/lint.md` (`@aura/skill-aura`).
+Blueprint writes `eslint.agent-policy.mjs` and `scripts/agent-docs-check.ts`, wires them into `pnpm lint`, and spreads the agent-policy config when it can patch `eslint.config.*` safely. Matching agent text: `.agents/skills/aura/rules/lint.md`.
 
 Merge into the app’s `eslint.config.mjs` (do **not** replace an existing Next/ESLint setup):
 
@@ -181,22 +178,29 @@ import { plugin as shadcn } from "@shadcn/lint"
 import {
   createAuraShadcnLintConfig,
 } from "./eslint.aura-shadcn.mjs"
+import { createAgentPolicyLintConfig } from "./eslint.agent-policy.mjs"
 
 export default [
   ...existingConfig,
   ...createAuraShadcnLintConfig(shadcn),
+  ...createAgentPolicyLintConfig(),
 ]
 ```
 
-Policy shipped at **`warn`**:
-
-| Rule | Aura intent |
+| Rule / check | Catches |
 | --- | --- |
-| `shadcn/no-arbitrary-values` | 13px spacing scale — no `p-[16px]` |
-| `shadcn/no-raw-colors` | accent/gray / semantic tokens only |
-| `shadcn/no-restyle` | layout only; form controls own padding (add a size/variant if needed) |
+| `shadcn/no-arbitrary-values` | Off-grid arbitrary spacing |
+| `shadcn/no-raw-colors` | Raw palette instead of tokens |
+| `shadcn/no-restyle` | Restyling DS components via `className` |
+| `aura/no-icon-margin` | Horizontal margin on icons in gap-owning controls |
+| `agent-policy/no-banned-validators` | zod / yup / valibot (forms use ajv) |
+| `agent-policy/no-uppercase-class` | Tailwind `uppercase` |
+| `agent-policy/no-display-text-utility` | `text-xl`+ on primary type |
+| `agent-policy/no-icon-size-props` | `size` / `width` / `height` on `*Icon` |
+| `no-warning-comments` | TODO / FIXME / HACK |
+| `scripts/agent-docs-check.ts` | `.cursor/` reappears; feature-map frontmatter; `text-transform:uppercase` in theme CSS |
 
-Keep `no-restyle` / `no-arbitrary-values` **off** under `components/ui/**`. Ensure `package.json` has a `lint` script; after UI work, run it and fix findings. Promote rules to `error` once the warning baseline is under control.
+Keep restyle / arbitrary / display-text / icon-size rules **off** under `components/ui/**` (owned primitives). Fumadocs `source.config.ts` may keep zod for MDX frontmatter schemas — agent-policy scopes that file off. Ensure `package.json` `lint` runs eslint and the agent-docs check.
 
 Upstream: [shadcn-ui/lint](https://github.com/shadcn-ui/lint). Docs: [Lint](/docs/lint).
 
@@ -262,7 +266,8 @@ Confirm after installs:
 
 - `.agents/skills/aura/SKILL.md` exists when `@aura/skill-aura` or `skills add` was used
 - `.agents/rules/` has the always-on process rules (`feature-map`, `no-comments`, `design-md`) when `@aura/rules` was installed
-- `.cursor/rules` and `.cursor/skills` are absent, or the only leftovers are differing duplicates named in the report
+- `.cursor/` is absent
+- `eslint.agent-policy.mjs` and `scripts/agent-docs-check.ts` exist on Node projects; `pnpm lint` runs the check
 - Root `AGENTS.md` has the `aura:agents` block and `CLAUDE.md` has `@AGENTS.md`
 - `.agents/rules/feature-map.mdc`, `.agents/rules/no-comments.mdc`, `.agents/skills/update-feature-map/SKILL.md`, and `wiki/obsidian-*/02-Documentación/Feature-Map/Feature-Map.base` exist on every stack
 - Sonar: `sonar-project.properties` plus `sonar:*` scripts on Node, or `scripts/sonar.sh` on Python, Go, Java/Kotlin, PHP, and Ruby; `scripts/sonar.sh` without properties on .NET; nothing on Rust or unknown stacks
@@ -271,7 +276,7 @@ Confirm after installs:
 - `.agents/skills/port-component-to-aura/SKILL.md` exists
 - `.agents/skills/generate-brand-images/SKILL.md` and its generator script exist on frontends
 - `.agents/skills/verify-aura-ui/SKILL.md` and `.agents/skills/update-feature-map/SKILL.md` exist when `@aura/skills` was added
-- `.cursor/skills/` and `.agents/skills/` do not contain `emil-design-eng`, `react-best-practices`, or `vercel-react-best-practices` unless someone installed that audit for this task and has not committed it
+- `.agents/skills/` does not contain `emil-design-eng`, `react-best-practices`, or `vercel-react-best-practices` unless someone installed that audit for this task and has not committed it
 - `.agents/skills/aura/rules/forms.md`, `.agents/skills/aura-forms/SKILL.md`, and the `form`, `field`, `use-dynamic-form`, and `web-validation` registry items exist
 - `.agents/skills/shadcn/SKILL.md` exists (or document the gap)
 - `wiki/obsidian-*/` has `00-General/`, `01-Identidad/`, `02-Documentación/Feature-Map/Feature-Map.base`, and `03-Configuración/`; frontends also have `01-Identidad/Image-Identity.md`
@@ -280,7 +285,7 @@ Confirm after installs:
 - Root `DESIGN.md` exists (or user declined design-md)
 - `components.json` includes `@aura`
 - The agent's MCP config has the shadcn server (user must enable it in the client)
-- `@shadcn/lint` installed; `eslint.config.*` spreads `createAuraShadcnLintConfig` (or equivalent); `eslint.aura-shadcn.mjs` present when using the registry item
+- `@shadcn/lint` installed; `eslint.config.*` spreads `createAuraShadcnLintConfig` and `createAgentPolicyLintConfig`; `eslint.aura-shadcn.mjs` / `eslint.agent-policy.mjs` present when using the registry items
 - pstack available: `/poteto-mode` resolves in this environment **or** documented missing with reason (local plugin / cloud gap / user skipped)
 - If installed (or install was offered): agent can state that `/setup-pstack` was offered or completed
 - `@gdp-ts/core` is installed; the ESLint preset is spread into the flat config (or `eslint.gdp-ts.mjs` exists and the gap is named); `.agents/skills/gdp-ts/SKILL.md` exists; `data/delete-project.ts` demands session, project-role, and plan proofs
@@ -324,9 +329,9 @@ Optional smoke: `pnpm dlx shadcn@latest add @aura/button` only if the user asked
 | Forms stack (forms.md, aura-forms, components) | … | … | … |
 | Blueprint image identity | … | … | … |
 | Gemini image command | … | … | … |
-| AGENTS.md entry + .cursor migration | … | … | … |
-| MCP config | … | … | … |
-| @shadcn/lint + Aura eslint fragment | … | … | … |
+| AGENTS.md entry + no `.cursor/` | … | … | … |
+| MCP under `.agents/mcp.json` | … | … | … |
+| @shadcn/lint + agent-policy + agent-docs-check | … | … | … |
 | pstack / poteto-mode | … | … | … |
 | pstack-models setup (optional) | … | … | … |
 | @gdp-ts/core | … | … | … |

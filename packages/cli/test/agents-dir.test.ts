@@ -72,12 +72,13 @@ describe(".cursor skills move to .agents", () => {
   );
 
   it(
-    "removes a .cursor/skills symlink and keeps other .cursor files",
+    "removes a .cursor/skills symlink and moves mcp.json into .agents",
     withRoot({ ".agents/skills/x/SKILL.md": "x\n", ".cursor/mcp.json": "{}" }, (root) => {
       symlinkSync("../.agents/skills", join(root, ".cursor/skills"));
       migrateCursorSkills(root);
       assert.equal(exists(root, ".cursor/skills"), false);
-      assert.ok(exists(root, ".cursor/mcp.json"));
+      assert.equal(exists(root, ".cursor"), false);
+      assert.equal(read(root, ".agents/mcp.json"), "{}");
       assert.ok(exists(root, ".agents/skills/x/SKILL.md"));
     }),
   );

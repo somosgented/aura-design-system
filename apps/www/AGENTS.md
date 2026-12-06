@@ -10,9 +10,4 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 # Aura design lint
 
-After making UI changes, run `pnpm lint` from `apps/www` and fix `@shadcn/lint` findings.
-
-- Prefer theme tokens over raw colors; prefer the 13px spacing scale over arbitrary values.
-- Do not restyle design-system components with padding/colors/typography — use variants/sizes, or layout/width only.
-- Form controls (`Input`, `Textarea`, `SelectTrigger`, etc.) own their padding; add a size/variant on the component if the design needs different padding.
-- `Button` and `Badge` own the gap between their icon and their label; never add `mr-*`/`ml-*` to the icon. For your own icon rows use `gap-0.5` (6.5px) on the container.
+After UI changes, run `pnpm lint` from the monorepo root (or `pnpm lint` in `apps/www` for ESLint only). Clear `@shadcn/lint` and `agent-policy` findings. Root lint also runs `scripts/agent-docs-check.ts`.

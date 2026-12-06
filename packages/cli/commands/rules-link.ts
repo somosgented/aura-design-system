@@ -94,35 +94,50 @@ function removeIfEmpty(dir: string): void {
   }
 }
 
+function migrateCursorMcp(projectRoot: string): void {
+  const from = join(projectRoot, LEGACY_CURSOR_DIR, "mcp.json");
+  if (!pathExists(from)) return;
+  const to = join(projectRoot, ".agents", "mcp.json");
+  mkdirSync(dirname(to), { recursive: true });
+  if (!pathExists(to)) {
+    renameSync(from, to);
+    console.log("  move: .cursor/mcp.json -> .agents/mcp.json");
+    return;
+  }
+  rmSync(from, { force: true });
+  console.log("  drop duplicate .cursor/mcp.json (.agents/mcp.json already exists)");
+}
+
 export function migrateCursorSkills(projectRoot: string): string[] {
   const legacyDir = join(projectRoot, LEGACY_CURSOR_SKILLS);
   const kept: string[] = [];
-  if (!pathExists(legacyDir)) return kept;
-
-  if (lstatSync(legacyDir).isSymbolicLink()) {
-    unlinkSync(legacyDir);
-    console.log("  remove: .cursor/skills symlink (agent skills live in .agents/skills)");
-  } else {
-    const agentsDir = join(projectRoot, AGENTS_SKILLS_DIR);
-    mkdirSync(agentsDir, { recursive: true });
-    for (const name of readdirSync(legacyDir)) {
-      const from = join(legacyDir, name);
-      const to = join(agentsDir, name);
-      if (!pathExists(to)) {
-        renameSync(from, to);
-        console.log(`  move: .cursor/skills/${name} -> .agents/skills/${name}`);
-      } else if (sameTree(from, to)) {
-        rmSync(from, { recursive: true, force: true });
-        console.log(`  drop duplicate .cursor/skills/${name} (same as .agents/skills/${name})`);
-      } else {
-        kept.push(name);
-        console.warn(
-          `  keep: .cursor/skills/${name} differs from .agents/skills/${name}; merge it by hand, then delete it`,
-        );
+  if (pathExists(legacyDir)) {
+    if (lstatSync(legacyDir).isSymbolicLink()) {
+      unlinkSync(legacyDir);
+      console.log("  remove: .cursor/skills symlink (agent skills live in .agents/skills)");
+    } else {
+      const agentsDir = join(projectRoot, AGENTS_SKILLS_DIR);
+      mkdirSync(agentsDir, { recursive: true });
+      for (const name of readdirSync(legacyDir)) {
+        const from = join(legacyDir, name);
+        const to = join(agentsDir, name);
+        if (!pathExists(to)) {
+          renameSync(from, to);
+          console.log(`  move: .cursor/skills/${name} -> .agents/skills/${name}`);
+        } else if (sameTree(from, to)) {
+          rmSync(from, { recursive: true, force: true });
+          console.log(`  drop duplicate .cursor/skills/${name} (same as .agents/skills/${name})`);
+        } else {
+          kept.push(name);
+          console.warn(
+            `  keep: .cursor/skills/${name} differs from .agents/skills/${name}; merge it by hand, then delete .cursor/`,
+          );
+        }
       }
+      removeIfEmpty(legacyDir);
     }
-    removeIfEmpty(legacyDir);
   }
+  migrateCursorMcp(projectRoot);
   removeIfEmpty(join(projectRoot, LEGACY_CURSOR_DIR));
   return kept;
 }
