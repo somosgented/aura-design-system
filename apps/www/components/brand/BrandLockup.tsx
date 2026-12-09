@@ -1,6 +1,8 @@
-import { useId, type ComponentProps } from "react";
+import type { ComponentProps } from "react";
+import Image from "next/image";
 import Link from "fumadocs-core/link";
 
+import auraIcon from "@/public/brand/app-icon.png";
 import { cn } from "@/utils/class-names";
 
 const SGD_URL = "https://somosgentedigital.com";
@@ -9,60 +11,13 @@ const linkClass =
   "rounded-sm outline-none transition-colors hover:text-accent-11 focus-visible:ring-2 focus-visible:ring-accent-8";
 
 function AuraMark() {
-  const markId = useId().replace(/[^a-zA-Z0-9_-]/g, "");
-  const haloId = `${markId}-halo`;
-  const orbId = `${markId}-orb`;
-
   return (
-    <svg
-      className="aura-mark h-1.5 w-1.5 shrink-0 sm:h-2 sm:w-2"
-      viewBox="0 0 96 96"
-      fill="none"
-      aria-hidden="true"
-    >
-      <rect
-        className="aura-mark-plate"
-        x="0.5"
-        y="0.5"
-        width="95"
-        height="95"
-        rx="21.5"
-      />
-      <circle cx="48" cy="48" r="38" fill={`url(#${haloId})`} />
-      <circle className="aura-mark-hole" cx="48" cy="48" r="30" />
-      <circle cx="48" cy="48" r="23" fill={`url(#${orbId})`} />
-      <ellipse
-        className="aura-mark-glint"
-        cx="37.5"
-        cy="37.5"
-        rx="3.5"
-        ry="2.5"
-      />
-      <defs>
-        <linearGradient
-          id={haloId}
-          x1="46.0144"
-          y1="87.7802"
-          x2="59.7081"
-          y2="5.61802"
-          gradientUnits="userSpaceOnUse"
-        >
-          <stop className="aura-mark-from" />
-          <stop className="aura-mark-to" offset="1" />
-        </linearGradient>
-        <linearGradient
-          id={orbId}
-          x1="46.7982"
-          y1="72.0775"
-          x2="55.0865"
-          y2="22.3477"
-          gradientUnits="userSpaceOnUse"
-        >
-          <stop className="aura-mark-from" />
-          <stop className="aura-mark-to" offset="1" />
-        </linearGradient>
-      </defs>
-    </svg>
+    <Image
+      src={auraIcon}
+      alt=""
+      unoptimized
+      className="size-1.5 shrink-0 rounded-sm sm:size-2"
+    />
   );
 }
 
