@@ -518,30 +518,20 @@
         {
           "path": "registry/default/components/ThemeColorSwitcher.tsx",
           "type": "registry:component"
-        },
-        {
-          "path": "registry/default/hooks/use-aura-theme-colors.ts",
-          "type": "registry:hook"
-        },
-        {
-          "path": "registry/default/theme/presets.ts",
-          "type": "registry:lib"
         }
       ],
       "dependencies": [
-        "@radix-ui/react-icons",
-        "next-themes",
-        "tailwindcss"
+        "@radix-ui/react-icons"
       ],
       "registryDependencies": [
         "@aura/button",
         "@aura/class-names",
-        "@aura/custom-color-functions",
         "@aura/file-upload",
         "@aura/input",
         "@aura/label",
         "@aura/scheme-from-seed",
-        "@aura/side-sheet"
+        "@aura/side-sheet",
+        "@aura/use-aura-theme-colors"
       ]
     },
     {
@@ -2349,13 +2339,13 @@
           "type": "registry:ui"
         }
       ],
-      "registryDependencies": [
-        "@aura/button",
-        "@aura/class-names"
-      ],
       "dependencies": [
         "@radix-ui/react-icons",
         "@shadcn/react"
+      ],
+      "registryDependencies": [
+        "@aura/button",
+        "@aura/class-names"
       ]
     },
     {
@@ -3492,6 +3482,26 @@
       ]
     },
     {
+      "name": "use-aura-theme-colors",
+      "type": "registry:hook",
+      "title": "use-aura-theme-colors",
+      "description": "Hook: use-aura-theme-colors",
+      "files": [
+        {
+          "path": "registry/default/hooks/use-aura-theme-colors.ts",
+          "type": "registry:hook"
+        }
+      ],
+      "dependencies": [
+        "next-themes",
+        "tailwindcss"
+      ],
+      "registryDependencies": [
+        "@aura/custom-color-functions",
+        "@aura/scheme-from-seed"
+      ]
+    },
+    {
       "name": "use-badge-overflow",
       "type": "registry:hook",
       "title": "use-badge-overflow",
@@ -3581,11 +3591,6 @@
     {
       "name": "marquee-animation",
       "type": "registry:style",
-      "cssVars": {
-        "theme": {
-          "--animate-marquee": "aura-marquee 12s linear infinite"
-        }
-      },
       "css": {
         "@keyframes aura-marquee": {}
       }
@@ -3768,11 +3773,6 @@
       "description": "Aura skill: Generate Design Md. Installs to .agents/skills/generate-design-md/.",
       "files": [
         {
-          "path": "registry/default/skills/generate-design-md/SKILL.md",
-          "type": "registry:file",
-          "target": ".agents/skills/generate-design-md/SKILL.md"
-        },
-        {
           "path": "registry/default/skills/generate-design-md/reference/format.md",
           "type": "registry:file",
           "target": ".agents/skills/generate-design-md/reference/format.md"
@@ -3781,6 +3781,11 @@
           "path": "registry/default/skills/generate-design-md/reference/mapping.md",
           "type": "registry:file",
           "target": ".agents/skills/generate-design-md/reference/mapping.md"
+        },
+        {
+          "path": "registry/default/skills/generate-design-md/SKILL.md",
+          "type": "registry:file",
+          "target": ".agents/skills/generate-design-md/SKILL.md"
         }
       ]
     },
@@ -3905,6 +3910,21 @@
           "target": ".agents/skills/generate-brand-images/SKILL.md"
         },
         {
+          "path": "registry/default/skills/generate-design-md/reference/format.md",
+          "type": "registry:file",
+          "target": ".agents/skills/generate-design-md/reference/format.md"
+        },
+        {
+          "path": "registry/default/skills/generate-design-md/reference/mapping.md",
+          "type": "registry:file",
+          "target": ".agents/skills/generate-design-md/reference/mapping.md"
+        },
+        {
+          "path": "registry/default/skills/generate-design-md/SKILL.md",
+          "type": "registry:file",
+          "target": ".agents/skills/generate-design-md/SKILL.md"
+        },
+        {
           "path": "registry/default/skills/port-component-to-aura/SKILL.md",
           "type": "registry:file",
           "target": ".agents/skills/port-component-to-aura/SKILL.md"
@@ -3918,21 +3938,6 @@
           "path": "registry/default/skills/verify-aura-ui/SKILL.md",
           "type": "registry:file",
           "target": ".agents/skills/verify-aura-ui/SKILL.md"
-        },
-        {
-          "path": "registry/default/skills/generate-design-md/SKILL.md",
-          "type": "registry:file",
-          "target": ".agents/skills/generate-design-md/SKILL.md"
-        },
-        {
-          "path": "registry/default/skills/generate-design-md/reference/format.md",
-          "type": "registry:file",
-          "target": ".agents/skills/generate-design-md/reference/format.md"
-        },
-        {
-          "path": "registry/default/skills/generate-design-md/reference/mapping.md",
-          "type": "registry:file",
-          "target": ".agents/skills/generate-design-md/reference/mapping.md"
         }
       ]
     },
@@ -3996,6 +4001,19 @@
           "path": "registry/default/lint/eslint.aura-shadcn.mjs",
           "type": "registry:file",
           "target": "eslint.aura-shadcn.mjs"
+        }
+      ]
+    },
+    {
+      "name": "eslint-agent-policy",
+      "type": "registry:file",
+      "title": "ESLint agent policy (Aura)",
+      "description": "Agent-policy ESLint rules: ban zod/yup/valibot, Tailwind uppercase, text-xl+ for primary type, icon size props, and TODO/FIXME/HACK. Merge createAgentPolicyLintConfig into eslint.config. Pair with scripts/agent-docs-check.ts from aura blueprint.",
+      "files": [
+        {
+          "path": "registry/default/lint/eslint.agent-policy.mjs",
+          "type": "registry:file",
+          "target": "eslint.agent-policy.mjs"
         }
       ]
     }

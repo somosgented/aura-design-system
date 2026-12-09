@@ -1,8 +1,8 @@
 ## Agent files
 
-Rules and skills for every coding agent live in `.agents/`. No tool-specific folder such as `.cursor/rules` or `.cursor/skills` holds them.
+Rules and skills live only under `.agents/`. `.cursor/` must not exist (`pnpm lint` fails if it reappears).
 
-* **MUST**: Apply every rule in `.agents/rules/*.mdc` on every task. They are always on.
-* **MUST**: Load `.agents/skills/<name>/SKILL.md` when the task matches that skill's `description`, and follow its steps.
-* **MUST**: Write new or changed rules to `.agents/rules/` and skills to `.agents/skills/<name>/`. Never create them under `.cursor/`, `.claude/`, or another tool folder.
-* **SHOULD**: Install upstream skills with `npx skills add <repo> --skill <name> -a cursor -y --copy`, which writes to `.agents/skills/`.
+* Apply every `.agents/rules/*.mdc` on every task.
+* Load `.agents/skills/<name>/SKILL.md` when the task matches its `description`.
+* Write new rules to `.agents/rules/` and skills to `.agents/skills/<name>/`.
+* Machine-checkable UI and form policy lives in ESLint (`eslint.aura-shadcn.mjs`, `eslint.agent-policy.mjs`) and `scripts/agent-docs-check.ts`. Prefer adding a check over adding prose.

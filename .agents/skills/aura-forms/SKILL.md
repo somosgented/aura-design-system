@@ -9,25 +9,20 @@ description: >-
 
 # Aura forms
 
-Guardrails live in `.agents/skills/aura/rules/forms.md`. This skill is the composition procedure.
-
-Validate with ajv via `validateFormData` / JSON Schema; do not add zod, yup or valibot.
+Guardrails: `.agents/skills/aura/rules/forms.md`. `agent-policy/no-banned-validators` bans zod/yup/valibot.
 
 ## Stack
 
-* State: `useFormDynamic(initialValues, formRef?)` where values are `"text" | "textarea" | "select" | "checkbox"`.
-* Fields: `formData.getFields()` or `formData.field(name)` → pass as `field` prop.
-* Values: `formData.getValues()` for validate and submit.
-* Errors: `validateFormData(schema, values)` from `@/utils/web-validation` → `errors` on `<Form>`. Form matches `error.instancePath.slice(1)` to `field.name`.
-* Schema: one JSON Schema per form in a shared module such as `lib/validation/<name>.schema.ts`. The client and the server action import the same object.
-* Submit: a Next.js server action. It checks auth and authorization, re-validates with the shared schema, and returns ajv `errors` that `<Form>` displays.
-* Loading/error chrome: `formData.fetchStatus`, `formData.error`, `FormAlert`, `FormSubmit` with matching `form={id}`.
+* State: `useFormDynamic(initialValues, formRef?)` — values `"text" | "textarea" | "select" | "checkbox"`.
+* Fields: `getFields()` / `field(name)` → `field` prop.
+* Validate: `validateFormData(schema, formData.getValues())` → `errors` on `<Form>` (matches `instancePath` to `field.name`).
+* Schema: one shared JSON Schema module; client and server action import it.
+* Submit: server action checks authz, re-validates, returns ajv `errors`.
+* Chrome: `fetchStatus`, `FormAlert`, `FormSubmit` with matching `form={id}`.
 
-## Server actions
+Treat every server action as a public endpoint. Identity from session, not submitted values.
 
-Treat every server action as a public endpoint. Inside the action, check the session and that the user may make this change, then validate the input again with `validateFormData`. Client validation is for feedback only. Take identity from the session, not from the submitted values.
-
-## Example: schema, action, form
+## Example
 
 ```ts
 // lib/validation/profile.schema.ts
@@ -82,7 +77,6 @@ export async function updateProfile(
 ```
 
 ```tsx
-// app/profile/profile-form.tsx
 "use client";
 
 import { useRef, useState } from "react";
@@ -134,12 +128,9 @@ export function ProfileForm() {
 
 ## Field wiring
 
-* Native controls → `FormField` with `field.onChange`.
-* Switch/checkbox → `FormSwitch` / `FormCheckbox` with `field.value` + `field.onCheckedChange`.
-* Groups → `FormCheckboxGroup` / `FormRadioGroup` with `field.setValue`.
-* Composed controls (Select, Combobox, Editor, …) → `field.setValue` in the change handler. Select stays uncontrolled + `onValueChange`.
-* Show field errors only when `field.touch && errors?.length > 0` (Form field components do this via `serverInvalid`).
+* Native → `FormField` + `field.onChange`
+* Switch/checkbox → `FormSwitch` / `FormCheckbox`
+* Groups → `FormCheckboxGroup` / `FormRadioGroup` + `field.setValue`
+* Composed controls → `field.setValue` in the change handler
 
-## After UI edits
-
-Run skill `verify-aura-ui`. Keep editable controls ≥ 17px and do not override control padding at the call site.
+After UI edits: skill `verify-aura-ui`.
