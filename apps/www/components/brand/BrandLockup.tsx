@@ -2,7 +2,7 @@ import type { ComponentProps } from "react";
 import Image from "next/image";
 import Link from "fumadocs-core/link";
 
-import auraIcon from "@/public/brand/app-icon.png";
+import auraIcon from "@/public/brand/aura-design-96.png";
 import { cn } from "@/utils/class-names";
 
 const SGD_URL = "https://somosgentedigital.com";
@@ -15,6 +15,8 @@ function AuraMark() {
     <Image
       src={auraIcon}
       alt=""
+      width={96}
+      height={96}
       unoptimized
       className="size-1.5 shrink-0 rounded-sm sm:size-2"
     />
