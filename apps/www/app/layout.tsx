@@ -1,9 +1,10 @@
 import "@/app/globals.css";
 import { RootProvider } from "fumadocs-ui/provider/next";
 import { Gabarito } from "next/font/google";
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Analytics } from "@vercel/analytics/next";
 import { DocsI18nProvider } from "@/components/layout/contexts/i18n";
+import { RegisterServiceWorker } from "@/components/pwa/RegisterServiceWorker";
 import { AuraThemeProvider } from "@/components/theme/AuraThemeProvider";
 import { ThemeBootScript } from "@/components/theme/ThemeBootScript";
 import { AURA_THEME_BOOT_SCRIPT } from "@/lib/aura-theme-boot";
@@ -24,6 +25,11 @@ export const metadata: Metadata = {
   title: siteName,
   description: siteDescription,
   manifest: "/manifest.webmanifest",
+  appleWebApp: {
+    capable: true,
+    title: siteName,
+    statusBarStyle: "default",
+  },
   icons: {
     icon: [
       { url: "/favicon.ico", sizes: "any" },
@@ -38,6 +44,13 @@ export const metadata: Metadata = {
   twitter: {
     card: "summary_large_image",
   },
+};
+
+export const viewport: Viewport = {
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#ffffff" },
+    { media: "(prefers-color-scheme: dark)", color: "#0f1012" },
+  ],
 };
 
 export default function Layout({ children }: LayoutProps<"/">) {
@@ -55,6 +68,7 @@ export default function Layout({ children }: LayoutProps<"/">) {
             <DocsI18nProvider>{children}</DocsI18nProvider>
           </AuraThemeProvider>
         </RootProvider>
+        <RegisterServiceWorker />
         <Analytics />
       </body>
     </html>
