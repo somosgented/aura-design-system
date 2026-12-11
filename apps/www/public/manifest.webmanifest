@@ -1,11 +1,17 @@
 {
+  "id": "/",
   "name": "Aura Design System",
   "short_name": "Aura",
   "description": "With Aura, the soul is yours. Aura is an agentic design system: components, tokens, and written rules that people browse and coding agents follow.",
+  "lang": "es",
   "start_url": "/",
+  "scope": "/",
   "display": "standalone",
   "background_color": "#ffffff",
   "theme_color": "#ffffff",
+  "launch_handler": {
+    "client_mode": ["navigate-existing", "auto"]
+  },
   "icons": [
     {
       "src": "/aura-design-192.png",

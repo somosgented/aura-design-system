@@ -8,10 +8,15 @@
 
 # test & build
 /coverage
+/test-results/
+/playwright-report/
+/blob-report/
+/playwright/.cache/
 /.next/
 /out/
 /build
 *.tsbuildinfo
+
 
 # misc
 .DS_Store

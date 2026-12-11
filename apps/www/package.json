@@ -7,7 +7,9 @@
     "dev": "next dev --turbo --port 4000",
     "start": "next start",
     "postinstall": "node scripts/compile-source-config.mjs",
-    "lint": "eslint"
+    "lint": "eslint",
+    "test:e2e": "playwright test",
+    "typecheck": "tsc --noEmit"
   },
   "dependencies": {
     "@base-ui/react": "^1.0.0",
@@ -71,6 +73,7 @@
   },
   "devDependencies": {
     "@eslint/eslintrc": "^3",
+    "@playwright/test": "^1.57.0",
     "@shadcn/lint": "^0.1.0",
     "@tailwindcss/postcss": "^4.1.14",
     "@types/mdx": "^2.0.13",
