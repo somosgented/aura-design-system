@@ -4,6 +4,7 @@ import { Gabarito } from "next/font/google";
 import type { Metadata, Viewport } from "next";
 import { Analytics } from "@vercel/analytics/next";
 import { DocsI18nProvider } from "@/components/layout/contexts/i18n";
+import Nprogress from "@/components/Nprogress";
 import { RegisterServiceWorker } from "@/components/pwa/RegisterServiceWorker";
 import { AuraThemeProvider } from "@/components/theme/AuraThemeProvider";
 import { ThemeBootScript } from "@/components/theme/ThemeBootScript";
@@ -65,6 +66,7 @@ export default function Layout({ children }: LayoutProps<"/">) {
           theme={{ disableTransitionOnChange: false }}
         >
           <AuraThemeProvider>
+            <Nprogress />
             <DocsI18nProvider>{children}</DocsI18nProvider>
           </AuraThemeProvider>
         </RootProvider>
