@@ -18,7 +18,7 @@ Registry-first design system. Narrative judgment: root `DESIGN.md`. Machine chec
 
 ## Critical rules (examples)
 
-Incorrect/Correct pairs live under [rules/](./rules/). Most “don'ts” are lint errors — run skill `verify-aura-ui` after UI edits. Forms procedure: skill `aura-forms` (ajv only).
+Incorrect/Correct pairs live under [rules/](./rules/) (including [app-shell.md](./rules/app-shell.md) for dashboard shells, cards, tables, and [forms.md](./rules/forms.md) for inline input + button height parity). Most “don'ts” are lint errors — run skill `verify-aura-ui` after UI edits. Forms procedure: skill `aura-forms` (ajv only).
 
 ```tsx
 <section className="flex flex-col gap-2 bg-gray-2 text-gray-12">
