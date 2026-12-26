@@ -5,7 +5,12 @@ import { dirname, join, resolve } from "path";
 import { fileURLToPath } from "url";
 import { installFormStack, syncFormAgentFiles } from "./forms-stack.js";
 import { applyGdpToProject } from "./gdp.js";
-import { ensureAgentsRules, migrateCursorSkills, migrateLegacySkill } from "./rules-link.js";
+import {
+  ensureAgentsMcp,
+  ensureAgentsRules,
+  migrateCursorSkills,
+  migrateLegacySkill,
+} from "./rules-link.js";
 import { ensureAgentsEntry } from "./agents-entry.js";
 import { installerOptions } from "../utils/run.js";
 import {
@@ -632,6 +637,7 @@ export function scaffoldBlueprintFiles(
   retireUpstreamSkills(projectRoot);
   migrateCursorSkills(projectRoot);
   ensureAgentsEntry(projectRoot);
+  if (profile.react) ensureAgentsMcp(projectRoot);
   scaffoldFeatureMap(projectRoot, suffix, force, profile.images);
   scaffoldNoCommentsRule(projectRoot, force);
   if (profile.react) syncFormAgentFiles(projectRoot, force);

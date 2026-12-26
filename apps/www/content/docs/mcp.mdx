@@ -19,19 +19,29 @@ That runbook is **not** the CLI command `aura blueprint`. It is instructions for
 
 ---
 
-Aura is a [shadcn-compatible registry](/docs/registry). You do not write a custom MCP server to browse it. You wire the **shadcn MCP**, keep **Aura rules** as the visual contract, and add a **Cursor skill** for the porting workflow.
+Aura ships both a **public remote MCP server** (`https://auradesignsystem.com/api/mcp`) for live design rules, full docs, component specs, and flavors, and a [shadcn-compatible registry](/docs/registry) for local installs via **shadcn MCP**. For SGD suite components (`@aura-pro`), `aura-registry-pro` exposes an authenticated MCP at `/api/mcp` behind the same WorkOS Bearer token.
 
 [shadcn MCP documentation](https://ui.shadcn.com/docs/mcp)
 
 ## What MCP does
 
-The shadcn MCP server is a bridge between Cursor, **component registries**, and the **shadcn CLI**. Once it is enabled, the assistant can:
+### Aura remote MCP (`https://auradesignsystem.com/api/mcp`)
 
-- List and search components across configured registries
-- Fetch registry JSON for an item
-- Install items with natural language (“add the dialog”)
+Configure once globally or per project under `.agents/mcp.json` so agents in any repo always read the latest Aura contract without vendoring stale skill copies:
 
-It reads registries from `components.json`. Aura is already a namespace:
+| Tool | What it returns |
+| --- | --- |
+| `search_components` | Search Aura registry items by name, description, and tags |
+| `get_component` | Full registry item JSON: files, dependencies, `registryDependencies`, install command, docs URL |
+| `search_docs` | Search public Aura docs pages |
+| `get_doc` | Full markdown content of any docs page by slug |
+| `get_design_rules` | Live `DESIGN.md`, Aura `SKILL.md`, and topic rules (`app-shell`, `colors`, `forms`, `icons`, `lint`, `motion`, `principles`, `spacing`, `surface`, `typography`, `cli`, `customization`) |
+| `list_flavors` / `get_flavor` | Browse and inspect Aura `DESIGN.md` flavors (tokens, typography, radii, full spec) |
+| `get_setup_guide` | Copy-paste commands and config snippets for `existing`, `new`, `mcp`, `lint`, `forms`, or `pro` |
+
+### shadcn MCP (`npx shadcn@latest mcp`)
+
+The shadcn MCP server bridges the agent, **component registries**, and the **shadcn CLI** to install items directly into your repo. It reads registries from `components.json`:
 
 ```json
 {
@@ -42,15 +52,16 @@ It reads registries from `components.json`. Aura is already a namespace:
 }
 ```
 
-The default shadcn/ui registry needs no extra config. MCP **fetches and installs**. It does not restyle shadcn into Aura. Recreating a component with Aura tokens is a **skill** plus the [Rules](/docs/rules).
+## Configure `.agents/mcp.json`
 
-## Configure Cursor
-
-Add a project MCP config at `.cursor/mcp.json`:
+Add a project MCP config at `.agents/mcp.json` (never `.cursor/mcp.json`):
 
 ```json
 {
   "mcpServers": {
+    "aura": {
+      "url": "https://auradesignsystem.com/api/mcp"
+    },
     "shadcn": {
       "command": "npx",
       "args": ["shadcn@latest", "mcp"]
@@ -58,6 +69,8 @@ Add a project MCP config at `.cursor/mcp.json`:
   }
 }
 ```
+
+For `@aura-pro` (SGD Galaxy Suite items), you can also register the authenticated MCP endpoint with `Authorization: Bearer ${AURA_PRO_TOKEN}` at `https://aura-registry-pro-ewrzlehela-uc.a.run.app/api/mcp` (`list_pro_items`, `get_pro_item`).
 
 Then:
 
