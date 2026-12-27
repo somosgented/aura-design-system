@@ -300,7 +300,7 @@ function AreaChart({
         <ChartContainer config={config} label={title}>
           <RechartsAreaChart
             accessibilityLayer
-            data={plotted}
+            data={plotted as never}
             margin={chartPlotMargin(variant === "axes" ? { left: 0 } : undefined)}
             stackOffset={variant === "expanded" ? "expand" : "none"}
           >

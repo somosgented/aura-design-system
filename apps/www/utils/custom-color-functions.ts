@@ -3,6 +3,8 @@ import Color from "colorjs.io";
 import BezierEasing from "bezier-easing";
 
 type ArrayOf12<T> = [T, T, T, T, T, T, T, T, T, T, T, T];
+
+const num = (value: number | null | undefined): number => value ?? 0;
 const arrayOf12 = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11] as const;
 
 const grayScaleNames = ['gray', 'mauve', 'slate', 'sage', 'olive', 'sand'] as const;
@@ -96,12 +98,12 @@ export const generateRadixColors = ({
 	accentScaleColors[9] = getButtonHoverColor(accent9Color, [accentScaleColors]);
 
 	accentScaleColors[10].coords[1] = Math.min(
-		Math.max(accentScaleColors[8].coords[1], accentScaleColors[7].coords[1]),
-		accentScaleColors[10].coords[1],
+		Math.max(num(accentScaleColors[8].coords[1]), num(accentScaleColors[7].coords[1])),
+		num(accentScaleColors[10].coords[1]),
 	);
 	accentScaleColors[11].coords[1] = Math.min(
-		Math.max(accentScaleColors[8].coords[1], accentScaleColors[7].coords[1]),
-		accentScaleColors[11].coords[1],
+		Math.max(num(accentScaleColors[8].coords[1]), num(accentScaleColors[7].coords[1])),
+		num(accentScaleColors[11].coords[1]),
 	);
 
 	const accentScaleHex = accentScaleColors.map((color) =>
@@ -190,7 +192,10 @@ function getStep9Colors(
 }
 
 function getButtonHoverColor(source: Color, scales: ArrayOf12<Color>[]) {
-	const [L, C, H] = source.coords;
+	const [rawL, rawC, rawH] = source.coords;
+	const L = num(rawL);
+	const C = num(rawC);
+	const H = num(rawH);
 	const newL = L > 0.4 ? L - 0.03 / (L + 0.1) : L + 0.03 / (L + 0.1);
 	const newC = L > 0.4 && !isNaN(H) ? C * 0.93 + 0 : C;
 	const buttonHoverColor = new Color("oklch", [newL, newC, H]);
@@ -274,19 +279,19 @@ function getScaleFromColor(
 		.slice()
 		.sort((a, b) => source.deltaEOK(a) - source.deltaEOK(b))[0];
 
-	const ratioC = source.coords[1] / baseColor.coords[1];
+	const ratioC = num(source.coords[1]) / num(baseColor.coords[1]);
 
 	scale.forEach((color) => {
 		color.coords[1] = Math.min(
-			source.coords[1] * 1.5,
-			color.coords[1] * ratioC,
+			num(source.coords[1]) * 1.5,
+			num(color.coords[1]) * ratioC,
 		);
 		color.coords[2] = source.coords[2];
 	});
 
-	if (scale[0].coords[0] > 0.5) {
-		const lightnessScale = scale.map(({ coords }) => coords[0]);
-		const backgroundL = Math.max(0, Math.min(1, backgroundColor.coords[0]));
+	if (num(scale[0].coords[0]) > 0.5) {
+		const lightnessScale = scale.map(({ coords }) => num(coords[0]));
+		const backgroundL = Math.max(0, Math.min(1, num(backgroundColor.coords[0])));
 		const newLightnessScale = transposeProgressionStart(
 			backgroundL,
 			[1, ...lightnessScale],
@@ -303,8 +308,8 @@ function getScaleFromColor(
 	}
 
 	const ease: typeof darkModeEasing = [...darkModeEasing];
-	const referenceBackgroundColorL = scale[0].coords[0];
-	const backgroundColorL = Math.max(0, Math.min(1, backgroundColor.coords[0]));
+	const referenceBackgroundColorL = num(scale[0].coords[0]);
+	const backgroundColorL = Math.max(0, Math.min(1, num(backgroundColor.coords[0])));
 
 	const ratioL = backgroundColorL / referenceBackgroundColorL;
 
@@ -317,8 +322,8 @@ function getScaleFromColor(
 		}
 	}
 
-	const lightnessScale = scale.map(({ coords }) => coords[0]);
-	const backgroundL = backgroundColor.coords[0];
+	const lightnessScale = scale.map(({ coords }) => num(coords[0]));
+	const backgroundL = num(backgroundColor.coords[0]);
 	const newLightnessScale = transposeProgressionStart(
 		backgroundL,
 		lightnessScale,
@@ -336,8 +341,8 @@ function getTextColor(background: Color) {
 	const white = new Color("oklch", [1, 0, 0]);
 
 	if (Math.abs(white.contrastAPCA(background)) < 40) {
-		const [, C, H] = background.coords;
-		return new Color("oklch", [0.25, Math.max(0.08 * C, 0.04), H]);
+		const [, rawC, H] = background.coords;
+		return new Color("oklch", [0.25, Math.max(0.08 * num(rawC), 0.04), H]);
 	}
 
 	return white;
@@ -453,8 +458,8 @@ function getAlphaColorSrgb(
 	targetAlpha?: number,
 ) {
 	const [r, g, b, a] = getAlphaColor(
-		new Color(targetColor).to("srgb").coords,
-		new Color(backgroundColor).to("srgb").coords,
+		new Color(targetColor).to("srgb").coords.map((value) => num(value)),
+		new Color(backgroundColor).to("srgb").coords.map((value) => num(value)),
 		255,
 		255,
 		targetAlpha,
@@ -469,8 +474,8 @@ function getAlphaColorP3(
 	targetAlpha?: number,
 ) {
 	const [r, g, b, a] = getAlphaColor(
-		new Color(targetColor).to("p3").coords,
-		new Color(backgroundColor).to("p3").coords,
+		new Color(targetColor).to("p3").coords.map((value) => num(value)),
+		new Color(backgroundColor).to("p3").coords.map((value) => num(value)),
 		255, // browsers use 0-255 channels even for P3
 		1000,
 		targetAlpha,
@@ -522,7 +527,7 @@ export function transposeProgressionStart(
 }
 
 function toOklchString(color: Color) {
-	const L = +(color.coords[0] * 100).toFixed(1);
+	const L = +(num(color.coords[0]) * 100).toFixed(1);
 	return color
 		.to("oklch")
 		.toString({ precision: 4 })

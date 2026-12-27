@@ -7,13 +7,21 @@ import { cn } from "@/utils/class-names";
 
 function ResizablePanelGroup({
   className,
+  direction,
   ...props
-}: React.ComponentProps<typeof ResizablePrimitive.PanelGroup>) {
+}: Omit<
+  React.ComponentProps<typeof ResizablePrimitive.Group>,
+  "orientation"
+> & {
+  direction?: "horizontal" | "vertical";
+}) {
   return (
-    <ResizablePrimitive.PanelGroup
+    <ResizablePrimitive.Group
       data-slot="resizable-panel-group"
+      data-panel-group-direction={direction}
+      orientation={direction}
       className={cn(
-        "flex h-full w-full data-[panel-group-direction=vertical]:flex-col",
+        "group flex h-full w-full group-data-[panel-group-direction=vertical]:flex-col",
         className,
       )}
       {...props}
@@ -27,14 +35,14 @@ function ResizableHandle({
   withHandle,
   className,
   ...props
-}: React.ComponentProps<typeof ResizablePrimitive.PanelResizeHandle> & {
+}: React.ComponentProps<typeof ResizablePrimitive.Separator> & {
   withHandle?: boolean;
 }) {
   return (
-    <ResizablePrimitive.PanelResizeHandle
+    <ResizablePrimitive.Separator
       data-slot="resizable-handle"
       className={cn(
-        "relative flex w-px items-center justify-center bg-gray-6 before:absolute before:inset-y-0 before:left-1/2 before:w-1 before:-translate-x-1/2 focus-visible:outline-2 focus-visible:outline-accent-8 data-[panel-group-direction=vertical]:h-px data-[panel-group-direction=vertical]:w-full data-[panel-group-direction=vertical]:before:left-0 data-[panel-group-direction=vertical]:before:h-1 data-[panel-group-direction=vertical]:before:w-full data-[panel-group-direction=vertical]:before:translate-x-0 data-[panel-group-direction=vertical]:before:-translate-y-1/2 data-[panel-group-direction=vertical]:[&>div]:rotate-90",
+        "relative flex w-px items-center justify-center bg-gray-6 before:absolute before:inset-y-0 before:left-1/2 before:w-1 before:-translate-x-1/2 focus-visible:outline-2 focus-visible:outline-accent-8 group-data-[panel-group-direction=vertical]:h-px group-data-[panel-group-direction=vertical]:w-full group-data-[panel-group-direction=vertical]:before:left-0 group-data-[panel-group-direction=vertical]:before:h-1 group-data-[panel-group-direction=vertical]:before:w-full group-data-[panel-group-direction=vertical]:before:translate-x-0 group-data-[panel-group-direction=vertical]:before:-translate-y-1/2 group-data-[panel-group-direction=vertical]:[&>div]:rotate-90",
         className,
       )}
       {...props}
@@ -44,7 +52,7 @@ function ResizableHandle({
           <DragHandleDots2Icon className="icon" />
         </div>
       ) : null}
-    </ResizablePrimitive.PanelResizeHandle>
+    </ResizablePrimitive.Separator>
   );
 }
 

@@ -39,7 +39,7 @@ const BLUEPRINT_SCRIPTS: [string, string, ScriptGroup][] = Object.entries({
   "sonar:setup":
     'sleep 45 && curl -fsS -u admin:admin -X POST "http://localhost:9000/api/users/change_password?login=admin&previousPassword=admin&password=$npm_package_name" && curl -fsS -u admin:$npm_package_name -X POST "http://localhost:9000/api/user_tokens/generate?name=local-token" | jq -r .token > .sonar-token',
   "sonar:scan":
-    "sonar-scanner -Dsonar.login=$(cat .sonar-token) -Dsonar.projectKey=$npm_package_name -Dsonar.host.url=http://localhost:9000",
+    "sonar-scanner-npm -Dsonar.login=$(cat .sonar-token) -Dsonar.projectKey=$npm_package_name -Dsonar.host.url=http://localhost:9000",
   "sonar:report":
     "curl -u admin:$npm_package_name \"http://localhost:9000/api/issues/search?componentKeys=$npm_package_name&resolved=false\" | jq '[.issues[] | {message: .message, severity: .severity, component: .component, line: .line}]' > sonar-issues.json",
   "sonar:full": "pnpm run sonar:up && pnpm run sonar:setup && pnpm run sonar:scan",
@@ -55,7 +55,7 @@ function scriptGroup(name: string): ScriptGroup {
 const SHADCN_SKILL = join(".agents", "skills", "shadcn", "SKILL.md");
 
 const BLUEPRINT_DEV_DEPS: [string, string, ScriptGroup][] = [
-  ["sonarqube-scanner", "^4.3.5", "sonar"],
+  ["sonarqube-scanner", "^5.1.0", "sonar"],
   ["tsx", "^4.19.1", "node"],
   ["ajv", "^8.17.1", "node"],
 ];
