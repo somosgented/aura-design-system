@@ -11,7 +11,7 @@ interface FormFieldEditorProps extends Partial<FormRadix.FormFieldProps> {
   labelProps?: FormRadix.FormLabelProps;
   controlProps?: FormRadix.FormControlProps;
   field?: FieldProps;
-  errors?: ErrorObject<string, Record<string, any>, unknown>[];
+  errors?: ErrorObject[];
   className?: string;
 }
 

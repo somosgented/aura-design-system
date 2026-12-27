@@ -1,81 +1,77 @@
-import { useState } from "react";
-import { DragHandleDots2Icon } from "@radix-ui/react-icons";
+import { useState } from "react"
+import { DragHandleDots2Icon } from "@radix-ui/react-icons"
 import {
   Sortable,
   SortableContent,
   SortableItem,
   SortableItemHandle,
   SortableOverlay,
-} from "../registry/default/components/ui/Sortable";
+} from "../registry/default/components/ui/Sortable"
 
 export const Default = () => {
-  const [items, setItems] = useState(["Item 1", "Item 2", "Item 3", "Item 4"]);
+  const [items, setItems] = useState(["Item 1", "Item 2", "Item 3", "Item 4"])
 
   return (
     <Sortable value={items} onValueChange={setItems}>
-      <SortableContent className="flex flex-col gap-1 w-full max-w-sm">
-        {items.map((item) => (
-          <SortableItem
-            key={item}
-            value={item}
-            asHandle
-            className="bg-gray-2 border border-gray-6 rounded-md p-1 text-gray-12"
-          >
-            {item}
-          </SortableItem>
-        ))}
+      <SortableContent asChild>
+        <div className="flex flex-col gap-1 w-full max-w-sm">
+          {items.map((item) => (
+            <SortableItem key={item} value={item} asHandle asChild>
+              <div className="bg-gray-2 border border-gray-6 rounded-md p-1 text-gray-12">
+                {item}
+              </div>
+            </SortableItem>
+          ))}
+        </div>
       </SortableContent>
     </Sortable>
-  );
-};
+  )
+}
 
 export const Horizontal = () => {
-  const [items, setItems] = useState(["1", "2", "3", "4", "5"]);
+  const [items, setItems] = useState(["1", "2", "3", "4", "5"])
 
   return (
     <Sortable value={items} onValueChange={setItems} orientation="horizontal">
-      <SortableContent className="flex flex-row gap-1">
-        {items.map((item) => (
-          <SortableItem
-            key={item}
-            value={item}
-            className="bg-gray-2 border border-gray-6 rounded-md p-1 min-w-12 h-12 flex items-center justify-center text-gray-12"
-          >
-            {item}
-          </SortableItem>
-        ))}
+      <SortableContent asChild>
+        <div className="flex flex-row gap-1">
+          {items.map((item) => (
+            <SortableItem key={item} value={item} asChild>
+              <div className="bg-gray-2 border border-gray-6 rounded-md p-1 min-w-12 h-12 flex items-center justify-center text-gray-12">
+                {item}
+              </div>
+            </SortableItem>
+          ))}
+        </div>
       </SortableContent>
     </Sortable>
-  );
-};
+  )
+}
 
 export const WithHandle = () => {
-  const [items, setItems] = useState([
-    "Task 1",
-    "Task 2",
-    "Task 3",
-    "Task 4",
-  ]);
+  const [items, setItems] = useState(["Task 1", "Task 2", "Task 3", "Task 4"])
 
   return (
     <Sortable value={items} onValueChange={setItems}>
-      <SortableContent className="flex flex-col gap-1 w-full max-w-sm">
-        {items.map((item) => (
-          <SortableItem
-            key={item}
-            value={item}
-            className="bg-gray-2 border border-gray-6 rounded-md flex items-center gap-1 p-1"
-          >
-            <SortableItemHandle className="cursor-grab active:cursor-grabbing p-0.5 text-gray-11 hover:text-gray-12">
-              <DragHandleDots2Icon className="icon" />
-            </SortableItemHandle>
-            <span className="text-gray-12 flex-1">{item}</span>
-          </SortableItem>
-        ))}
+      <SortableContent asChild>
+        <div className="flex flex-col gap-1 w-full max-w-sm">
+          {items.map((item) => (
+            <SortableItem key={item} value={item} asChild>
+              <div className="bg-gray-2 border border-gray-6 rounded-md flex items-center gap-1 p-1">
+                <SortableItemHandle aria-label="Reorder item" asChild>
+                  <button className="cursor-grab active:cursor-grabbing p-0.5 text-gray-11 hover:text-gray-12">
+                    <DragHandleDots2Icon className="icon" />
+                  </button>
+                </SortableItemHandle>
+                <span className="text-gray-12 flex-1">{item}</span>
+              </div>
+            </SortableItem>
+          ))}
+        </div>
       </SortableContent>
     </Sortable>
-  );
-};
+  )
+}
 
 export const WithOverlay = () => {
   const [items, setItems] = useState([
@@ -83,21 +79,20 @@ export const WithOverlay = () => {
     "Project Beta",
     "Project Gamma",
     "Project Delta",
-  ]);
+  ])
 
   return (
     <Sortable value={items} onValueChange={setItems}>
-      <SortableContent className="flex flex-col gap-1 w-full max-w-sm">
-        {items.map((item) => (
-          <SortableItem
-            key={item}
-            value={item}
-            asHandle
-            className="bg-gray-2 border border-gray-6 rounded-md p-1 text-gray-12"
-          >
-            {item}
-          </SortableItem>
-        ))}
+      <SortableContent asChild>
+        <div className="flex flex-col gap-1 w-full max-w-sm">
+          {items.map((item) => (
+            <SortableItem key={item} value={item} asHandle asChild>
+              <div className="bg-gray-2 border border-gray-6 rounded-md p-1 text-gray-12">
+                {item}
+              </div>
+            </SortableItem>
+          ))}
+        </div>
       </SortableContent>
       <SortableOverlay>
         {({ value }) => (
@@ -107,8 +102,8 @@ export const WithOverlay = () => {
         )}
       </SortableOverlay>
     </Sortable>
-  );
-};
+  )
+}
 
 export const WithHandleAndOverlay = () => {
   const [items, setItems] = useState([
@@ -116,23 +111,25 @@ export const WithHandleAndOverlay = () => {
     "Document 2",
     "Document 3",
     "Document 4",
-  ]);
+  ])
 
   return (
     <Sortable value={items} onValueChange={setItems}>
-      <SortableContent className="flex flex-col gap-1 w-full max-w-sm">
-        {items.map((item) => (
-          <SortableItem
-            key={item}
-            value={item}
-            className="bg-gray-2 border border-gray-6 rounded-md flex items-center gap-1 p-1"
-          >
-            <SortableItemHandle className="cursor-grab active:cursor-grabbing p-0.5 text-gray-11 hover:text-gray-12">
-              <DragHandleDots2Icon className="icon" />
-            </SortableItemHandle>
-            <span className="text-gray-12 flex-1">{item}</span>
-          </SortableItem>
-        ))}
+      <SortableContent asChild>
+        <div className="flex flex-col gap-1 w-full max-w-sm">
+          {items.map((item) => (
+            <SortableItem key={item} value={item} asChild>
+              <div className="bg-gray-2 border border-gray-6 rounded-md flex items-center gap-1 p-1">
+                <SortableItemHandle aria-label="Reorder item" asChild>
+                  <button className="cursor-grab active:cursor-grabbing p-0.5 text-gray-11 hover:text-gray-12">
+                    <DragHandleDots2Icon className="icon" />
+                  </button>
+                </SortableItemHandle>
+                <span className="text-gray-12 flex-1">{item}</span>
+              </div>
+            </SortableItem>
+          ))}
+        </div>
       </SortableContent>
       <SortableOverlay>
         {({ value }) => (
@@ -147,8 +144,8 @@ export const WithHandleAndOverlay = () => {
         )}
       </SortableOverlay>
     </Sortable>
-  );
-};
+  )
+}
 
 export const DisabledItems = () => {
   const [items, setItems] = useState([
@@ -156,26 +153,30 @@ export const DisabledItems = () => {
     "Active Item 2",
     "Disabled Item",
     "Active Item 3",
-  ]);
+  ])
 
   return (
     <Sortable value={items} onValueChange={setItems}>
-      <SortableContent className="flex flex-col gap-1 w-full max-w-sm">
-        {items.map((item, index) => (
-          <SortableItem
-            key={item}
-            value={item}
-            asHandle
-            disabled={index === 2}
-            className="bg-gray-2 border border-gray-6 rounded-md p-1 text-gray-12"
-          >
-            {item}
-          </SortableItem>
-        ))}
+      <SortableContent asChild>
+        <div className="flex flex-col gap-1 w-full max-w-sm">
+          {items.map((item, index) => (
+            <SortableItem
+              key={item}
+              value={item}
+              asHandle
+              disabled={index === 2}
+              asChild
+            >
+              <div className="bg-gray-2 border border-gray-6 rounded-md p-1 text-gray-12">
+                {item}
+              </div>
+            </SortableItem>
+          ))}
+        </div>
       </SortableContent>
     </Sortable>
-  );
-};
+  )
+}
 
 export const WithObjects = () => {
   const [items, setItems] = useState([
@@ -183,7 +184,7 @@ export const WithObjects = () => {
     { id: "2", name: "Carrot", category: "Vegetable" },
     { id: "3", name: "Banana", category: "Fruit" },
     { id: "4", name: "Broccoli", category: "Vegetable" },
-  ]);
+  ])
 
   return (
     <Sortable
@@ -191,76 +192,71 @@ export const WithObjects = () => {
       onValueChange={setItems}
       getItemValue={(item) => item.id}
     >
-      <SortableContent className="flex flex-col gap-1 w-full max-w-sm">
-        {items.map((item) => (
-          <SortableItem
-            key={item.id}
-            value={item.id}
-            asHandle
-            className="bg-gray-2 border border-gray-6 rounded-md p-1"
-          >
-            <div className="flex flex-col gap-0.5">
-              <span className="text-gray-12 font-medium">{item.name}</span>
-              <span className="text-gray-11 text-sm">{item.category}</span>
-            </div>
-          </SortableItem>
-        ))}
+      <SortableContent asChild>
+        <div className="flex flex-col gap-1 w-full max-w-sm">
+          {items.map((item) => (
+            <SortableItem key={item.id} value={item.id} asHandle asChild>
+              <div className="bg-gray-2 border border-gray-6 rounded-md p-1">
+                <div className="flex flex-col gap-0.5">
+                  <span className="text-gray-12 font-medium">{item.name}</span>
+                  <span className="text-gray-11 text-sm">{item.category}</span>
+                </div>
+              </div>
+            </SortableItem>
+          ))}
+        </div>
       </SortableContent>
     </Sortable>
-  );
-};
+  )
+}
 
 export const FlatCursor = () => {
-  const [items, setItems] = useState(["Item 1", "Item 2", "Item 3", "Item 4"]);
+  const [items, setItems] = useState(["Item 1", "Item 2", "Item 3", "Item 4"])
 
   return (
     <Sortable value={items} onValueChange={setItems} flatCursor>
-      <SortableContent className="flex flex-col gap-1 w-full max-w-sm">
-        {items.map((item) => (
-          <SortableItem
-            key={item}
-            value={item}
-            asHandle
-            className="bg-gray-2 border border-gray-6 rounded-md p-1 text-gray-12"
-          >
-            {item}
-          </SortableItem>
-        ))}
+      <SortableContent asChild>
+        <div className="flex flex-col gap-1 w-full max-w-sm">
+          {items.map((item) => (
+            <SortableItem key={item} value={item} asHandle asChild>
+              <div className="bg-gray-2 border border-gray-6 rounded-md p-1 text-gray-12">
+                {item}
+              </div>
+            </SortableItem>
+          ))}
+        </div>
       </SortableContent>
     </Sortable>
-  );
-};
+  )
+}
 
 export const CardList = () => {
-  const [items, setItems] = useState([
-    "Card 1",
-    "Card 2",
-    "Card 3",
-    "Card 4",
-  ]);
+  const [items, setItems] = useState(["Card 1", "Card 2", "Card 3", "Card 4"])
 
   return (
     <Sortable value={items} onValueChange={setItems}>
-      <SortableContent className="flex flex-col gap-1 w-full max-w-sm">
-        {items.map((item) => (
-          <SortableItem
-            key={item}
-            value={item}
-            className="bg-gray-2 border border-gray-6 rounded-lg p-1"
-          >
-            <div className="flex items-center gap-1">
-              <SortableItemHandle className="cursor-grab active:cursor-grabbing p-0.5 text-gray-11 hover:text-gray-12">
-                <DragHandleDots2Icon className="icon" />
-              </SortableItemHandle>
-              <div className="flex-1">
-                <h3 className="text-gray-12 font-medium">{item}</h3>
-                <p className="text-gray-11 text-sm">
-                  Drag to reorder this card
-                </p>
+      <SortableContent asChild>
+        <div className="flex flex-col gap-1 w-full max-w-sm">
+          {items.map((item) => (
+            <SortableItem key={item} value={item} asChild>
+              <div className="bg-gray-2 border border-gray-6 rounded-lg p-1">
+                <div className="flex items-center gap-1">
+                  <SortableItemHandle aria-label="Reorder item" asChild>
+                    <button className="cursor-grab active:cursor-grabbing p-0.5 text-gray-11 hover:text-gray-12">
+                      <DragHandleDots2Icon className="icon" />
+                    </button>
+                  </SortableItemHandle>
+                  <div className="flex-1">
+                    <h3 className="text-gray-12 font-medium">{item}</h3>
+                    <p className="text-gray-11 text-sm">
+                      Drag to reorder this card
+                    </p>
+                  </div>
+                </div>
               </div>
-            </div>
-          </SortableItem>
-        ))}
+            </SortableItem>
+          ))}
+        </div>
       </SortableContent>
       <SortableOverlay>
         {({ value }) => (
@@ -280,8 +276,8 @@ export const CardList = () => {
         )}
       </SortableOverlay>
     </Sortable>
-  );
-};
+  )
+}
 
 export const NumberedList = () => {
   const [items, setItems] = useState([
@@ -289,55 +285,56 @@ export const NumberedList = () => {
     "Second item",
     "Third item",
     "Fourth item",
-  ]);
+  ])
 
   return (
     <Sortable value={items} onValueChange={setItems}>
-      <SortableContent className="flex flex-col gap-1 w-full max-w-sm">
-        {items.map((item, index) => (
-          <SortableItem
-            key={item}
-            value={item}
-            className="bg-gray-2 border border-gray-6 rounded-md flex items-center gap-1 p-1"
-          >
-            <div className="flex items-center justify-center w-6 h-6 rounded-sm bg-gray-4 text-gray-12 text-sm font-medium">
-              {index + 1}
-            </div>
-            <span className="text-gray-12 flex-1">{item}</span>
-            <SortableItemHandle className="cursor-grab active:cursor-grabbing p-0.5 text-gray-11 hover:text-gray-12">
-              <DragHandleDots2Icon className="icon" />
-            </SortableItemHandle>
-          </SortableItem>
-        ))}
+      <SortableContent asChild>
+        <div className="flex flex-col gap-1 w-full max-w-sm">
+          {items.map((item, index) => (
+            <SortableItem key={item} value={item} asChild>
+              <div className="bg-gray-2 border border-gray-6 rounded-md flex items-center gap-1 p-1">
+                <div className="flex items-center justify-center w-6 h-6 rounded-sm bg-gray-4 text-gray-12 text-sm font-medium">
+                  {index + 1}
+                </div>
+                <span className="text-gray-12 flex-1">{item}</span>
+                <SortableItemHandle aria-label="Reorder item" asChild>
+                  <button className="cursor-grab active:cursor-grabbing p-0.5 text-gray-11 hover:text-gray-12">
+                    <DragHandleDots2Icon className="icon" />
+                  </button>
+                </SortableItemHandle>
+              </div>
+            </SortableItem>
+          ))}
+        </div>
       </SortableContent>
     </Sortable>
-  );
-};
+  )
+}
 
 export const MixedOrientation = () => {
-  const [items, setItems] = useState(["1", "2", "3", "4", "5", "6"]);
+  const [items, setItems] = useState(["1", "2", "3", "4", "5", "6"])
 
   return (
     <Sortable value={items} onValueChange={setItems} orientation="mixed">
-      <SortableContent className="grid grid-cols-3 gap-1 w-full max-w-sm">
-        {items.map((item) => (
-          <SortableItem
-            key={item}
-            value={item}
-            asHandle
-            className="bg-gray-2 border border-gray-6 rounded-md p-1 aspect-square flex items-center justify-center text-gray-12"
-          >
-            {item}
-          </SortableItem>
-        ))}
+      <SortableContent asChild>
+        <div className="grid grid-cols-3 gap-1 w-full max-w-sm">
+          {items.map((item) => (
+            <SortableItem key={item} value={item} asHandle asChild>
+              <div className="bg-gray-2 border border-gray-6 rounded-md p-1 aspect-square flex items-center justify-center text-gray-12">
+                {item}
+              </div>
+            </SortableItem>
+          ))}
+        </div>
       </SortableContent>
     </Sortable>
-  );
-};
+  )
+}
 
 export const WithOnMove = () => {
-  const [items, setItems] = useState(["A", "B", "C", "D"]);
-  const [lastMove, setLastMove] = useState<string>("");
+  const [items, setItems] = useState(["A", "B", "C", "D"])
+  const [lastMove, setLastMove] = useState<string>("")
 
   return (
     <div className="flex flex-col gap-2 w-full max-w-sm">
@@ -346,27 +343,25 @@ export const WithOnMove = () => {
         onValueChange={setItems}
         onMove={(event) => {
           setLastMove(
-            `Moved from position ${event.activeIndex + 1} to ${event.overIndex + 1}`,
-          );
+            `Moved from position ${event.activeIndex + 1} to ${event.overIndex + 1}`
+          )
         }}
       >
-        <SortableContent className="flex flex-col gap-1">
-          {items.map((item) => (
-            <SortableItem
-              key={item}
-              value={item}
-              asHandle
-              className="bg-gray-2 border border-gray-6 rounded-md p-1 text-gray-12"
-            >
-              {item}
-            </SortableItem>
-          ))}
+        <SortableContent asChild>
+          <div className="flex flex-col gap-1">
+            {items.map((item) => (
+              <SortableItem key={item} value={item} asHandle asChild>
+                <div className="bg-gray-2 border border-gray-6 rounded-md p-1 text-gray-12">
+                  {item}
+                </div>
+              </SortableItem>
+            ))}
+          </div>
         </SortableContent>
       </Sortable>
       {lastMove && (
         <p className="text-gray-11 text-sm">Last move: {lastMove}</p>
       )}
     </div>
-  );
-};
-
+  )
+}

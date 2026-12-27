@@ -37,7 +37,8 @@
       ],
       "registryDependencies": [
         "@aura/class-names",
-        "@aura/combobox"
+        "@aura/combobox",
+        "@aura/compose-refs"
       ]
     },
     {
@@ -56,7 +57,8 @@
       ],
       "registryDependencies": [
         "@aura/class-names",
-        "@aura/combobox"
+        "@aura/combobox",
+        "@aura/compose-refs"
       ]
     },
     {
@@ -400,7 +402,6 @@
         "@aura/input",
         "@aura/label",
         "@aura/select",
-        "@aura/tabs",
         "@aura/toggle"
       ]
     },
@@ -3684,6 +3685,11 @@
           "target": ".agents/skills/aura/customization.md"
         },
         {
+          "path": "registry/default/skills/aura/rules/app-shell.md",
+          "type": "registry:file",
+          "target": ".agents/skills/aura/rules/app-shell.md"
+        },
+        {
           "path": "registry/default/skills/aura/rules/colors.md",
           "type": "registry:file",
           "target": ".agents/skills/aura/rules/colors.md"
@@ -3843,6 +3849,11 @@
           "path": "registry/default/skills/aura/customization.md",
           "type": "registry:file",
           "target": ".agents/skills/aura/customization.md"
+        },
+        {
+          "path": "registry/default/skills/aura/rules/app-shell.md",
+          "type": "registry:file",
+          "target": ".agents/skills/aura/rules/app-shell.md"
         },
         {
           "path": "registry/default/skills/aura/rules/colors.md",

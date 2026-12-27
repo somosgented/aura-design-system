@@ -22,6 +22,11 @@ function renderSlider(props: React.ComponentProps<typeof AngleSlider> = {}) {
 }
 
 describe("AngleSlider", () => {
+  it.each(["accent", "gray"] as const)("applies the %s tone", (tone) => {
+    const { container } = renderSlider({ tone });
+    expect(container.querySelector('[data-slot="angle-slider"]')).toHaveAttribute("data-tone", tone);
+  });
+
   it("defaults max to 360", () => {
     renderSlider();
     expect(screen.getByRole("slider")).toHaveAttribute("aria-valuemax", "360");

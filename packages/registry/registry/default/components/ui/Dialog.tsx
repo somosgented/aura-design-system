@@ -62,7 +62,7 @@ function DialogContent({
       >
         {children}
         <DialogPrimitive.Close asChild>
-          <Button mode="link" className="absolute top-0.5 right-0.5">
+          <Button variant="link" aria-label="Close" className="absolute top-0.5 right-0.5">
             <Cross2Icon />
           </Button>
         </DialogPrimitive.Close>

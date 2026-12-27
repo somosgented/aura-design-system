@@ -98,14 +98,14 @@ export const DifferentShapes = () => (
       />
       <AvatarFallback>RD</AvatarFallback>
     </Avatar>
-    <Avatar className="rounded-md">
+    <Avatar shape="rounded">
       <AvatarImage
         src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=128&h=128&fit=crop"
         alt="Rounded avatar"
       />
       <AvatarFallback>SQ</AvatarFallback>
     </Avatar>
-    <Avatar className="rounded-none">
+    <Avatar shape="square">
       <AvatarImage
         src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=128&h=128&fit=crop"
         alt="Square avatar"
@@ -118,17 +118,17 @@ export const DifferentShapes = () => (
 export const CustomFallbackStyles = () => (
   <div className="flex gap-4 items-center">
     <Avatar>
-      <AvatarFallback className="bg-accent-9 text-white">AC</AvatarFallback>
+      <AvatarFallback><span className="flex size-full items-center justify-center bg-accent-9 text-accent-contrast">AC</span></AvatarFallback>
     </Avatar>
     <Avatar>
-      <AvatarFallback className="bg-gradient-to-br from-accent-9 to-accent-11 text-white">
+      <AvatarFallback><span className="flex size-full items-center justify-center bg-gradient-to-br from-accent-9 to-accent-11 text-accent-contrast">
         GR
-      </AvatarFallback>
+      </span></AvatarFallback>
     </Avatar>
     <Avatar>
-      <AvatarFallback className="bg-gray-9 text-white font-bold">
+      <AvatarFallback><span className="flex size-full items-center justify-center bg-gray-12 text-gray-1 font-bold">
         BL
-      </AvatarFallback>
+      </span></AvatarFallback>
     </Avatar>
   </div>
 );

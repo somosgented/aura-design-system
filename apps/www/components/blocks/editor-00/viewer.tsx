@@ -38,15 +38,15 @@ export function Viewer({ content, height }: { content: string, height?: string }
         <div className="flex justify-end items-center mb-0.5 pb-0.5 border-b border-gray-6">
         
           <Button
-            mode="pill"
+            variant="pill" size="icon"
             onClick={() => setIsMarkdownView(false)}
-            className={`bg-gray-2 border border-gray-6 text-gray-12 size-3`}
+            aria-label="Show Markdown" aria-pressed={isMarkdownView}
 
           >
             <PlayIcon className="icon" />
           </Button>
         </div>
-        <ScrollArea className="w-full rounded-sm" style={{ height: height || '400px' }}>
+        <ScrollArea className="w-full" style={{ height: height || '400px' }}>
           <pre className="text-gray-12 bg-gray-1 border border-gray-6 p-1 rounded-sm max-w-full">
             <code className="text-sm font-mono whitespace-pre-wrap break-words cursor-text">
               {content}
@@ -62,9 +62,9 @@ export function Viewer({ content, height }: { content: string, height?: string }
     <div className="bg-gray-2 border border-gray-6 rounded-sm p-1 cursor-default">
       <div className="flex justify-end items-center mb-0.5 pb-0.5 border-b border-gray-6">
         <Button
-          mode="pill"
+          variant="pill" size="icon"
           onClick={() => setIsMarkdownView(true)}
-          className={`bg-gray-2 border border-gray-6 text-gray-12 size-3`}
+          aria-label="Show Markdown" aria-pressed={isMarkdownView}
         >
           <PlayIcon className="icon" />
         </Button>
@@ -87,7 +87,7 @@ export function Viewer({ content, height }: { content: string, height?: string }
       >
         <RichTextPlugin
           contentEditable={
-            <ScrollArea className="w-full rounded-sm" style={{ height: height || '400px' }}>
+            <ScrollArea className="w-full" style={{ height: height || '400px' }}>
               <div className="px-1">
                 <ContentEditable className="outline-none text-gray-12 cursor-default" />
               </div>

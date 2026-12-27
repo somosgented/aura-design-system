@@ -14,7 +14,7 @@ function ComboboxInput({
   return (
     <Combobox.Input
       data-slot="combobox-input"
-      className={cn(className)}
+      className={cn("min-w-0 flex-1 bg-transparent outline-none", className)}
       {...props}
     />
   );
@@ -27,7 +27,10 @@ function ComboboxTrigger({
   return (
     <Combobox.Trigger
       data-slot="combobox-trigger"
-      className={cn(className)}
+      className={cn(
+        "inline-flex size-2 items-center justify-center rounded-sm cursor-pointer hover:bg-accent-3",
+        className
+      )}
       {...props}
     />
   );
@@ -53,7 +56,10 @@ function ComboboxClear({
   return (
     <Combobox.Clear
       data-slot="combobox-clear"
-      className={cn(className)}
+      className={cn(
+        "inline-flex size-2 items-center justify-center rounded-sm cursor-pointer hover:bg-accent-3",
+        className
+      )}
       {...props}
     />
   );
@@ -72,7 +78,10 @@ function ComboboxChips({
   return (
     <Combobox.Chips
       data-slot="combobox-chips"
-      className={cn(className)}
+      className={cn(
+        "flex min-h-4 w-full flex-wrap items-center gap-0.5 rounded-sm border border-gray-6 p-0.5 focus-within:ring-2 focus-within:ring-gray-8",
+        className
+      )}
       {...props}
     />
   );
@@ -85,7 +94,10 @@ function ComboboxChip({
   return (
     <Combobox.Chip
       data-slot="combobox-chip"
-      className={cn(className)}
+      className={cn(
+        "inline-flex items-center gap-0.5 rounded-sm bg-gray-3 p-0.5 cursor-default hover:bg-accent-3 focus-within:bg-accent-3",
+        className
+      )}
       {...props}
     />
   );
@@ -98,7 +110,7 @@ function ComboboxChipRemove({
   return (
     <Combobox.ChipRemove
       data-slot="combobox-chip-remove"
-      className={cn(className)}
+      className={cn("cursor-pointer hover:text-accent-9", className)}
       {...props}
     />
   );
@@ -289,10 +301,7 @@ function ComboboxGroupLabel({
   return (
     <Combobox.GroupLabel
       data-slot="combobox-group-label"
-      className={cn(
-        "p-0.5 px-2 text-xs font-medium text-gray-12",
-        className
-      )}
+      className={cn("p-0.5 px-2 text-xs font-medium text-gray-12", className)}
       {...props}
     />
   );
@@ -301,12 +310,7 @@ function ComboboxGroupLabel({
 function ComboboxCollection({
   ...props
 }: React.ComponentProps<typeof Combobox.Collection>) {
-  return (
-    <Combobox.Collection
-      data-slot="combobox-collection"
-      {...props}
-    />
-  );
+  return <Combobox.Collection data-slot="combobox-collection" {...props} />;
 }
 
 export {
@@ -335,4 +339,3 @@ export {
   ComboboxGroupLabel,
   ComboboxCollection,
 };
-

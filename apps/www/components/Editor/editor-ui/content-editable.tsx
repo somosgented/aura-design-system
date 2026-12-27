@@ -24,7 +24,7 @@ export function ContentEditable({
         <div
           className={
             placeholderClassName ??
-            `text-muted-foreground pointer-events-none absolute top-0 left-0 overflow-hidden px-2 py-3 text-ellipsis select-none text-gray-11`
+            `pointer-events-none absolute top-0 left-0 overflow-hidden px-2 py-3 text-ellipsis select-none text-gray-11`
           }
         >
           {placeholder}

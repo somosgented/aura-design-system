@@ -8,7 +8,6 @@ import {
   AlertStatus,
 } from "../registry/default/components/ui/Alert";
 import { describe, it, expect } from "vitest";
-import * as React from "react";
 import { BellIcon } from "@radix-ui/react-icons";
 
 describe("Alert", () => {
@@ -24,10 +23,10 @@ describe("Alert", () => {
     const alert = screen.getByRole("alert");
     expect(alert).toBeInTheDocument();
     expect(alert).toHaveClass(
-      "bg-background",
-      "text-foreground",
+      "bg-gray-1",
+      "text-gray-12",
       "border",
-      "border-border",
+      "border-gray-6",
     );
     expect(alert).not.toHaveClass("space-y-0.5");
     expect(screen.getByText("Heads up!")).toHaveClass("font-bold", "p");
@@ -134,10 +133,11 @@ describe("AlertStatus", () => {
         title="Notice"
         description="Nothing needs attention."
         status="default"
+        className="max-w-md"
       />,
     );
     const alert = screen.getByRole("alert");
-    expect(alert).toHaveClass("border-border", "bg-background");
+    expect(alert).toHaveClass("border-gray-6", "bg-gray-1", "max-w-md");
     expect(screen.getByText("Notice")).toHaveClass("font-bold");
     expect(screen.getByText("Nothing needs attention.")).toHaveClass("p");
   });

@@ -7,11 +7,20 @@ import {
 import { describe, it, expect } from "vitest";
 
 describe("Avatar", () => {
+  it.each([
+    ["square", "rounded-none"],
+    ["rounded", "rounded-md"],
+  ] as const)("uses the %s shape without changing size", (shape, radius) => {
+    const { container } = render(<Avatar shape={shape} size="lg" />);
+    expect(container.firstChild).toHaveClass(radius, "size-4");
+    expect(container.firstChild).not.toHaveClass("rounded-full");
+  });
+
   it("renders correctly with default props", () => {
     const { container } = render(
       <Avatar>
         <AvatarFallback>JD</AvatarFallback>
-      </Avatar>
+      </Avatar>,
     );
     const avatar = container.querySelector('[data-slot="avatar"]');
     expect(avatar).toBeInTheDocument();
@@ -22,7 +31,7 @@ describe("Avatar", () => {
     render(
       <Avatar>
         <AvatarFallback>AB</AvatarFallback>
-      </Avatar>
+      </Avatar>,
     );
     expect(screen.getByText("AB")).toBeInTheDocument();
   });
@@ -31,7 +40,7 @@ describe("Avatar", () => {
     const { container } = render(
       <Avatar className="custom-avatar-class">
         <AvatarFallback>JD</AvatarFallback>
-      </Avatar>
+      </Avatar>,
     );
     const avatar = container.querySelector('[data-slot="avatar"]');
     expect(avatar).toHaveClass("custom-avatar-class");
@@ -42,7 +51,7 @@ describe("Avatar", () => {
     const { container } = render(
       <Avatar>
         <AvatarFallback className="custom-fallback-class">JD</AvatarFallback>
-      </Avatar>
+      </Avatar>,
     );
     const fallback = container.querySelector('[data-slot="avatar-fallback"]');
     expect(fallback).toHaveClass("custom-fallback-class");
@@ -59,7 +68,7 @@ describe("Avatar", () => {
     const { rerender, container } = render(
       <Avatar size="sm">
         <AvatarFallback>SM</AvatarFallback>
-      </Avatar>
+      </Avatar>,
     );
     let avatar = container.querySelector('[data-slot="avatar"]');
     expect(avatar).toHaveAttribute("data-size", "sm");
@@ -68,7 +77,7 @@ describe("Avatar", () => {
     rerender(
       <Avatar size="lg">
         <AvatarFallback>LG</AvatarFallback>
-      </Avatar>
+      </Avatar>,
     );
     avatar = container.querySelector('[data-slot="avatar"]');
     expect(avatar).toHaveAttribute("data-size", "lg");
@@ -80,7 +89,7 @@ describe("Avatar", () => {
     const { rerender, container } = render(
       <Avatar className="size-8">
         <AvatarFallback>SM</AvatarFallback>
-      </Avatar>
+      </Avatar>,
     );
     let avatar = container.querySelector('[data-slot="avatar"]');
     expect(avatar).toHaveClass("size-8");
@@ -89,7 +98,7 @@ describe("Avatar", () => {
     rerender(
       <Avatar className="size-12">
         <AvatarFallback>MD</AvatarFallback>
-      </Avatar>
+      </Avatar>,
     );
     avatar = container.querySelector('[data-slot="avatar"]');
     expect(avatar).toHaveClass("size-12");
@@ -97,7 +106,7 @@ describe("Avatar", () => {
     rerender(
       <Avatar className="size-16">
         <AvatarFallback>LG</AvatarFallback>
-      </Avatar>
+      </Avatar>,
     );
     avatar = container.querySelector('[data-slot="avatar"]');
     expect(avatar).toHaveClass("size-16");
@@ -107,7 +116,7 @@ describe("Avatar", () => {
     const { rerender, container } = render(
       <Avatar className="rounded-md">
         <AvatarFallback>SQ</AvatarFallback>
-      </Avatar>
+      </Avatar>,
     );
     let avatar = container.querySelector('[data-slot="avatar"]');
     expect(avatar).toHaveClass("rounded-md");
@@ -115,7 +124,7 @@ describe("Avatar", () => {
     rerender(
       <Avatar className="rounded-none">
         <AvatarFallback>BX</AvatarFallback>
-      </Avatar>
+      </Avatar>,
     );
     avatar = container.querySelector('[data-slot="avatar"]');
     expect(avatar).toHaveClass("rounded-none");
@@ -125,7 +134,7 @@ describe("Avatar", () => {
     const { container } = render(
       <Avatar>
         <AvatarFallback className="bg-accent-9 text-white">AC</AvatarFallback>
-      </Avatar>
+      </Avatar>,
     );
     const fallback = container.querySelector('[data-slot="avatar-fallback"]');
     expect(fallback).toHaveClass("bg-accent-9", "text-white");
@@ -145,7 +154,7 @@ describe("Avatar", () => {
         <Avatar>
           <AvatarFallback>U3</AvatarFallback>
         </Avatar>
-      </div>
+      </div>,
     );
     const avatars = container.querySelectorAll('[data-slot="avatar"]');
     expect(avatars).toHaveLength(3);
@@ -159,7 +168,7 @@ describe("Avatar", () => {
       <Avatar>
         <AvatarImage src="https://example.com/avatar.jpg" alt="User avatar" />
         <AvatarFallback>JD</AvatarFallback>
-      </Avatar>
+      </Avatar>,
     );
 
     // Radix Avatar shows the fallback until the image loads, and jsdom never loads images.
@@ -173,14 +182,14 @@ describe("Avatar", () => {
         <AvatarFallback className="bg-gradient-to-br from-accent-9 to-accent-11 text-white">
           GR
         </AvatarFallback>
-      </Avatar>
+      </Avatar>,
     );
     const fallback = container.querySelector('[data-slot="avatar-fallback"]');
     expect(fallback).toHaveClass(
       "bg-gradient-to-br",
       "from-accent-9",
       "to-accent-11",
-      "text-white"
+      "text-white",
     );
   });
 
@@ -188,12 +197,12 @@ describe("Avatar", () => {
     const { container } = render(
       <Avatar>
         <AvatarFallback>JD</AvatarFallback>
-      </Avatar>
+      </Avatar>,
     );
 
     expect(container.querySelector('[data-slot="avatar"]')).toBeInTheDocument();
     expect(
-      container.querySelector('[data-slot="avatar-fallback"]')
+      container.querySelector('[data-slot="avatar-fallback"]'),
     ).toBeInTheDocument();
   });
 
@@ -201,7 +210,7 @@ describe("Avatar", () => {
     const { container } = render(
       <Avatar data-testid="custom-avatar">
         <AvatarFallback>JD</AvatarFallback>
-      </Avatar>
+      </Avatar>,
     );
     const avatar = container.querySelector('[data-testid="custom-avatar"]');
     expect(avatar).toBeInTheDocument();
@@ -211,7 +220,7 @@ describe("Avatar", () => {
     render(
       <Avatar>
         <AvatarFallback data-testid="custom-fallback">JD</AvatarFallback>
-      </Avatar>
+      </Avatar>,
     );
     const fallback = screen.getByTestId("custom-fallback");
     expect(fallback).toBeInTheDocument();

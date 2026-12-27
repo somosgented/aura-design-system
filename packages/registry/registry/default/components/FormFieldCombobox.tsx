@@ -12,7 +12,7 @@ interface FormFieldComboboxProps extends Partial<FormRadix.FormFieldProps> {
   labelProps?: FormRadix.FormLabelProps;
   controlProps?: FormRadix.FormControlProps;
   field?: FieldProps;
-  errors?: ErrorObject<string, Record<string, any>, unknown>[];
+  errors?: ErrorObject[];
   options: ComboboxOption[];
   multiple?: boolean;
   placeholder?: string;
@@ -43,7 +43,7 @@ export const FormFieldCombobox = React.forwardRef<
     const hasError = field?.touch && errors && errors.length > 0;
     const name = props.name || field?.name || "";
 
-    const handleChange = (value) => {
+    const handleChange = (value: string | string[]) => {
       if (field?.setValue) {
         field.setValue(value);
       }
@@ -60,9 +60,9 @@ export const FormFieldCombobox = React.forwardRef<
         {label && <FormRadix.Label {...labelProps}>{label}</FormRadix.Label>}
         <FormRadix.Control {...controlProps} asChild>
           {multiple ? (
-            <ComboboxMultiple options={options} onChange={handleChange} />
+            <ComboboxMultiple options={options} onChange={handleChange} placeholder={placeholder} disabled={disabled} />
           ) : (
-            <ComboboxSingle options={options} onChange={handleChange} />
+            <ComboboxSingle options={options} onChange={handleChange} placeholder={placeholder} disabled={disabled} />
           )}
         </FormRadix.Control>
         {hasError &&

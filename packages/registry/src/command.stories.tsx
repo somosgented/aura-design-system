@@ -1,8 +1,7 @@
 import * as React from "react";
 import {
   ArrowUpIcon,
-  ArrowDownIcon,
-  ArrowTopRightIcon,
+  ArrowDownIcon
 } from "@radix-ui/react-icons";
 
 import { Button } from "../registry/default/components/ui/Button";
@@ -55,7 +54,7 @@ const groupedItems: Group[] = [
 
 export const Default = () => {
   const [open, setOpen] = React.useState(false);
-  function handleItemClick(_item: Item) {
+  function handleItemClick() {
     setOpen(false);
   }
   React.useEffect(() => {
@@ -81,7 +80,7 @@ export const Default = () => {
           <CommandPanel>
             <CommandEmpty>No results found.</CommandEmpty>
             <CommandList>
-              {(group: Group, _index: number) => (
+              {(group: Group) => (
                 <React.Fragment key={group.value}>
                   <CommandGroup items={group.items}>
                     <CommandGroupLabel>{group.value}</CommandGroupLabel>
@@ -89,7 +88,7 @@ export const Default = () => {
                       {(item: Item) => (
                         <CommandItem
                           key={item.value}
-                          onClick={() => handleItemClick(item)}
+                          onClick={handleItemClick}
                           value={item.value}
                         >
                           <span className="flex-1">{item.label}</span>

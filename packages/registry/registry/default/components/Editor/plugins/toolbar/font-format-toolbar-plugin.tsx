@@ -46,7 +46,7 @@ export function FontFormatToolbarPlugin({
 
   useUpdateToolbarHandler($updateToolbar)
 
-  const Icon = Icons[format as TextFormatType] as React.ElementType
+  const FormatIcon = Icons[format as TextFormatType] as React.ElementType
 
   return (
     <Toggle
@@ -62,7 +62,7 @@ export function FontFormatToolbarPlugin({
         )
       }}
     >
-      <Icon className="icon" />
+      <FormatIcon className="icon" />
     </Toggle>
   )
 }

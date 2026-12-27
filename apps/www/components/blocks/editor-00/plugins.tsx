@@ -37,7 +37,7 @@ import { MarkdownTogglePlugin } from "@/components/Editor/plugins/actions/markdo
 import { ConverToMarkdownChangePlugin } from "@/components/Editor/plugins/converto-to-markdown-change";
 import { HistoryToolbarPlugin } from "@/components/Editor/plugins/toolbar/history-toolbar-plugin";
 
-export function Plugins({ onChange }: { onChange?: (state: any) => void }) {
+export function Plugins({ onChange }: { onChange?: (state: string) => void }) {
   const [floatingAnchorElem, setFloatingAnchorElem] =
     useState<HTMLDivElement | null>(null);
 
@@ -52,7 +52,7 @@ export function Plugins({ onChange }: { onChange?: (state: any) => void }) {
   return (
     <>
       <ToolbarPlugin>
-        {({ blockType }) => (
+        {() => (
           <div className="flex flex-wrap items-center gap-2 px-1 top-0 z-5 bg-gray-1 rounded-t-md p-0.5 border-b border-gray-a6 justify-between">
             <div>
               <HistoryToolbarPlugin />

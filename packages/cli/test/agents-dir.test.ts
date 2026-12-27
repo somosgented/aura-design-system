@@ -17,7 +17,7 @@ import {
   ensureAgentsEntry,
   upsertAgentsBlock,
 } from "../commands/agents-entry.js";
-import { migrateCursorSkills } from "../commands/rules-link.js";
+import { ensureAgentsMcp, migrateCursorSkills } from "../commands/rules-link.js";
 
 const quiet = { log: console.log, warn: console.warn };
 
@@ -117,4 +117,48 @@ describe("AGENTS.md entry", () => {
     assert.equal(next.includes("\nold\n"), false);
     assert.equal(upsertAgentsBlock(next), next);
   });
+});
+
+describe(".agents/mcp.json setup", () => {
+  it(
+    "writes aura and shadcn servers when missing",
+    withRoot({}, (root) => {
+      ensureAgentsMcp(root);
+      const parsed = JSON.parse(read(root, ".agents/mcp.json")) as {
+        mcpServers: Record<string, unknown>;
+      };
+      assert.deepEqual(parsed.mcpServers.aura, {
+        url: "https://auradesignsystem.com/api/mcp",
+      });
+      assert.deepEqual(parsed.mcpServers.shadcn, {
+        command: "npx",
+        args: ["shadcn@latest", "mcp"],
+      });
+    }),
+  );
+
+  it(
+    "merges aura without dropping existing custom servers",
+    withRoot(
+      {
+        ".agents/mcp.json": JSON.stringify({
+          mcpServers: {
+            shadcn: { command: "npx", args: ["shadcn@latest", "mcp"] },
+            Prismic: { url: "https://mcp.prismic.io/mcp" },
+          },
+        }),
+      },
+      (root) => {
+        ensureAgentsMcp(root);
+        const parsed = JSON.parse(read(root, ".agents/mcp.json")) as {
+          mcpServers: Record<string, unknown>;
+        };
+        assert.ok(parsed.mcpServers.aura);
+        assert.ok(parsed.mcpServers.shadcn);
+        assert.deepEqual(parsed.mcpServers.Prismic, {
+          url: "https://mcp.prismic.io/mcp",
+        });
+      },
+    ),
+  );
 });

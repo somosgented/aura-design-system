@@ -3,6 +3,12 @@ import * as React from "react";
 import { Avatar as AvatarRadix } from "radix-ui";
 import { cn } from "@/utils/class-names";
 
+const avatarShapes = {
+  round: "rounded-full",
+  rounded: "rounded-md",
+  square: "rounded-none",
+} as const;
+
 const avatarSizes = {
   sm: "size-2",
   default: "size-3",
@@ -13,19 +19,22 @@ type AvatarSize = keyof typeof avatarSizes;
 
 function Avatar({
   className,
+  shape = "round",
   size = "default",
   ...props
 }: React.ComponentProps<typeof AvatarRadix.Root> & {
   size?: AvatarSize;
+  shape?: keyof typeof avatarShapes;
 }) {
   return (
     <AvatarRadix.Root
       data-slot="avatar"
       data-size={size}
       className={cn(
-        "inline-flex items-center justify-center overflow-hidden rounded-full",
+        "inline-flex items-center justify-center overflow-hidden",
+        avatarShapes[shape],
         avatarSizes[size],
-        className
+        className,
       )}
       {...props}
     />
@@ -54,7 +63,7 @@ function AvatarFallback({
       data-slot="avatar-fallback"
       className={cn(
         "flex size-full items-center justify-center bg-gray-3 text-gray-12 h6",
-        className
+        className,
       )}
       {...props}
     />

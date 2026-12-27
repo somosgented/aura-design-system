@@ -149,7 +149,7 @@ export const Actions = () => (
             The install failure is coming from the workspace package.
           </BubbleContent>
         </Bubble>
-        <MessageFooter className="gap-0.5">
+        <MessageFooter>
           <Button variant="pill" size="xs" type="button" aria-label="Copy">
             Copy
           </Button>

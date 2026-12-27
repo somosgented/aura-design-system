@@ -218,7 +218,7 @@ function getScaleFromColor(
 	scales: Record<string, ArrayOf12<Color>>,
 	backgroundColor: Color,
 ) {
-	let allColors: { scale: string; color: Color; distance: number }[] = [];
+	const allColors: { scale: string; color: Color; distance: number }[] = [];
 
 	Object.entries(scales).forEach(([name, scale]) => {
 		for (const color of scale) {
@@ -229,7 +229,7 @@ function getScaleFromColor(
 
 	allColors.sort((a, b) => a.distance - b.distance);
 
-	let closestColors = allColors.filter(
+	const closestColors = allColors.filter(
 		(color, i, arr) =>
 			i === arr.findIndex((value) => value.scale === color.scale),
 	);
@@ -244,8 +244,8 @@ function getScaleFromColor(
 		}
 	}
 
-	let colorA = closestColors[0];
-	let colorB = closestColors[1];
+	const colorA = closestColors[0];
+	const colorB = closestColors[1];
 
 	const a = colorB.distance;
 	const b = colorA.distance;
@@ -302,7 +302,7 @@ function getScaleFromColor(
 		return scale;
 	}
 
-	let ease: typeof darkModeEasing = [...darkModeEasing];
+	const ease: typeof darkModeEasing = [...darkModeEasing];
 	const referenceBackgroundColorL = scale[0].coords[0];
 	const backgroundColorL = Math.max(0, Math.min(1, backgroundColor.coords[0]));
 
@@ -336,7 +336,7 @@ function getTextColor(background: Color) {
 	const white = new Color("oklch", [1, 0, 0]);
 
 	if (Math.abs(white.contrastAPCA(background)) < 40) {
-		const [L, C, H] = background.coords;
+		const [, C, H] = background.coords;
 		return new Color("oklch", [0.25, Math.max(0.08 * C, 0.04), H]);
 	}
 

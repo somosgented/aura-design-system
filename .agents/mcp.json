@@ -1,5 +1,8 @@
 {
   "mcpServers": {
+    "aura": {
+      "url": "https://auradesignsystem.com/api/mcp"
+    },
     "shadcn": {
       "command": "npx",
       "args": ["shadcn@latest", "mcp"]

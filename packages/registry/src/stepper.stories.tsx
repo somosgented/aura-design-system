@@ -7,9 +7,7 @@ import {
   StepperSeparator,
   StepperTitle,
   StepperDescription,
-  StepperContent,
-  StepperPrev,
-  StepperNext,
+  StepperContent
 } from "../registry/default/components/ui/Stepper";
 
 export const Default = () => {

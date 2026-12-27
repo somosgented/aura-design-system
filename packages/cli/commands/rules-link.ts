@@ -8,11 +8,13 @@ import {
   rmSync,
   rmdirSync,
   unlinkSync,
+  writeFileSync,
 } from "fs";
 import { dirname, join, relative } from "path";
 
 export const AGENTS_RULES_DIR = join(".agents", "rules");
 export const AGENTS_SKILLS_DIR = join(".agents", "skills");
+export const AURA_MCP_URL = "https://auradesignsystem.com/api/mcp";
 const LEGACY_CURSOR_DIR = ".cursor";
 const LEGACY_CURSOR_RULES = join(LEGACY_CURSOR_DIR, "rules");
 const LEGACY_CURSOR_SKILLS = join(LEGACY_CURSOR_DIR, "skills");
@@ -140,4 +142,66 @@ export function migrateCursorSkills(projectRoot: string): string[] {
   migrateCursorMcp(projectRoot);
   removeIfEmpty(join(projectRoot, LEGACY_CURSOR_DIR));
   return kept;
+}
+
+export function ensureAgentsMcp(projectRoot: string): void {
+  const mcpPath = join(projectRoot, ".agents", "mcp.json");
+  mkdirSync(dirname(mcpPath), { recursive: true });
+
+  const defaultServers = {
+    aura: {
+      url: AURA_MCP_URL,
+    },
+    shadcn: {
+      command: "npx",
+      args: ["shadcn@latest", "mcp"],
+    },
+  };
+
+  if (!existsSync(mcpPath)) {
+    writeFileSync(
+      mcpPath,
+      `${JSON.stringify({ mcpServers: defaultServers }, null, 2)}\n`,
+      "utf-8",
+    );
+    console.log("  write: .agents/mcp.json (aura + shadcn)");
+    return;
+  }
+
+  let parsed: { mcpServers?: Record<string, unknown> };
+  try {
+    parsed = JSON.parse(readFileSync(mcpPath, "utf-8")) as {
+      mcpServers?: Record<string, unknown>;
+    };
+  } catch {
+    console.warn("  skip: .agents/mcp.json (could not parse JSON)");
+    return;
+  }
+
+  const servers =
+    parsed.mcpServers && typeof parsed.mcpServers === "object"
+      ? { ...parsed.mcpServers }
+      : {};
+
+  let changed = false;
+  if (!servers.aura) {
+    servers.aura = defaultServers.aura;
+    changed = true;
+  }
+  if (!servers.shadcn) {
+    servers.shadcn = defaultServers.shadcn;
+    changed = true;
+  }
+
+  if (!changed) {
+    console.log("  .agents/mcp.json: aura + shadcn already configured");
+    return;
+  }
+
+  writeFileSync(
+    mcpPath,
+    `${JSON.stringify({ ...parsed, mcpServers: servers }, null, 2)}\n`,
+    "utf-8",
+  );
+  console.log("  patch: .agents/mcp.json (aura + shadcn)");
 }

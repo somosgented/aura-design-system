@@ -3,9 +3,8 @@
 import { type ReactNode, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ArrowTopRightIcon } from "@radix-ui/react-icons";
+import { ArrowTopRightIcon, ChevronRightIcon } from "@radix-ui/react-icons";
 import type * as PageTree from "fumadocs-core/page-tree";
-import { ChevronRight } from "lucide-react";
 
 import {
   Collapsible,
@@ -61,12 +60,16 @@ function SidebarItemIcon({
   );
 }
 
-function listHasIcons(nodes: PageTree.Node[], indexItem?: PageTree.Item): boolean {
+function listHasIcons(
+  nodes: PageTree.Node[],
+  indexItem?: PageTree.Item,
+): boolean {
   if (indexItem?.icon) {
     return true;
   }
   return nodes.some(
-    (node) => (node.type === "page" || node.type === "folder") && Boolean(node.icon),
+    (node) =>
+      (node.type === "page" || node.type === "folder") && Boolean(node.icon),
   );
 }
 
@@ -91,17 +94,14 @@ export function SidebarPageLink({
   const labelContent = (
     <span className="flex min-w-0 flex-1 items-center gap-0.5">
       <SidebarItemIcon icon={item.icon} reserveSlot={reserveIconSlot} />
-      <span className="truncate">{item.name}</span>
+      <span className={mobile ? "truncate text-base" : "truncate"}>
+        {item.name}
+      </span>
     </span>
   );
 
   const content = item.external ? (
-    <a
-      href={item.url}
-      target="_blank"
-      rel="noreferrer"
-      onClick={onNavigate}
-    >
+    <a href={item.url} target="_blank" rel="noreferrer" onClick={onNavigate}>
       {labelContent}
       <ArrowTopRightIcon className="icon ms-auto shrink-0" aria-hidden />
     </a>
@@ -121,11 +121,7 @@ export function SidebarPageLink({
         <SidebarMenuSubButton
           asChild
           isActive={isActive}
-          className={
-            mobile
-              ? "min-h-3.5 data-[size=md]:h-3.5 data-[size=md]:text-base"
-              : undefined
-          }
+          className={mobile ? "min-h-3.5" : undefined}
         >
           {content}
         </SidebarMenuSubButton>
@@ -139,7 +135,6 @@ export function SidebarPageLink({
         asChild
         isActive={isActive}
         size={mobile ? "lg" : "default"}
-        className={mobile ? "text-base" : undefined}
       >
         {content}
       </SidebarMenuButton>
@@ -185,22 +180,23 @@ export function SidebarFolderItem({
           <SidebarMenuButton
             aria-expanded={open}
             size={mobile ? "lg" : "default"}
-            className={mobile ? "text-base" : undefined}
           >
             <span className="flex min-w-0 flex-1 items-center gap-0.5">
               <SidebarItemIcon
                 icon={folder.icon}
                 reserveSlot={reserveIconSlot}
               />
-              <span className="truncate">{folder.name}</span>
+              <span className={mobile ? "truncate text-base" : "truncate"}>
+                {folder.name}
+              </span>
             </span>
             <span
               className="ms-auto inline-flex size-1 shrink-0 items-center justify-center [&_svg]:size-1 [&_svg]:shrink-0"
               aria-hidden
             >
-              <ChevronRight
+              <ChevronRightIcon
                 className={cn(
-                  "transition-transform motion-reduce:transition-none",
+                  "icon transition-transform motion-reduce:transition-none",
                   open && "rotate-90",
                 )}
               />
@@ -261,12 +257,14 @@ export function SidebarNodesList({
         if (node.type === "separator") {
           return (
             <ItemWrapper key={node.$id ?? `separator-${index}`}>
-              <SidebarGroupLabel
-                className={
-                  mobile ? "text-xs tracking-wide text-gray-11" : undefined
-                }
-              >
-                {node.name}
+              <SidebarGroupLabel>
+                <span
+                  className={
+                    mobile ? "text-xs tracking-wide text-gray-11" : undefined
+                  }
+                >
+                  {node.name}
+                </span>
               </SidebarGroupLabel>
             </ItemWrapper>
           );
@@ -329,7 +327,7 @@ export function DocsSidebarNav({ tree, variant }: DocsSidebarNavProps) {
   return (
     <Sidebar
       collapsible="offcanvas"
-      className="top-(--fd-nav-height) h-[calc(100svh-var(--fd-nav-height))]"
+      className="top-(--fd-nav-height) h-(--docs-sidebar-height)"
     >
       <SidebarContent>
         <ScrollArea className="min-h-0 flex-1">

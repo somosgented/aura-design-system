@@ -111,7 +111,6 @@ function RadarChart({
             )}
             <PolarAngleAxis
               dataKey="month"
-              interval="preserveStartEnd"
               tick={chartAxisTick}
               tickFormatter={(value: string) => value.slice(0, 3)}
             />

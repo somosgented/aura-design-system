@@ -114,7 +114,7 @@ export default function NotFound() {
     >
       <Starfield />
       <div className="pad relative w-full">
-        <WrapperContainer container="smash" className="px-1">
+        <WrapperContainer container="smash">
           <div className="not-found-layer not-found-layer-content">
             <div className="not-found-enter flex flex-col items-center gap-1.5 text-center">
               <p className="not-found-in m-0 text-sm font-black tracking-widest text-accent-11">

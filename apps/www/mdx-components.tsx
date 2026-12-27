@@ -1,9 +1,5 @@
 import defaultMdxComponents from "fumadocs-ui/mdx";
 import type { MDXComponents } from "mdx/types";
-import {
-  createGenerator,
-  createFileSystemGeneratorCache,
-} from 'fumadocs-typescript';
 
 import { CodeBlock } from "@/components/ui/MdxCodeBlock";
 import { ComponentSource } from "@/components/ComponentSource";

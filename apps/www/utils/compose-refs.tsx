@@ -41,7 +41,12 @@ function composeRefs<T>(...refs: PossibleRef<T>[]): React.RefCallback<T> {
 }
  
 function useComposedRefs<T>(...refs: PossibleRef<T>[]): React.RefCallback<T> {
-  return React.useCallback(composeRefs(...refs), refs);
+  const [first, second] = refs;
+  const additional = refs.length > 2 ? refs.slice(2) : undefined;
+  return React.useMemo(
+    () => composeRefs(first, second, ...(additional ?? [])),
+    [first, second, additional],
+  );
 }
  
 function composeEventHandlers<E extends { defaultPrevented: boolean }>(

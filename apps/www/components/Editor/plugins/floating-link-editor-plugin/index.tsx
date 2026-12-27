@@ -178,7 +178,7 @@ function FloatingLinkEditor({
       inputRef.current.focus()
       setIsLink(true)
     }
-  }, [isLinkEditMode, isLink])
+  }, [isLinkEditMode, isLink, setIsLink])
 
   const monitorInputInteraction = (
     event: React.KeyboardEvent<HTMLInputElement>
@@ -227,7 +227,7 @@ function FloatingLinkEditor({
             value={editedLinkUrl}
             onChange={(event) => setEditedLinkUrl(event.target.value)}
             onKeyDown={monitorInputInteraction}
-            className="flex-grow"
+            className="flex-1"
           />
           <Button
             size="icon"

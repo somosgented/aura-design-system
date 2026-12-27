@@ -513,272 +513,6 @@ function extractAllStories(componentName: string): Story[] | null {
   }
 }
 
-function formatType(type: ts.Type, checker: ts.TypeChecker): string {
-  if (type.isUnion()) {
-    return type.types.map(t => formatType(t, checker)).join(" | ");
-  }
-  if (type.isIntersection()) {
-    return type.types.map(t => formatType(t, checker)).join(" & ");
-  }
-  
-  const typeString = checker.typeToString(type, undefined, ts.TypeFormatFlags.NoTruncation);
-  return typeString;
-}
-
-function extractPropsFromType(
-  type: ts.Type,
-  checker: ts.TypeChecker
-): ComponentProp[] {
-  const props: ComponentProp[] = [];
-  
-  const properties = checker.getPropertiesOfType(type);
-  
-  for (const property of properties) {
-    const propertyType = checker.getTypeOfSymbolAtLocation(
-      property,
-      property.valueDeclaration || type.symbol?.valueDeclaration!
-    );
-    const typeString = formatType(propertyType, checker);
-    
-    let isOptional = false;
-    const declarations = property.getDeclarations();
-    if (declarations && declarations.length > 0) {
-      for (const declaration of declarations) {
-        if (ts.isPropertySignature(declaration) || ts.isParameter(declaration)) {
-          isOptional = !!declaration.questionToken;
-        }
-      }
-    }
-    
-    let description: string | undefined = undefined;
-    if (declarations && declarations.length > 0) {
-      const declaration = declarations[0];
-      const sourceFile = declaration.getSourceFile();
-      const fullText = sourceFile.getFullText();
-      const nodeStart = declaration.getFullStart();
-      
-      const beforeText = fullText.substring(Math.max(0, nodeStart - 500), nodeStart);
-      const jsdocMatch = beforeText.match(/(?:\/\*\*[\s\S]*?\*\/)\s*$/);
-      if (jsdocMatch) {
-        description = jsdocMatch[0]
-          .replace(/\/\*\*|\*\//g, "")
-          .replace(/^\s*\*/gm, "")
-          .trim();
-      }
-    }
-    
-    props.push({
-      name: property.getName(),
-      type: typeString,
-      required: !isOptional,
-      description: description,
-    });
-  }
-  
-  return props;
-}
-
-function extractPropsFromRadixType(
-  typeReference: string,
-  componentContent: string,
-  componentFilePath: string
-): ComponentProp[] {
-  try {
-    const tsconfigPath = path.join(__dirname, "../tsconfig.json");
-    let compilerOptions: ts.CompilerOptions = {
-      target: ts.ScriptTarget.Latest,
-      module: ts.ModuleKind.ESNext,
-      jsx: ts.JsxEmit.ReactJSX,
-      esModuleInterop: true,
-      skipLibCheck: true,
-      moduleResolution: ts.ModuleResolutionKind.NodeJs,
-      resolveJsonModule: true,
-      allowSyntheticDefaultImports: true,
-      baseUrl: path.join(__dirname, ".."),
-      paths: {
-        "@/*": [path.join(__dirname, "../registry/default/*")]
-      }
-    };
-    
-    if (fs.existsSync(tsconfigPath)) {
-      const configFile = ts.readConfigFile(tsconfigPath, (path) => fs.readFileSync(path, "utf-8"));
-      if (configFile.config) {
-        const parsed = ts.parseJsonConfigFileContent(
-          configFile.config,
-          ts.sys,
-          path.dirname(tsconfigPath)
-        );
-        compilerOptions = { ...compilerOptions, ...parsed.options };
-      }
-    }
-    
-    const host = ts.createCompilerHost(compilerOptions);
-    const program = ts.createProgram([componentFilePath], compilerOptions, host);
-    const checker = program.getTypeChecker();
-    const sourceFile = program.getSourceFile(componentFilePath);
-    
-    if (!sourceFile) {
-      return [];
-    }
-    
-    const isTypeof = typeReference.startsWith("typeof ");
-    const cleanTypeRef = typeReference.replace(/^typeof\s+/, "").trim();
-    const [namespace, member] = cleanTypeRef.split(".");
-    
-    if (!namespace || !member) {
-      return [];
-    }
-    
-    let propsTypeNode: ts.TypeNode | null = null;
-    
-    function visit(node: ts.Node): void {
-      if (ts.isFunctionDeclaration(node)) {
-        if (node.parameters.length > 0) {
-          const firstParam = node.parameters[0];
-          if (firstParam.type && ts.isTypeReferenceNode(firstParam.type)) {
-            const typeName = firstParam.type.typeName;
-            if (ts.isQualifiedName(typeName) && 
-                typeName.left.getText() === "React" &&
-                (typeName.right.getText() === "ComponentProps" || 
-                 typeName.right.getText() === "ComponentPropsWithoutRef")) {
-              const typeArgs = firstParam.type.typeArguments;
-              if (typeArgs && typeArgs.length > 0) {
-                const innerType = typeArgs[0];
-                if (ts.isTypeQuery(innerType) && innerType.exprName) {
-                  const exprName = innerType.exprName;
-                  if (ts.isQualifiedName(exprName) &&
-                      exprName.left.getText() === namespace &&
-                      exprName.right.getText() === member) {
-                    propsTypeNode = firstParam.type;
-                    return;
-                  }
-                }
-              }
-            }
-          }
-        }
-      }
-      
-      if (ts.isVariableStatement(node)) {
-        for (const declaration of node.declarationList.declarations) {
-          if (declaration.initializer && ts.isArrowFunction(declaration.initializer)) {
-            const arrowFunc = declaration.initializer;
-            if (arrowFunc.parameters.length > 0) {
-              const firstParam = arrowFunc.parameters[0];
-              if (firstParam.type && ts.isTypeReferenceNode(firstParam.type)) {
-                const typeName = firstParam.type.typeName;
-                if (ts.isQualifiedName(typeName) && 
-                    typeName.left.getText() === "React" &&
-                    (typeName.right.getText() === "ComponentProps" || 
-                     typeName.right.getText() === "ComponentPropsWithoutRef")) {
-                  const typeArgs = firstParam.type.typeArguments;
-                  if (typeArgs && typeArgs.length > 0) {
-                    const innerType = typeArgs[0];
-                    if (ts.isTypeQuery(innerType) && innerType.exprName) {
-                      const exprName = innerType.exprName;
-                      if (ts.isQualifiedName(exprName) &&
-                          exprName.left.getText() === namespace &&
-                          exprName.right.getText() === member) {
-                        propsTypeNode = firstParam.type;
-                        return;
-                      }
-                    }
-                  }
-                }
-              }
-            }
-          }
-        }
-      }
-      
-      if (ts.isVariableStatement(node)) {
-        for (const declaration of node.declarationList.declarations) {
-          if (declaration.initializer && ts.isCallExpression(declaration.initializer)) {
-            const callExpr = declaration.initializer;
-            if (callExpr.expression && ts.isPropertyAccessExpression(callExpr.expression) &&
-                callExpr.expression.name.text === "forwardRef") {
-              if (callExpr.typeArguments && callExpr.typeArguments.length > 1) {
-                const propsTypeArg = callExpr.typeArguments[1];
-                if (ts.isTypeReferenceNode(propsTypeArg)) {
-                  const typeName = propsTypeArg.typeName;
-                  if (ts.isQualifiedName(typeName) && 
-                      typeName.left.getText() === "React" &&
-                      (typeName.right.getText() === "ComponentProps" || 
-                       typeName.right.getText() === "ComponentPropsWithoutRef")) {
-                    const typeArgs = propsTypeArg.typeArguments;
-                    if (typeArgs && typeArgs.length > 0) {
-                      const innerType = typeArgs[0];
-                      if (ts.isTypeQuery(innerType) && innerType.exprName) {
-                        const exprName = innerType.exprName;
-                        if (ts.isQualifiedName(exprName) &&
-                            exprName.left.getText() === namespace &&
-                            exprName.right.getText() === member) {
-                          propsTypeNode = propsTypeArg;
-                          return;
-                        }
-                      }
-                    }
-                  }
-                }
-              }
-            }
-          }
-        }
-      }
-      
-      ts.forEachChild(node, visit);
-    }
-    
-    visit(sourceFile);
-    
-    if (propsTypeNode && ts.isTypeReferenceNode(propsTypeNode)) {
-      const propsType = checker.getTypeAtLocation(propsTypeNode);
-      
-      const typeString = checker.typeToString(propsType);
-      if (typeString !== "any" && !typeString.includes("ComponentProps<any>")) {
-        const props = extractPropsFromType(propsType, checker);
-        
-        if (props.length > 0) {
-          return props;
-        }
-      }
-      
-      const typeArgs = propsTypeNode.typeArguments;
-      if (typeArgs && typeArgs.length > 0) {
-        const componentType = checker.getTypeAtLocation(typeArgs[0]);
-        const componentTypeString = checker.typeToString(componentType);
-        
-        const callSignatures = componentType.getCallSignatures();
-        if (callSignatures.length > 0) {
-          const firstParam = callSignatures[0].parameters[0];
-          if (firstParam) {
-            const paramType = checker.getTypeOfSymbolAtLocation(firstParam, sourceFile);
-            const paramTypeString = checker.typeToString(paramType);
-            if (paramTypeString !== "any") {
-              const props = extractPropsFromType(paramType, checker);
-              if (props.length > 0) {
-                return props;
-              }
-            }
-          }
-        }
-        
-        const properties = checker.getPropertiesOfType(componentType);
-        if (properties.length > 0 && componentTypeString !== "any") {
-          const props = extractPropsFromType(componentType, checker);
-          if (props.length > 0) {
-            return props;
-          }
-        }
-      }
-    }
-    
-    return [];
-  } catch (error) {
-    return [];
-  }
-}
-
 function extractPropsFromInterface(
   componentContent: string,
   interfaceName: string
@@ -1542,7 +1276,7 @@ function toDemoName(componentName: string, storyName: string): string {
   return `${componentPascal}Demo${storyPascal}`;
 }
 
-function toRegistryKey(componentName: string, storyName: string, demoName: string): string {
+function toRegistryKey(componentName: string, storyName: string): string {
   const kebabComponent = toKebabCase(componentName);
   
   if (storyName === "Default") {
@@ -1555,93 +1289,24 @@ function toRegistryKey(componentName: string, storyName: string, demoName: strin
 }
 
 function extractTopLevelConstants(storiesContent: string): string {
-  const lines = storiesContent.split("\n");
-  const constants: string[] = [];
-  let inMultiLineImport = false;
-  let foundFirstExport = false;
-  let currentConstant: string[] = [];
-  let braceCount = 0;
-  let parenCount = 0;
-  let inConstant = false;
-  
-  for (let i = 0; i < lines.length; i++) {
-    const line = lines[i];
-    const trimmed = line.trim();
-    
-    if (trimmed.startsWith("import ")) {
-      if (trimmed.includes(" from ")) {
-        inMultiLineImport = false;
-        continue;
-      }
-      inMultiLineImport = true;
-      continue;
-    }
-
-    if (inMultiLineImport) {
-      if (trimmed.includes(" from ")) {
-        inMultiLineImport = false;
-      }
-      continue;
-    }
-    
-    if (trimmed.startsWith("export ")) {
-      foundFirstExport = true;
-      break;
-    }
-    
-    if (!foundFirstExport) {
-      const constMatch = trimmed.match(/^(const|let|var|function|type|interface)\s+(\w+)/);
-      if (constMatch) {
-        if (currentConstant.length > 0) {
-          constants.push(currentConstant.join("\n"));
-          currentConstant = [];
-        }
-        
-        inConstant = true;
-        currentConstant = [line];
-        braceCount = 0;
-        parenCount = 0;
-        
-        for (const char of line) {
-          if (char === '{') braceCount++;
-          if (char === '}') braceCount--;
-          if (char === '(') parenCount++;
-          if (char === ')') parenCount--;
-        }
-        
-        if (trimmed.endsWith(";") && braceCount === 0 && parenCount === 0) {
-          constants.push(line);
-          currentConstant = [];
-          inConstant = false;
-        }
-        continue;
-      }
-      
-      if (inConstant) {
-        currentConstant.push(line);
-        
-        for (const char of line) {
-          if (char === '{') braceCount++;
-          if (char === '}') braceCount--;
-          if (char === '(') parenCount++;
-          if (char === ')') parenCount--;
-        }
-        
-        if (braceCount === 0 && parenCount === 0 && trimmed.endsWith(";")) {
-          constants.push(currentConstant.join("\n"));
-          currentConstant = [];
-          inConstant = false;
-        }
-      }
-    }
-  }
-  
-  if (currentConstant.length > 0) {
-    constants.push(currentConstant.join("\n"));
-  }
-  
-  const result = constants.join("\n\n");
-  return result ? result + "\n" : "";
+  const source = ts.createSourceFile(
+    "stories.tsx",
+    storiesContent,
+    ts.ScriptTarget.Latest,
+    true,
+    ts.ScriptKind.TSX,
+  );
+  return source.statements
+    .filter((statement) =>
+      (ts.isVariableStatement(statement) ||
+        ts.isFunctionDeclaration(statement) ||
+        ts.isTypeAliasDeclaration(statement) ||
+        ts.isInterfaceDeclaration(statement) ||
+        ts.isEnumDeclaration(statement)) &&
+      !statement.modifiers?.some((modifier) => modifier.kind === ts.SyntaxKind.ExportKeyword)
+    )
+    .map((statement) => statement.getText(source))
+    .join("\n\n");
 }
 
 function parseImportStatements(importText: string): string[] {
@@ -1765,90 +1430,10 @@ function generateDemoFileWithNames(componentName: string, stories: Story[], demo
     demoContent += `${storyCode}\n\n`;
   }
   
-  return demoContent.trim();
-}
-
-function generateDemoFile(componentName: string, stories: Story[]): string {
-  const kebabName = toKebabCase(componentName);
-  const storiesContent = fs.readFileSync(
-    path.join(STORIES_PATH, `${kebabName}.stories.tsx`),
-    "utf-8"
-  );
-  const importSection = extractImports(storiesContent);
-  const replacedImports = replaceImportPaths(importSection);
-  
-  const importStatements = parseImportStatements(replacedImports);
-  const seenImports = new Set<string>();
-  const uniqueImports: string[] = [];
-  
-  for (const stmt of importStatements) {
-    if (!seenImports.has(stmt)) {
-      seenImports.add(stmt);
-      uniqueImports.push(stmt);
-    }
+  if (/<img\s/.test(demoContent)) {
+    demoContent = 'import NextImage from "next/image";\n' + demoContent.replace(/<img(?=\s)/g, "<NextImage");
   }
-  
-  let demoContent = uniqueImports.length > 0 ? `${uniqueImports.join("\n")}\n\n` : "";
-  
-  for (const story of stories) {
-    const demoName = toDemoName(componentName, story.name);
-    let storyCode = story.code;
-    
-    if (replacedImports) {
-      const lines = storyCode.split("\n");
-      const codeWithoutImports: string[] = [];
-      let inMultiLineImport = false;
-      
-      for (const line of lines) {
-        const trimmed = line.trim();
-        
-        if (trimmed.startsWith("import ")) {
-          if (trimmed.includes(" from ")) {
-            continue;
-          } else {
-            inMultiLineImport = true;
-            continue;
-          }
-        }
-        
-        if (inMultiLineImport) {
-          if (trimmed.includes(" from ")) {
-            inMultiLineImport = false;
-            continue;
-          } else {
-            continue;
-          }
-        }
-        
-        codeWithoutImports.push(line);
-      }
-      
-      storyCode = codeWithoutImports.join("\n");
-    }
-    
-    if (storyCode.includes(`export const ${story.name}`)) {
-      storyCode = storyCode.replace(
-        new RegExp(`export\\s+const\\s+${story.name}\\s*=`),
-        `export const ${demoName} =`
-      );
-    } else if (storyCode.includes(`export function ${story.name}`)) {
-      storyCode = storyCode.replace(
-        new RegExp(`export\\s+function\\s+${story.name}\\s*\\(`),
-        `export function ${demoName}(`
-      );
-    }
-    
-    demoContent += `${storyCode}\n\n`;
-  }
-  
   return demoContent.trim();
-}
-
-function kebabToPascal(kebab: string): string {
-  return kebab
-    .split("-")
-    .map(part => part.charAt(0).toUpperCase() + part.slice(1))
-    .join("");
 }
 
 function generatePreviewRegistry() {
@@ -1913,7 +1498,7 @@ function generatePreviewRegistry() {
       const story = allStories[i];
       const demoName = demoNames[i];
       
-      let registryKey = toRegistryKey(component.name, story.name, demoName);
+      let registryKey = toRegistryKey(component.name, story.name);
       
       let finalKey = registryKey;
       let counter = 1;
@@ -1969,7 +1554,7 @@ function generatePreviewRegistry() {
   
   registryContent += `} as const\n\n`;
   registryContent += `export type RegistryItem = {\n`;
-  registryContent += `  component: React.ComponentType<any>\n`;
+  registryContent += `  component: React.ComponentType\n`;
   registryContent += `}\n\n`;
   registryContent += `export type RegistryName = keyof typeof Registry\n`;
   
@@ -2001,7 +1586,7 @@ function generatePreviewRegistry() {
   
   demosIndexContent += `} as const\n\n`;
   demosIndexContent += `export type RegistryItem = {\n`;
-  demosIndexContent += `  component: React.ComponentType<any>\n`;
+  demosIndexContent += `  component: React.ComponentType\n`;
   demosIndexContent += `}\n\n`;
   demosIndexContent += `export type RegistryName = keyof typeof Registry\n`;
   

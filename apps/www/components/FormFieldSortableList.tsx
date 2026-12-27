@@ -14,13 +14,14 @@ import {
 } from "@/components/ui/Sortable";
 import { cn } from "@/utils/class-names";
 
-interface FormFieldSortableListProps<T = string>
-  extends Partial<FormRadix.FormFieldProps> {
+interface FormFieldSortableListProps<
+  T = string,
+> extends Partial<FormRadix.FormFieldProps> {
   label: React.ReactNode;
   labelProps?: FormRadix.FormLabelProps;
   controlProps?: FormRadix.FormControlProps;
   field?: FieldProps;
-  errors?: ErrorObject<string, Record<string, any>, unknown>[];
+  errors?: ErrorObject[];
   renderItem?: (item: T, index: number) => React.ReactNode;
   getItemValue?: (item: T) => UniqueIdentifier;
   orientation?: "vertical" | "horizontal" | "mixed";
@@ -62,16 +63,16 @@ export const FormFieldSortableList = React.forwardRef<
     }, [field?.value]);
 
     const handleValueChange = React.useCallback(
-      (value: any[]) => {
+      (value: string[]) => {
         if (field?.setValue) {
-          field.setValue(value as any);
+          field.setValue(value);
         }
       },
       [field]
     );
 
     const defaultRenderItem = React.useCallback(
-      (item: any, index: number) => {
+      (item: string, index: number) => {
         if (renderItem) {
           return renderItem(item, index);
         }
@@ -100,38 +101,46 @@ export const FormFieldSortableList = React.forwardRef<
             orientation={orientation}
             getItemValue={getItemValue}
           >
-            <SortableContent
-              className={cn(
-                orientation === "horizontal"
-                  ? "flex flex-row gap-1"
-                  : "flex flex-col gap-1",
-                contentClassName
-              )}
-            >
-              {fieldValue.map((item, index) => {
-                const itemValue = getItemValue
-                  ? getItemValue(item)
-                  : (item as UniqueIdentifier);
+            <SortableContent asChild>
+              <div
+                className={cn(
+                  orientation === "horizontal"
+                    ? "flex flex-row gap-1"
+                    : "flex flex-col gap-1",
+                  contentClassName
+                )}
+              >
+                {fieldValue.map((item, index) => {
+                  const itemValue = getItemValue
+                    ? getItemValue(item)
+                    : (item as UniqueIdentifier);
 
-                return (
-                  <SortableItem
-                    key={itemValue}
-                    value={itemValue}
-                    asHandle={!showHandle}
-                    className={cn(
-                      "bg-gray-2 border border-gray-6 rounded-md flex items-center gap-1 p-1",
-                      itemClassName
-                    )}
-                  >
-                    {showHandle && (
-                      <SortableItemHandle className="cursor-grab active:cursor-grabbing p-0.5 text-gray-11 hover:text-gray-12">
-                        <DragHandleDots2Icon className="icon" />
-                      </SortableItemHandle>
-                    )}
-                    {defaultRenderItem(item, index)}
-                  </SortableItem>
-                );
-              })}
+                  return (
+                    <SortableItem
+                      key={itemValue}
+                      value={itemValue}
+                      asHandle={!showHandle}
+                      asChild
+                    >
+                      <div
+                        className={cn(
+                          "bg-gray-2 border border-gray-6 rounded-md flex items-center gap-1 p-1",
+                          itemClassName
+                        )}
+                      >
+                        {showHandle && (
+                          <SortableItemHandle aria-label="Reorder item" asChild>
+                            <button className="cursor-grab active:cursor-grabbing p-0.5 text-gray-11 hover:text-gray-12">
+                              <DragHandleDots2Icon className="icon" />
+                            </button>
+                          </SortableItemHandle>
+                        )}
+                        {defaultRenderItem(item, index)}
+                      </div>
+                    </SortableItem>
+                  );
+                })}
+              </div>
             </SortableContent>
             {showOverlay && (
               <SortableOverlay>

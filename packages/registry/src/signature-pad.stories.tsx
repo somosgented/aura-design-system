@@ -20,7 +20,7 @@ export const Variants = () => (
     </div>
     <div>
       <p className="text-sm font-medium mb-2">Outline</p>
-      <SignaturePad variant="pill"  />
+      <SignaturePad variant="outline" />
     </div>
   </div>
 );
@@ -102,7 +102,7 @@ export const WithOnSave = () => {
       {savedSignature && (
         <div className="mt-4">
           <p className="text-sm font-medium mb-2">Saved Signature:</p>
-          <img
+          <img width={400} height={200} style={{ height: "auto" }}
             src={savedSignature}
             alt="Saved signature"
             className="border border-gray-6 rounded-lg"
@@ -175,7 +175,7 @@ export const WithRefMethods = () => {
       {signatureData && (
         <div>
           <p className="text-sm font-medium mb-2">Saved Signature:</p>
-          <img
+          <img width={400} height={200} style={{ height: "auto" }}
             src={signatureData}
             alt="Saved signature"
             className="border border-gray-6 rounded-lg max-w-xs"
@@ -194,7 +194,7 @@ export const CombinedExample = () => {
       <div>
         <p className="text-sm font-medium mb-2">Sign below:</p>
         <SignaturePad
-          variant="pill" 
+          variant="outline"
           size="md"
           penColor="hsl(var(--foreground))"
           lineWidth={3}
@@ -202,7 +202,7 @@ export const CombinedExample = () => {
             setSignature(dataURL);
             alert("Signature saved!");
           }}
-          onChange={(dataURL) => {
+          onChange={() => {
             console.log("Signature changed");
           }}
         />
@@ -210,7 +210,7 @@ export const CombinedExample = () => {
       {signature && (
         <div>
           <p className="text-sm font-medium mb-2">Your signature:</p>
-          <img
+          <img width={400} height={200} style={{ height: "auto" }}
             src={signature}
             alt="Your signature"
             className="border border-gray-6 rounded-lg"

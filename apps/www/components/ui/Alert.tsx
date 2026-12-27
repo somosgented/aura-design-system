@@ -13,7 +13,7 @@ import { cn } from "@/utils/class-names";
 const alertVariants = cva("flex items-start gap-1 p-1 rounded-md border", {
   variants: {
     variant: {
-      default: "bg-background text-foreground border-gray-6",
+      default: "bg-gray-1 text-gray-12 border-gray-6",
       info: "bg-info text-info-contrast border-info-contrast",
       success: "bg-success text-success-contrast border-success-contrast",
       warning: "bg-warning text-warning-contrast border-warning-contrast",
@@ -97,17 +97,19 @@ const AlertStatus = ({
   title,
   description,
   status,
+  className,
   icon,
 }: {
   title: string;
   description: string;
   status: AlertStatusName;
+  className?: string;
   icon?: React.ElementType;
 }) => {
   const Icon = icon || alertStatusIcons[status];
 
   return (
-    <Alert variant={status}>
+    <Alert variant={status} className={className}>
       <AlertIcon>
         <Icon className="icon" />
       </AlertIcon>

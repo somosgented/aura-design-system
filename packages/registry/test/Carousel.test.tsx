@@ -1,6 +1,5 @@
 import { render, screen, fireEvent } from "@testing-library/react";
 import { describe, it, expect, vi, beforeAll } from "vitest";
-import * as React from "react";
 import {
   Carousel,
   CarouselContent,

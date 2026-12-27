@@ -185,6 +185,7 @@ function useSliderContext(consumerName: string) {
 }
 
 interface AngleSliderProps extends Omit<DivProps, "defaultValue"> {
+  tone?: "accent" | "gray";
   value?: number[];
   defaultValue?: number[];
   onValueChange?: (value: number[]) => void;
@@ -224,6 +225,7 @@ function AngleSlider(props: AngleSliderProps) {
     disabled = false,
     inverted = false,
     asChild,
+    tone = "accent",
     className,
     ref,
     onPointerMove: onPointerMoveProp,
@@ -596,11 +598,12 @@ function AngleSlider(props: AngleSliderProps) {
         <RootPrimitive
           data-disabled={disabled ? "" : undefined}
           data-slot="angle-slider"
+          data-tone={tone}
           dir={dir}
           {...restRootProps}
           ref={composedRef}
           className={cn(
-            "relative touch-none select-none",
+            "group/angle-slider relative touch-none select-none",
             disabled && "opacity-50",
             className,
           )}
@@ -743,7 +746,7 @@ function AngleSliderRange(props: React.ComponentProps<"path">) {
       strokeLinecap="round"
       vectorEffect="non-scaling-stroke"
       {...rangeProps}
-      className={cn("stroke-accent-9", className)}
+      className={cn("stroke-accent-9 group-data-[tone=gray]/angle-slider:stroke-gray-12", className)}
     />
   );
 }
@@ -805,14 +808,15 @@ function AngleSliderThumb(props: AngleSliderThumbProps) {
     };
   }, [value, store]);
 
+  const { onFocus: onFocusProp } = props;
   const onFocus = React.useCallback(
     (event: React.FocusEvent<ThumbElement>) => {
-      props.onFocus?.(event);
+      onFocusProp?.(event);
       if (event.defaultPrevented) return;
 
       store.setState("valueIndexToChange", index);
     },
-    [props.onFocus, store, index],
+    [onFocusProp, store, index],
   );
 
   const ThumbPrimitive = asChild ? SlotPrimitive.Slot : "div";
@@ -834,7 +838,7 @@ function AngleSliderThumb(props: AngleSliderThumbProps) {
         {...thumbProps}
         ref={composedRef}
         className={cn(
-          "block size-1.5 shrink-0 rounded-full border border-accent-9 bg-gray-1 ring-accent-a6 transition-[color,box-shadow] hover:ring-2 focus-visible:ring-2 focus-visible:outline-none disabled:pointer-events-none disabled:opacity-50",
+          "block size-1.5 shrink-0 rounded-full border border-accent-9 group-data-[tone=gray]/angle-slider:border-gray-12 bg-gray-1 ring-accent-a6 transition-[color,box-shadow] hover:ring-2 focus-visible:ring-2 focus-visible:outline-none disabled:pointer-events-none disabled:opacity-50",
           className,
         )}
         onFocus={onFocus}

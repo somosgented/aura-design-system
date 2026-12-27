@@ -79,20 +79,17 @@ export const ComboboxDemo = () => {
           <ComboboxInput
             id={id}
             placeholder="e.g. Apricot"
-            className="flex-1 outline-none bg-transparent"
           />
           <div className="flex items-center gap-0.5">
             <ComboboxClear
-              className="p-0.5 hover:bg-accent-3 rounded-sm cursor-pointer"
               aria-label="Clear selection"
             >
-              <Cross2Icon className="size-1" />
+              <Cross2Icon className="icon" />
             </ComboboxClear>
             <ComboboxTrigger
-              className="p-0.5 hover:bg-accent-3 rounded-sm cursor-pointer"
               aria-label="Open popup"
             >
-              <ChevronDownIcon className="size-1" />
+              <ChevronDownIcon className="icon" />
             </ComboboxTrigger>
           </div>
         </div>
@@ -104,7 +101,7 @@ export const ComboboxDemo = () => {
                 {(item: string) => (
                   <ComboboxItem key={item} value={item}>
                     <ComboboxItemIndicator>
-                      <CheckIcon className="size-1" />
+                      <CheckIcon className="icon" />
                     </ComboboxItemIndicator>
                     <span>{item}</span>
                   </ComboboxItem>
@@ -128,13 +125,11 @@ export const ComboboxDemoWithClearButton = () => {
           <ComboboxInput
             id={id}
             placeholder="Search fruits..."
-            className="flex-1 outline-none bg-transparent"
           />
           <ComboboxClear
-            className="p-0.5 hover:bg-accent-3 rounded-sm cursor-pointer"
             aria-label="Clear selection"
           >
-            <Cross2Icon className="size-1" />
+            <Cross2Icon className="icon" />
           </ComboboxClear>
         </div>
         <ComboboxPortal>
@@ -145,7 +140,7 @@ export const ComboboxDemoWithClearButton = () => {
                 {(item: string) => (
                   <ComboboxItem key={item} value={item}>
                     <ComboboxItemIndicator>
-                      <CheckIcon className="size-1" />
+                      <CheckIcon className="icon" />
                     </ComboboxItemIndicator>
                     <span>{item}</span>
                   </ComboboxItem>
@@ -169,13 +164,11 @@ export const ComboboxDemoWithTriggerButton = () => {
           <ComboboxInput
             id={id}
             placeholder="Select a fruit"
-            className="flex-1 outline-none bg-transparent"
           />
           <ComboboxTrigger
-            className="p-0.5 hover:bg-accent-3 rounded-sm cursor-pointer"
             aria-label="Open popup"
           >
-            <ChevronDownIcon className="size-1" />
+            <ChevronDownIcon className="icon" />
           </ComboboxTrigger>
         </div>
         <ComboboxPortal>
@@ -186,7 +179,7 @@ export const ComboboxDemoWithTriggerButton = () => {
                 {(item: string) => (
                   <ComboboxItem key={item} value={item}>
                     <ComboboxItemIndicator>
-                      <CheckIcon className="size-1" />
+                      <CheckIcon className="icon" />
                     </ComboboxItemIndicator>
                     <span>{item}</span>
                   </ComboboxItem>
@@ -206,17 +199,16 @@ export const ComboboxDemoWithChips = () => {
     <div className="space-y-1">
       <Label htmlFor={id}>Select multiple fruits</Label>
       <Combobox items={fruits} multiple>
-        <ComboboxChips className="min-h-9 flex-wrap gap-1.5 border border-gray-6 rounded-sm px-2 py-1.5 focus-within:ring-2 focus-within:ring-gray-8">
+        <ComboboxChips>
           <ComboboxChip>
             <ComboboxValue />
             <ComboboxChipRemove>
-              <Cross2Icon className="size-1" />
+              <Cross2Icon className="icon" />
             </ComboboxChipRemove>
           </ComboboxChip>
           <ComboboxInput
             id={id}
             placeholder="Add fruits..."
-            className="min-w-16 flex-1 outline-none bg-transparent"
           />
         </ComboboxChips>
         <ComboboxPortal>
@@ -227,7 +219,7 @@ export const ComboboxDemoWithChips = () => {
                 {(item: string) => (
                   <ComboboxItem key={item} value={item}>
                     <ComboboxItemIndicator>
-                      <CheckIcon className="size-1" />
+                      <CheckIcon className="icon" />
                     </ComboboxItemIndicator>
                     <span>{item}</span>
                   </ComboboxItem>
@@ -248,25 +240,22 @@ export const ComboboxDemoWithGroups = () => {
   return (
     <div className="space-y-1">
       <Label htmlFor={id}>Select a country</Label>
-      <Combobox items={countries} getItemValue={(item) => item.value}>
+      <Combobox<(typeof countries)[number]> items={countries} itemToStringLabel={(country) => country.label} itemToStringValue={(country) => country.value}>
         <div className="flex items-center gap-0.5 border border-gray-6 rounded-sm px-2 py-1.5 focus-within:ring-2 focus-within:ring-gray-8">
           <ComboboxInput
             id={id}
             placeholder="Search countries..."
-            className="flex-1 outline-none bg-transparent"
           />
           <div className="flex items-center gap-0.5">
             <ComboboxClear
-              className="p-0.5 hover:bg-accent-3 rounded-sm cursor-pointer"
               aria-label="Clear selection"
             >
-              <Cross2Icon className="size-1" />
+              <Cross2Icon className="icon" />
             </ComboboxClear>
             <ComboboxTrigger
-              className="p-0.5 hover:bg-accent-3 rounded-sm cursor-pointer"
               aria-label="Open popup"
             >
-              <ChevronDownIcon className="size-1" />
+              <ChevronDownIcon className="icon" />
             </ComboboxTrigger>
           </div>
         </div>
@@ -281,9 +270,9 @@ export const ComboboxDemoWithGroups = () => {
                     {countries
                       .filter((c) => c.region === region)
                       .map((country) => (
-                        <ComboboxItem key={country.value} value={country.value}>
+                        <ComboboxItem key={country.value} value={country}>
                           <ComboboxItemIndicator>
-                            <CheckIcon className="size-1" />
+                            <CheckIcon className="icon" />
                           </ComboboxItemIndicator>
                           <span>{country.label}</span>
                         </ComboboxItem>
@@ -312,20 +301,17 @@ export const ComboboxDemoWithSeparator = () => {
           <ComboboxInput
             id={id}
             placeholder="e.g. Apricot"
-            className="flex-1 outline-none bg-transparent"
           />
           <div className="flex items-center gap-0.5">
             <ComboboxClear
-              className="p-0.5 hover:bg-accent-3 rounded-sm cursor-pointer"
               aria-label="Clear selection"
             >
-              <Cross2Icon className="size-1" />
+              <Cross2Icon className="icon" />
             </ComboboxClear>
             <ComboboxTrigger
-              className="p-0.5 hover:bg-accent-3 rounded-sm cursor-pointer"
               aria-label="Open popup"
             >
-              <ChevronDownIcon className="size-1" />
+              <ChevronDownIcon className="icon" />
             </ComboboxTrigger>
           </div>
         </div>
@@ -339,7 +325,7 @@ export const ComboboxDemoWithSeparator = () => {
                   {popularFruits.map((item) => (
                     <ComboboxItem key={item} value={item}>
                       <ComboboxItemIndicator>
-                        <CheckIcon className="size-1" />
+                        <CheckIcon className="icon" />
                       </ComboboxItemIndicator>
                       <span>{item}</span>
                     </ComboboxItem>
@@ -351,7 +337,7 @@ export const ComboboxDemoWithSeparator = () => {
                   {otherFruits.map((item) => (
                     <ComboboxItem key={item} value={item}>
                       <ComboboxItemIndicator>
-                        <CheckIcon className="size-1" />
+                        <CheckIcon className="icon" />
                       </ComboboxItemIndicator>
                       <span>{item}</span>
                     </ComboboxItem>
@@ -382,20 +368,17 @@ export const ComboboxDemoControlled = () => {
           <ComboboxInput
             id={id}
             placeholder="e.g. Apricot"
-            className="flex-1 outline-none bg-transparent"
           />
           <div className="flex items-center gap-0.5">
             <ComboboxClear
-              className="p-0.5 hover:bg-accent-3 rounded-sm cursor-pointer"
               aria-label="Clear selection"
             >
-              <Cross2Icon className="size-1" />
+              <Cross2Icon className="icon" />
             </ComboboxClear>
             <ComboboxTrigger
-              className="p-0.5 hover:bg-accent-3 rounded-sm cursor-pointer"
               aria-label="Open popup"
             >
-              <ChevronDownIcon className="size-1" />
+              <ChevronDownIcon className="icon" />
             </ComboboxTrigger>
           </div>
         </div>
@@ -407,7 +390,7 @@ export const ComboboxDemoControlled = () => {
                 {(item: string) => (
                   <ComboboxItem key={item} value={item}>
                     <ComboboxItemIndicator>
-                      <CheckIcon className="size-1" />
+                      <CheckIcon className="icon" />
                     </ComboboxItemIndicator>
                     <span>{item}</span>
                   </ComboboxItem>
@@ -439,23 +422,20 @@ export const ComboboxDemoDisabled = () => {
           <ComboboxInput
             id={id}
             placeholder="e.g. Apricot"
-            className="flex-1 outline-none bg-transparent"
             disabled
           />
           <div className="flex items-center gap-0.5">
             <ComboboxClear
-              className="p-0.5 hover:bg-accent-3 rounded-sm cursor-pointer"
               aria-label="Clear selection"
               disabled
             >
-              <Cross2Icon className="size-1" />
+              <Cross2Icon className="icon" />
             </ComboboxClear>
             <ComboboxTrigger
-              className="p-0.5 hover:bg-accent-3 rounded-sm cursor-pointer"
               aria-label="Open popup"
               disabled
             >
-              <ChevronDownIcon className="size-1" />
+              <ChevronDownIcon className="icon" />
             </ComboboxTrigger>
           </div>
         </div>
@@ -467,7 +447,7 @@ export const ComboboxDemoDisabled = () => {
                 {(item: string) => (
                   <ComboboxItem key={item} value={item}>
                     <ComboboxItemIndicator>
-                      <CheckIcon className="size-1" />
+                      <CheckIcon className="icon" />
                     </ComboboxItemIndicator>
                     <span>{item}</span>
                   </ComboboxItem>
@@ -488,28 +468,24 @@ export const ComboboxDemoPositioning = () => {
     <div className="grid grid-cols-2 gap-4">
       {(["top", "right", "bottom", "left"] as const).map((side) => (
         <div key={side} className="space-y-1">
-          <Label htmlFor={id} className="capitalize">
-            {side}
+          <Label htmlFor={`${id}-${side}`}><span className="capitalize">{side}</span>
           </Label>
           <Combobox items={fruits}>
             <div className="flex items-center gap-0.5 border border-gray-6 rounded-sm px-2 py-1.5 focus-within:ring-2 focus-within:ring-gray-8">
               <ComboboxInput
-                id={id}
+                id={`${id}-${side}`}
                 placeholder="e.g. Apricot"
-                className="flex-1 outline-none bg-transparent"
               />
               <div className="flex items-center gap-0.5">
                 <ComboboxClear
-                  className="p-0.5 hover:bg-accent-3 rounded-sm cursor-pointer"
                   aria-label="Clear selection"
                 >
-                  <Cross2Icon className="size-1" />
+                  <Cross2Icon className="icon" />
                 </ComboboxClear>
                 <ComboboxTrigger
-                  className="p-0.5 hover:bg-accent-3 rounded-sm cursor-pointer"
                   aria-label="Open popup"
                 >
-                  <ChevronDownIcon className="size-1" />
+                  <ChevronDownIcon className="icon" />
                 </ComboboxTrigger>
               </div>
             </div>
@@ -521,7 +497,7 @@ export const ComboboxDemoPositioning = () => {
                     {(item: string) => (
                       <ComboboxItem key={item} value={item}>
                         <ComboboxItemIndicator>
-                          <CheckIcon className="size-1" />
+                          <CheckIcon className="icon" />
                         </ComboboxItemIndicator>
                         <span>{item}</span>
                       </ComboboxItem>

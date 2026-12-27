@@ -69,18 +69,18 @@ export const RangeSelection = () => (
 export const Themes = () => (
   <div className="flex flex-wrap items-center justify-center gap-4">
     <AngleSlider defaultValue={[72]}>
-      <AngleSliderTrack className="*:data-[slot=angle-slider-track-rail]:stroke-gray-5">
-        <AngleSliderRange className="stroke-accent-9" />
+      <AngleSliderTrack>
+        <AngleSliderRange />
       </AngleSliderTrack>
-      <AngleSliderThumb className="border-accent-9 bg-gray-1" />
-      <AngleSliderValue className="text-accent-11" />
+      <AngleSliderThumb />
+      <AngleSliderValue />
     </AngleSlider>
-    <AngleSlider defaultValue={[210]}>
-      <AngleSliderTrack className="*:data-[slot=angle-slider-track-rail]:stroke-gray-6">
-        <AngleSliderRange className="stroke-gray-12" />
+    <AngleSlider tone="gray" defaultValue={[210]}>
+      <AngleSliderTrack>
+        <AngleSliderRange />
       </AngleSliderTrack>
-      <AngleSliderThumb className="border-gray-12 bg-gray-1" />
-      <AngleSliderValue className="text-gray-12" />
+      <AngleSliderThumb />
+      <AngleSliderValue />
     </AngleSlider>
   </div>
 );

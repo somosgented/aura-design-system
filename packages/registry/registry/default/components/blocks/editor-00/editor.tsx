@@ -8,12 +8,7 @@ import {
 } from "@lexical/react/LexicalComposer";
 import {
   $convertFromMarkdownString,
-  CHECK_LIST,
-  ELEMENT_TRANSFORMERS,
-  MULTILINE_ELEMENT_TRANSFORMERS,
-  TEXT_FORMAT_TRANSFORMERS,
-  TEXT_MATCH_TRANSFORMERS,
-  TRANSFORMERS,
+  CHECK_LIST, TRANSFORMERS
 } from "@lexical/markdown";
 
 import { editorTheme } from "@/components/Editor/themes/editor-theme";
@@ -29,7 +24,7 @@ export function Editor({
   onChange,
 }: {
   editorState?: string;
-  onChange?: (editorState: any) => void;
+  onChange?: (markdown: string) => void;
 }) {
   const editorId = useId();
   

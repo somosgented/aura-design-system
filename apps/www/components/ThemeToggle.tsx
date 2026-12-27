@@ -21,8 +21,6 @@ const fullItems = [
   { value: "system", label: "System theme", Icon: Airplay },
 ] as const;
 
-const itemClassName =
-  "transition-transform duration-250 ease-[cubic-bezier(0.2,0.8,0.4,1)] data-[state=on]:border-accent-11 data-[state=on]:bg-accent-a4 data-[state=on]:text-accent-11 data-[state=on]:hover:bg-accent-a5";
 
 const subscribeToNothing = () => () => {};
 
@@ -68,15 +66,14 @@ export function ThemeToggle({
       data-theme-toggle=""
       className={className}
     >
-      {items.map(({ value, label, Icon }) => (
+      {items.map(({ value, label, Icon: ThemeIcon }) => (
         <ToggleGroupItem
           key={value}
           value={value}
           size="icon"
           aria-label={label}
-          className={itemClassName}
         >
-          <Icon className="icon" aria-hidden />
+          <ThemeIcon className="icon" aria-hidden />
         </ToggleGroupItem>
       ))}
     </ToggleGroup>

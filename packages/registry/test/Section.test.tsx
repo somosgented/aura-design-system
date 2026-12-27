@@ -1,7 +1,6 @@
 import { render, screen } from "@testing-library/react";
 import { Section } from "../registry/default/components/ui/Section";
 import { describe, it, expect } from "vitest";
-import * as React from "react";
 
 describe("Section", () => {
   it("renders children correctly", () => {

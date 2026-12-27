@@ -1,63 +1,54 @@
 import Link from "next/link";
-import { AccessibilityIcon, TokensIcon } from "@radix-ui/react-icons";
+import { ArrowRightIcon, CopyIcon } from "@radix-ui/react-icons";
 
+import HomeProductStage from "@/components/home/HomeProductStage";
+import { QuickStart } from "@/components/site/QuickStart";
 import { Button } from "@/components/ui/Button";
-import {
-  CodeBlock,
-  CodeBlockActions,
-  CodeBlockContent,
-  CodeBlockCopyButton,
-  CodeBlockHeader,
-  CodeBlockTitle,
-} from "@/components/ui/CodeBlock";
-
-const INIT_COMMAND = "pnpm dlx @aura-design/cli@latest init";
 
 export default function HeroSection() {
   return (
-    <div className="flex flex-col items-center gap-2 px-2 py-5 text-center md:px-3 md:py-8">
-      <div className="flex max-w-3xl flex-col items-center gap-1">
-        <h1 className="h1 tracking-tight text-accent-11">
-          An agentic design system.
-          <br className="hidden md:block" /> With Aura, the soul is yours.
+    <>
+      <div className="home-intro">
+        <h1 className="h1 home-headline">
+          A design system for people and{" "}
+          <span className="text-accent-11">coding agents.</span>
         </h1>
-        <p className="p text-gray-11">
-          Aura is a shared source of truth for people and coding agents. You
-          browse the components. An agent reads the tokens, the rules, and the
-          real component source, then builds product UI from those files.
-        </p>
+        <div className="home-island" aria-hidden="true" />
       </div>
-
-      <div className="flex w-full flex-col gap-1 sm:w-auto sm:flex-row">
-        <Button size="lg" className="w-full sm:w-auto" asChild>
-          <Link href="/docs">Get started</Link>
-        </Button>
-        <Button variant="pill" size="lg" className="w-full sm:w-auto" asChild>
-          <Link href="/docs/rules">Rules</Link>
-        </Button>
-      </div>
-
-      <CodeBlock className="w-full max-w-2xl min-w-0 text-left">
-        <CodeBlockHeader>
-          <CodeBlockTitle>Install</CodeBlockTitle>
-          <CodeBlockActions>
-            <CodeBlockCopyButton value={INIT_COMMAND} />
-          </CodeBlockActions>
-        </CodeBlockHeader>
-        <CodeBlockContent wrap>{INIT_COMMAND}</CodeBlockContent>
-      </CodeBlock>
-
-      <div className="flex flex-col items-center gap-1 text-sm text-gray-11 md:flex-row">
-        <div className="flex items-center gap-0.5">
-          <AccessibilityIcon className="icon" />
-          <span>Accessible Radix components</span>
+      <div className="home-example">
+        <div className="grid gap-1 sm:grid-cols-2 lg:col-start-2 lg:row-start-1">
+          <Button variant="pill" size="lg" asChild>
+            <Link href="/docs">
+              Read the docs <ArrowRightIcon className="icon" aria-hidden />
+            </Link>
+          </Button>
+          <QuickStart>
+            <Button size="lg">
+              <CopyIcon className="icon" aria-hidden /> Copy prompt
+            </Button>
+          </QuickStart>
         </div>
-        <div className="hidden h-1 w-px bg-gray-6 md:block" />
-        <div className="flex items-center gap-0.5">
-          <TokensIcon className="icon" />
-          <span>Tokens and rules agents follow</span>
+        <div className="flex flex-col gap-1.5 border border-gray-6 bg-gray-2 p-2 lg:col-start-1 lg:row-span-2 lg:row-start-1 lg:p-3">
+          <h2 className="h2 font-normal tracking-tight">How does Aura work?</h2>
+          <p className="p m-0 leading-relaxed">
+            Aura is the React design system we use at Somos Gente Digital. You
+            and your agent work from the same components, color tokens and
+            design rules.
+          </p>
+          <p className="p m-0 leading-relaxed text-gray-11">
+            Try the save button. Change the variant or hide the icon to see how
+            the JSX changes. Install Button in your app, then copy the example
+            into your page.
+          </p>
+          <Link
+            href="/docs/components/button"
+            className="mt-auto inline-flex items-center gap-0.5 self-start text-accent-11 hover:underline"
+          >
+            Explore Button <ArrowRightIcon className="icon" aria-hidden />
+          </Link>
         </div>
+        <HomeProductStage />
       </div>
-    </div>
+    </>
   );
 }

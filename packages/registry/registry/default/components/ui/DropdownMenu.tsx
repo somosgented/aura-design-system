@@ -3,9 +3,7 @@ import * as React from "react";
 import { DropdownMenu as DropdownMenuRadix } from "radix-ui";
 import {
   CheckIcon,
-  ChevronRightIcon,
-  CircleIcon,
-  DotFilledIcon,
+  ChevronRightIcon, DotFilledIcon
 } from "@radix-ui/react-icons";
 
 import { cn } from "@/utils/class-names";

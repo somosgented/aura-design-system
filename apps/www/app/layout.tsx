@@ -1,14 +1,16 @@
 import "@/app/globals.css";
 import { RootProvider } from "fumadocs-ui/provider/next";
-import { Gabarito } from "next/font/google";
+import { Gabarito, Geist, Geist_Mono } from "next/font/google";
 import type { Metadata, Viewport } from "next";
 import { Analytics } from "@vercel/analytics/next";
 import { DocsI18nProvider } from "@/components/layout/contexts/i18n";
 import Nprogress from "@/components/Nprogress";
 import { RegisterServiceWorker } from "@/components/pwa/RegisterServiceWorker";
+import { SgdThemeSync } from "@/components/sgd/SgdThemeSync";
 import { AuraThemeProvider } from "@/components/theme/AuraThemeProvider";
 import { ThemeBootScript } from "@/components/theme/ThemeBootScript";
 import { AURA_THEME_BOOT_SCRIPT } from "@/lib/aura-theme-boot";
+import { SSR_DEFAULT_PHASE, themeForPhase } from "@/utils/sgd-phase";
 import {
   siteDescription,
   siteName,
@@ -19,6 +21,19 @@ import {
 const gabarito = Gabarito({
   subsets: ["latin"],
   variable: "--font-gabarito",
+  display: "swap",
+});
+
+const geistSans = Geist({
+  subsets: ["latin"],
+  variable: "--font-geist-sans",
+  display: "swap",
+});
+
+const geistMono = Geist_Mono({
+  subsets: ["latin"],
+  variable: "--font-geist-mono",
+  display: "swap",
 });
 
 export const metadata: Metadata = {
@@ -49,22 +64,32 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#ffffff" },
+    { media: "(prefers-color-scheme: light)", color: "#fcfcfd" },
     { media: "(prefers-color-scheme: dark)", color: "#0f1012" },
   ],
 };
 
 export default function Layout({ children }: LayoutProps<"/">) {
+  const defaultPhase = SSR_DEFAULT_PHASE;
+  const defaultTheme = themeForPhase(defaultPhase);
+
   return (
-    <html lang="en" className={gabarito.variable} suppressHydrationWarning>
+    <html
+      lang="en"
+      data-phase={defaultPhase}
+      data-theme={defaultTheme}
+      className={`${gabarito.variable} ${geistSans.variable} ${geistMono.variable} h-full antialiased`}
+      suppressHydrationWarning
+    >
       <head>
         <ThemeBootScript html={AURA_THEME_BOOT_SCRIPT} />
       </head>
-      <body className="font-sans flex flex-col min-h-screen">
+      <body className="flex min-h-screen flex-col bg-gray-1 font-sans text-gray-12">
         <RootProvider
           search={{ enabled: false }}
           theme={{ disableTransitionOnChange: false }}
         >
+          <SgdThemeSync />
           <AuraThemeProvider>
             <Nprogress />
             <DocsI18nProvider>{children}</DocsI18nProvider>
