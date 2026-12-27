@@ -3,13 +3,10 @@
 import * as React from "react";
 import { Registry, type RegistryName } from "@/components/demos";
 import {
-  ReloadIcon,
-  ClipboardCopyIcon,
-  CheckIcon,
+  ReloadIcon
 } from "@radix-ui/react-icons";
 
 import { cn } from "@/utils/class-names";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/Tabs";
 
 interface ComponentPreviewProps extends React.HTMLAttributes<HTMLDivElement> {
   name: RegistryName;
@@ -35,9 +32,9 @@ export function ComponentPreview({
 
     if (!Component) {
       return (
-        <p className="text-sm text-muted-foreground">
+        <p className="text-sm text-gray-11">
           Component{" "}
-          <code className="relative rounded bg-muted px-[0.3rem] py-[0.2rem] font-mono text-sm">
+          <code className="relative rounded bg-gray-3 px-0.5 py-0.5 font-mono text-sm">
             {name}
           </code>{" "}
           not found in registry.
@@ -48,25 +45,10 @@ export function ComponentPreview({
     return <Component />;
   }, [name]);
 
-  const codeString = React.useMemo(() => {
-    if (
-      typeof (Code as any)?.props["data-rehype-pretty-code-fragment"] !==
-      "undefined"
-    ) {
-      const [Button] = React.Children.toArray(
-        (Code as any).props.children
-      ) as React.ReactElement[];
-      return (
-        (Button as any)?.props?.value ||
-        (Button as any)?.props?.__rawString__ ||
-        null
-      );
-    }
-  }, [Code]);
-
   return (
     <div
-      data-sloth="preview-container"
+      aria-label={description}
+      data-slot="preview-container"
       className={cn(
         "group relative flex flex-col not-prose overflow-hidden",
         className
@@ -75,7 +57,7 @@ export function ComponentPreview({
     >
       <div
         className={cn(
-          "preview flex min-h-[450px] w-full p-2 border border-gray-a6 rounded-lg",
+          "preview flex min-h-35 w-full p-2 border border-gray-a6 rounded-lg",
           name === "sidebar-demo"
             ? "items-stretch"
             : {
@@ -87,13 +69,13 @@ export function ComponentPreview({
       >
         <div
           className={cn(
-            "w-full min-h-[420px]",
+            "w-full min-h-32",
             name === "sidebar-demo" && "translate-z-0 overflow-hidden rounded-md"
           )}
         >
           <React.Suspense
             fallback={
-              <div className="flex w-full items-center justify-center gap-0.5 text-sm text-muted-foreground">
+              <div className="flex w-full items-center justify-center gap-0.5 text-sm text-gray-11">
                 <ReloadIcon className="icon animate-spin" />
                 Loading...
               </div>
@@ -104,8 +86,8 @@ export function ComponentPreview({
         </div>
       </div>
       <div className="flex flex-col space-y-4 -mt-2">
-        <div className="w-full rounded-md [&_pre]:my-0 [&_pre]:max-h-[350px] [&_pre]:overflow-auto ">
-          {Code}
+        <div className="w-full rounded-md [&_pre]:my-0 [&_pre]:max-h-27 [&_pre]:overflow-auto ">
+          {!hideCode && Code}
         </div>
       </div>
     </div>

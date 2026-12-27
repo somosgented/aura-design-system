@@ -8,15 +8,13 @@ import {
   PopoverAnchor,
 } from "../registry/default/components/ui/Popover";
 import { Button } from "../registry/default/components/ui/Button";
-import { Input } from "../registry/default/components/ui/Input";
-import { Label } from "../registry/default/components/ui/Label";
 
 export const Default = () => (
   <Popover>
     <PopoverTrigger asChild>
       <Button variant="menu">Open Popover</Button>
     </PopoverTrigger>
-    <PopoverContent className="w-30 p-1">
+    <PopoverContent className="w-30">
       <div className="space-y-1">
         <h4 className="font-medium leading-none">Dimensions</h4>
         <p className="text-sm text-gray-11">
@@ -32,7 +30,7 @@ export const WithCloseButton = () => (
     <PopoverTrigger asChild>
       <Button variant="menu">Open Popover</Button>
     </PopoverTrigger>
-    <PopoverContent className="w-30 p-1">
+    <PopoverContent className="w-30">
       <PopoverClose />
       <div className="space-y-1">
         <h4 className="font-medium leading-none">Notifications</h4>
@@ -49,7 +47,7 @@ export const WithArrow = () => (
     <PopoverTrigger asChild>
       <Button variant="menu">Open Popover</Button>
     </PopoverTrigger>
-    <PopoverContent className="w-30 p-1">
+    <PopoverContent className="w-30">
       <PopoverArrow />
       <div className="space-y-1">
         <h4 className="font-medium leading-none">Info</h4>
@@ -74,11 +72,11 @@ export const Controlled = () => {
         <PopoverTrigger asChild>
           <Button variant="menu">Toggle Popover</Button>
         </PopoverTrigger>
-        <PopoverContent className="w-30 p-1">
+        <PopoverContent className="w-30">
           <div className="space-y-1">
             <h4 className="font-medium leading-none">Controlled Popover</h4>
             <p className="text-sm text-gray-11">
-              This popover's open state is controlled by React state.
+              This popover’s open state is controlled by React state.
             </p>
             <Button
               onClick={() => setOpen(false)}
@@ -110,7 +108,7 @@ export const WithAnchor = () => (
           Open (Anchored)
         </Button>
       </PopoverTrigger>
-      <PopoverContent className="w-30 p-1">
+      <PopoverContent className="w-30">
         <div className="space-y-1">
           <h4 className="font-medium leading-none">Anchored Popover</h4>
           <p className="text-sm text-gray-11">
@@ -128,11 +126,10 @@ export const Positioning = () => (
     {(["top", "right", "bottom", "left"] as const).map((side) => (
       <Popover key={side}>
         <PopoverTrigger asChild>
-          <Button variant="menu" className="capitalize">
-            {side}
+          <Button variant="menu"><span className="capitalize">{side}</span>
           </Button>
         </PopoverTrigger>
-        <PopoverContent side={side} className="w-15 p-1">
+        <PopoverContent side={side} className="w-15">
           <p className="text-sm">
             Popover positioned on the <strong>{side}</strong> side.
           </p>

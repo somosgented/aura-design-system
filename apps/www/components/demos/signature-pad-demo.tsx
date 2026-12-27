@@ -1,3 +1,4 @@
+import NextImage from "next/image";
 import { useRef, useState } from "react";
 import type { ComponentRef } from "react";
 import SignaturePad from "@/components/ui/SignaturePad";
@@ -20,7 +21,7 @@ export const SignaturePadDemoVariants = () => (
     </div>
     <div>
       <p className="text-sm font-medium mb-2">Outline</p>
-      <SignaturePad variant="pill"  />
+      <SignaturePad variant="outline" />
     </div>
   </div>
 )
@@ -102,7 +103,7 @@ export const SignaturePadDemoWithOnSave = () => {
       {savedSignature && (
         <div className="mt-4">
           <p className="text-sm font-medium mb-2">Saved Signature:</p>
-          <img
+          <NextImage width={400} height={200} style={{ height: "auto" }}
             src={savedSignature}
             alt="Saved signature"
             className="border border-gray-6 rounded-lg"
@@ -175,7 +176,7 @@ export const SignaturePadDemoWithRefMethods = () => {
       {signatureData && (
         <div>
           <p className="text-sm font-medium mb-2">Saved Signature:</p>
-          <img
+          <NextImage width={400} height={200} style={{ height: "auto" }}
             src={signatureData}
             alt="Saved signature"
             className="border border-gray-6 rounded-lg max-w-xs"
@@ -194,7 +195,7 @@ export const SignaturePadDemoCombinedExample = () => {
       <div>
         <p className="text-sm font-medium mb-2">Sign below:</p>
         <SignaturePad
-          variant="pill" 
+          variant="outline"
           size="md"
           penColor="hsl(var(--foreground))"
           lineWidth={3}
@@ -202,7 +203,7 @@ export const SignaturePadDemoCombinedExample = () => {
             setSignature(dataURL);
             alert("Signature saved!");
           }}
-          onChange={(dataURL) => {
+          onChange={() => {
             console.log("Signature changed");
           }}
         />
@@ -210,7 +211,7 @@ export const SignaturePadDemoCombinedExample = () => {
       {signature && (
         <div>
           <p className="text-sm font-medium mb-2">Your signature:</p>
-          <img
+          <NextImage width={400} height={200} style={{ height: "auto" }}
             src={signature}
             alt="Your signature"
             className="border border-gray-6 rounded-lg"

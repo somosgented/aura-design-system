@@ -420,7 +420,7 @@ function EditablePreview(props: EditablePreviewProps) {
   const onTrigger = React.useCallback(() => {
     if (context.disabled || context.readOnly) return;
     context.onEdit();
-  }, [context.onEdit, context.disabled, context.readOnly]);
+  }, [context]);
 
   const onClick = React.useCallback(
     (event: React.MouseEvent<PreviewElement>) => {
@@ -466,7 +466,7 @@ function EditablePreview(props: EditablePreviewProps) {
         onTrigger();
       }
     },
-    [propsRef, onTrigger, context.onEnterKeyDown],
+    [propsRef, context, onTrigger],
   );
 
   const PreviewPrimitive = asChild ? SlotPrimitive.Slot : "div";
@@ -568,7 +568,7 @@ function EditableInput(props: EditableInputProps) {
         context.onSubmit(value);
       }
     },
-    [value, context.onSubmit, propsRef, isDisabled, isReadOnly],
+    [isDisabled, isReadOnly, propsRef, context, value],
   );
 
   const onChange = React.useCallback(
@@ -602,15 +602,7 @@ function EditableInput(props: EditableInputProps) {
         context.onSubmit(value);
       }
     },
-    [
-      value,
-      context.onSubmit,
-      context.onCancel,
-      context.onEscapeKeyDown,
-      propsRef,
-      isDisabled,
-      isReadOnly,
-    ],
+    [isDisabled, isReadOnly, propsRef, context, value],
   );
 
   useIsomorphicLayoutEffect(() => {
@@ -674,7 +666,7 @@ function EditableTrigger(props: EditableTriggerProps) {
   const onTrigger = React.useCallback(() => {
     if (context.disabled || context.readOnly) return;
     context.onEdit();
-  }, [context.disabled, context.readOnly, context.onEdit]);
+  }, [context]);
 
   const TriggerPrimitive = asChild ? SlotPrimitive.Slot : "button";
 
@@ -753,7 +745,7 @@ function EditableCancel(props: EditableCancelProps) {
 
       context.onCancel();
     },
-    [propsRef, context.onCancel, context.disabled, context.readOnly],
+    [context, propsRef],
   );
 
   const CancelPrimitive = asChild ? SlotPrimitive.Slot : "button";
@@ -795,7 +787,7 @@ function EditableSubmit(props: EditableSubmitProps) {
 
       context.onSubmit(value);
     },
-    [propsRef, context.onSubmit, value, context.disabled, context.readOnly],
+    [context, propsRef, value],
   );
 
   const SubmitPrimitive = asChild ? SlotPrimitive.Slot : "button";

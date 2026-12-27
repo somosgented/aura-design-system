@@ -283,7 +283,7 @@ export const SidebarDemo = () => {
               <SidebarMenuItem>
                 <DropdownMenu>
                   <DropdownMenuTrigger asChild>
-                    <SidebarMenuButton tooltip="More" className="text-gray-11">
+                    <SidebarMenuButton tooltip="More">
                       <DotsHorizontalIcon className="icon text-gray-11" />
                       <span>More</span>
                       <ChevronRightIcon className="icon ml-auto group-data-[collapsible=icon]:hidden" />
@@ -309,7 +309,7 @@ export const SidebarDemo = () => {
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
                   <SidebarMenuButton size="lg" tooltip="User menu">
-                    <Avatar className="size-2.5 rounded-lg group-data-[collapsible=icon]:size-3">
+                    <Avatar shape="rounded" className="size-2.5 group-data-[collapsible=icon]:size-3">
                       <AvatarImage src="/avatars/shadcn.jpg" alt="shadcn" />
                       <AvatarFallback>SC</AvatarFallback>
                     </Avatar>

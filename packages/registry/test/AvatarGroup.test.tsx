@@ -25,6 +25,18 @@ function itemRoots(container: HTMLElement) {
 }
 
 describe("AvatarGroup", () => {
+  it("preserves rounded avatar corners with a straight cutout", () => {
+    const { container } = render(
+      <AvatarGroup>
+        <Avatar />
+        <Avatar shape="rounded" />
+      </AvatarGroup>,
+    );
+    const second = itemRoots(container)[1] as HTMLElement;
+    expect(second).toHaveClass("rounded-md");
+    expect(second.style.maskImage).toContain("linear-gradient");
+  });
+
   it("passes the native dir attribute through and stacks with direction", () => {
     const { container } = render(
       <AvatarGroup dir="rtl" direction="ltr">

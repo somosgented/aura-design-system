@@ -1,6 +1,7 @@
 import { renderHook, act } from "@testing-library/react";
 import { ThemeProvider } from "next-themes";
 import type { ReactNode } from "react";
+import { renderToString } from "react-dom/server";
 import { beforeAll, describe, expect, it } from "vitest";
 
 import {
@@ -10,12 +11,22 @@ import {
 import { presets, resolvePreset } from "@/theme/presets";
 import { canvasFromGray } from "@/utils/scheme-from-seed";
 
-function themeWrapper({ children }: { children: ReactNode }) {
+function ThemeWrapper({ children }: { children: ReactNode }) {
   return (
     <ThemeProvider attribute="class" defaultTheme="light" enableSystem={false}>
       {children}
     </ThemeProvider>
   );
+}
+
+function renderThemeColors() {
+  const container = document.body.appendChild(document.createElement("div"));
+  container.innerHTML = renderToString(<ThemeWrapper>{null}</ThemeWrapper>);
+  return renderHook(useAuraThemeColors, {
+    container,
+    hydrate: true,
+    wrapper: ThemeWrapper,
+  });
 }
 
 beforeAll(() => {
@@ -106,9 +117,7 @@ describe("theme presets", () => {
   it("writes both modes and leaves the active appearance in place", () => {
     localStorage.clear();
     const coral = presets.find((preset) => preset.id === "coral");
-    const { result } = renderHook(() => useAuraThemeColors(), {
-      wrapper: themeWrapper,
-    });
+    const { result } = renderThemeColors();
 
     act(() => {
       result.current.applyPreset(coral!);
@@ -133,9 +142,7 @@ describe("theme presets", () => {
   });
 
   it("derives the active canvas from gray and leaves the other mode alone", () => {
-    const { result } = renderHook(() => useAuraThemeColors(), {
-      wrapper: themeWrapper,
-    });
+    const { result } = renderThemeColors();
     const darkBefore = result.current.themeColors.dark;
 
     act(() => {

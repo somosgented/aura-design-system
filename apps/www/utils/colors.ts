@@ -17,7 +17,7 @@ function createSolidScale(baseColorHex: string, isGray = false) {
 
         for (let i = 0; i < 12; i++) {
             let L = baseL + lightnessSteps[i];
-            let C = Math.max(0, baseC + chromaSteps[i]);
+            const C = Math.max(0, baseC + chromaSteps[i]);
             L = Math.max(0, Math.min(1, L));
             
             const oklchColor = new Color("oklch", [L, C, H]);

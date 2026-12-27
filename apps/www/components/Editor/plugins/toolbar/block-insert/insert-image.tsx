@@ -4,7 +4,7 @@ import { ImageIcon } from "@radix-ui/react-icons"
 
 import { useToolbarContext } from "@/components/Editor/context/toolbar-context"
 import { InsertImageDialog } from "@/components/Editor/plugins/images-plugin"
-import { SelectItem } from "@/components/ui/select"
+import { SelectItem } from "@/components/ui/Select"
 
 export function InsertImage() {
   const { activeEditor, showModal } = useToolbarContext()
@@ -12,7 +12,7 @@ export function InsertImage() {
   return (
     <SelectItem
       value="image"
-      onPointerUp={(e) => {
+      onPointerUp={() => {
         showModal("Insert Image", (onClose) => (
           <InsertImageDialog activeEditor={activeEditor} onClose={onClose} />
         ))

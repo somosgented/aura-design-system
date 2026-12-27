@@ -5,6 +5,8 @@ import {
   type RefObject,
 } from "react";
 
+type FieldValue = string | boolean | string[];
+
 type FieldType = "text" | "textarea" | "select" | "checkbox";
 
 interface useFormDynamicProps {
@@ -24,10 +26,10 @@ const useInputValueFields = (initialValues: useFormDynamicProps = {}) => {
       acc[key] = initialValueResolver[type];
       return acc;
     },
-    {} as Record<string, string | boolean>
+    {} as Record<string, FieldValue>
   );
 
-  const [value, setValue] = useState<Record<string, string | boolean>>(
+  const [value, setValue] = useState<Record<string, FieldValue>>(
     resolvedInitialValues
   );
   const [error, setError] = useState<string | null>(null);
@@ -47,9 +49,9 @@ const useInputValueFields = (initialValues: useFormDynamicProps = {}) => {
 export type FieldProps = {
   name: string;
   type: FieldType;
-  value: string | boolean;
+  value: FieldValue;
   setValue: (
-    value: string | boolean,
+    value: FieldValue,
     formRef?: RefObject<HTMLFormElement | null>
   ) => void;
   onChange: (
@@ -75,7 +77,7 @@ export const useFormDynamic = (
 
   const updateField = (
     name: string,
-    updates: { value?: string | boolean; touch?: boolean }
+    updates: { value?: FieldValue; touch?: boolean }
   ) => {
     if (updates.value !== undefined) {
       const nextValue = updates.value;
@@ -105,15 +107,15 @@ export const useFormDynamic = (
       });
     };
 
-    const handleOnCheckedChange = (event: boolean): void => {
+    const handleOnCheckedChange = (event: boolean | ChangeEvent<HTMLInputElement>): void => {
       updateField(name, {
-        value: event,
+        value: typeof event === "boolean" ? event : event.target.checked,
         touch: true,
       });
     };
 
     const setFormFieldValue = (
-      value: string | boolean,
+      value: FieldValue,
       formRef: RefObject<HTMLFormElement | null> | undefined = formGeneralRef
     ): void => {
       if (formRef) {
@@ -142,9 +144,7 @@ export const useFormDynamic = (
       value: fields.value[name] ?? defaultValue,
       setValue: setFormFieldValue,
       onChange: handleChange,
-      onCheckedChange:
-        handleOnCheckedChange as ChangeEventHandler<HTMLInputElement> &
-          ((checked: boolean) => void),
+      onCheckedChange: handleOnCheckedChange,
       touch: fields.touch[name] ?? false,
       setTouch: (value: boolean) => updateField(name, { touch: value }),
       reset: () =>
@@ -167,7 +167,7 @@ export const useFormDynamic = (
 
   const resetForm = (
     formRef: RefObject<HTMLFormElement | null>,
-    initialValues?: Record<string, string | boolean>
+    initialValues?: Record<string, FieldValue>
   ): void => {
     const fields = getFields();
 
@@ -193,7 +193,7 @@ export const useFormDynamic = (
         acc[key] = fields.value[key];
         return acc;
       },
-      {} as Record<string, string | boolean>
+      {} as Record<string, FieldValue>
     );
   };
 

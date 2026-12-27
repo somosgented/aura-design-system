@@ -576,7 +576,7 @@ function getSkillsItems(): RegistryItem[] {
         files,
       } satisfies RegistryItem;
     })
-    .filter((item): item is RegistryItem => item !== null);
+    .filter((item) => item !== null);
 }
 
 function getCustomItems(): RegistryItem[] {

@@ -1,6 +1,5 @@
 import {
-  AuraContainer,
-  Section,
+  Section
 } from "@/components/ui/Section";
 
 export const SectionDemo = () => {

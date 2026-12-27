@@ -35,13 +35,12 @@ const people = [
 
 function PersonAvatar({
   person,
-  className,
-}: {
+  ...props
+}: React.ComponentProps<typeof Avatar> & {
   person: (typeof people)[number];
-  className?: string;
 }) {
   return (
-    <Avatar className={className}>
+    <Avatar {...props}>
       <AvatarImage src={person.src} alt={person.alt} />
       <AvatarFallback>{person.fallback}</AvatarFallback>
     </Avatar>
@@ -126,7 +125,7 @@ export const AvatarGroupDemoSquare = () => (
         <PersonAvatar
           key={person.fallback}
           person={person}
-          className="rounded-none"
+          shape="square"
         />
       ))}
     </AvatarGroup>
@@ -135,7 +134,7 @@ export const AvatarGroupDemoSquare = () => (
         <PersonAvatar
           key={person.fallback}
           person={person}
-          className="rounded-md"
+          shape="rounded"
         />
       ))}
     </AvatarGroup>
@@ -145,13 +144,13 @@ export const AvatarGroupDemoSquare = () => (
 export const AvatarGroupDemoWithIcons = () => (
   <AvatarGroup size={39}>
     <Avatar>
-      <AvatarFallback className="bg-accent-3 text-accent-11">A</AvatarFallback>
+      <AvatarFallback><span className="flex size-full items-center justify-center bg-accent-3 text-accent-11">A</span></AvatarFallback>
     </Avatar>
     <Avatar>
-      <AvatarFallback className="bg-gray-4 text-gray-12">B</AvatarFallback>
+      <AvatarFallback><span className="flex size-full items-center justify-center bg-gray-4 text-gray-12">B</span></AvatarFallback>
     </Avatar>
     <Avatar>
-      <AvatarFallback className="bg-info text-info-contrast">C</AvatarFallback>
+      <AvatarFallback><span className="flex size-full items-center justify-center bg-info text-info-contrast">C</span></AvatarFallback>
     </Avatar>
   </AvatarGroup>
 )

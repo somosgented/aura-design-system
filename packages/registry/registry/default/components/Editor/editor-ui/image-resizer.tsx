@@ -26,9 +26,6 @@ export function ImageResizer({
   imageRef,
   maxWidth,
   editor,
-  showCaption,
-  setShowCaption,
-  captionsEnabled,
   src,
   nodeKey,
 }: {
@@ -296,58 +293,58 @@ export function ImageResizer({
   return (
     <div ref={controlWrapperRef}>
       <Button
-        className="image-caption-button absolute top-1 right-1"
+        className="absolute top-1 right-1"
         ref={buttonRef}
         mode="fill"
-        size="small"
+        size="sm"
         onClick={handleDeleteImage}
       >
         <TrashIcon className="icon" />
       </Button>
       <div
-        className="image-resizer image-resizer-n bg-primary absolute -top-2.5 left-1/2 h-2 w-2 -translate-x-1/2 cursor-ns-resize"
+        className="image-resizer image-resizer-n bg-accent-9 absolute -top-2.5 left-1/2 h-2 w-2 -translate-x-1/2 cursor-ns-resize"
         onPointerDown={(event) => {
           handlePointerDown(event, Direction.north)
         }}
       />
       <div
-        className="image-resizer image-resizer-ne bg-primary absolute -top-2.5 -right-2.5 h-2 w-2 cursor-nesw-resize"
+        className="image-resizer image-resizer-ne bg-accent-9 absolute -top-2.5 -right-2.5 h-2 w-2 cursor-nesw-resize"
         onPointerDown={(event) => {
           handlePointerDown(event, Direction.north | Direction.east)
         }}
       />
       <div
-        className="image-resizer image-resizer-e bg-primary absolute top-1/2 -right-2.5 h-2 w-2 -translate-y-1/2 cursor-ew-resize"
+        className="image-resizer image-resizer-e bg-accent-9 absolute top-1/2 -right-2.5 h-2 w-2 -translate-y-1/2 cursor-ew-resize"
         onPointerDown={(event) => {
           handlePointerDown(event, Direction.east)
         }}
       />
       <div
-        className="image-resizer image-resizer-se bg-primary absolute -right-2.5 -bottom-2.5 h-2 w-2 cursor-nwse-resize"
+        className="image-resizer image-resizer-se bg-accent-9 absolute -right-2.5 -bottom-2.5 h-2 w-2 cursor-nwse-resize"
         onPointerDown={(event) => {
           handlePointerDown(event, Direction.south | Direction.east)
         }}
       />
       <div
-        className="image-resizer image-resizer-s bg-primary absolute -bottom-2.5 left-1/2 h-2 w-2 -translate-x-1/2 cursor-ns-resize"
+        className="image-resizer image-resizer-s bg-accent-9 absolute -bottom-2.5 left-1/2 h-2 w-2 -translate-x-1/2 cursor-ns-resize"
         onPointerDown={(event) => {
           handlePointerDown(event, Direction.south)
         }}
       />
       <div
-        className="image-resizer image-resizer-sw bg-primary absolute -bottom-2.5 -left-2.5 h-2 w-2 cursor-nesw-resize"
+        className="image-resizer image-resizer-sw bg-accent-9 absolute -bottom-2.5 -left-2.5 h-2 w-2 cursor-nesw-resize"
         onPointerDown={(event) => {
           handlePointerDown(event, Direction.south | Direction.west)
         }}
       />
       <div
-        className="image-resizer image-resizer-w bg-primary absolute top-1/2 -left-2.5 h-2 w-2 -translate-y-1/2 cursor-ew-resize"
+        className="image-resizer image-resizer-w bg-accent-9 absolute top-1/2 -left-2.5 h-2 w-2 -translate-y-1/2 cursor-ew-resize"
         onPointerDown={(event) => {
           handlePointerDown(event, Direction.west)
         }}
       />
       <div
-        className="image-resizer image-resizer-nw bg-primary absolute -top-2.5 -left-2.5 h-2 w-2 cursor-nwse-resize"
+        className="image-resizer image-resizer-nw bg-accent-9 absolute -top-2.5 -left-2.5 h-2 w-2 cursor-nwse-resize"
         onPointerDown={(event) => {
           handlePointerDown(event, Direction.north | Direction.west)
         }}

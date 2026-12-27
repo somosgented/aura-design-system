@@ -1,7 +1,7 @@
 import { ExternalLinkIcon } from "@radix-ui/react-icons";
 import Link from "next/link";
 
-import { StatusDot } from "@/components/ui/StatusDot";
+import { BrandLockup, SGD_URL } from "@/components/brand/BrandLockup";
 
 const columns = [
   {
@@ -28,12 +28,17 @@ const columns = [
       { href: "/docs#agent-harness", label: "Harness" },
       { href: "/docs#own-files", label: "Files" },
       { href: "/docs#gdp-ts", label: "gdp-ts" },
-      { href: "/docs#feature-map", label: "Feature map" },
+      { href: "/llms.txt", label: "llms.txt" },
     ],
   },
   {
-    title: "Source",
+    title: "Somos Gente Digital",
     links: [
+      {
+        href: SGD_URL,
+        label: "Website",
+        external: true,
+      },
       {
         href: "https://github.com/somosgented/aura-design-system",
         label: "GitHub",
@@ -49,33 +54,40 @@ const columns = [
 ] as const;
 
 export default function Footer() {
+  const year = new Date().getFullYear();
+
   return (
-    <footer className="home-footer bg-accent-9 text-accent-contrast">
+    <footer className="home-footer">
       <div className="home-column">
         <div className="home-footer-grid">
-          <div className="home-footer-cell flex flex-col gap-1 p-2">
-            <h4 className="h6 text-accent-contrast">
-              Aura Design System © {new Date().getFullYear()}
-            </h4>
-            <div className="flex flex-col gap-1 text-sm">
-              <span>
-                <Link href="/docs" className="home-footer-link">
-                  Get started
+          <div className="home-footer-cell flex flex-col justify-between gap-1.5 p-2">
+            <div className="flex flex-col gap-1">
+              <BrandLockup href="/" tone="on-dark" className="home-footer-brand" />
+              <p className="home-footer-muted text-sm leading-relaxed">
+                The design system of Somos Gente Digital. Shared tokens,
+                accessible components, and written rules for people and coding
+                agents.
+              </p>
+            </div>
+            <div className="flex flex-col gap-0.5 text-sm">
+              <span className="home-footer-muted text-xs">
+                <Link href="/docs/quick-start" className="home-footer-link">
+                  Quick start
                 </Link>
                 {" · "}
                 <Link href="/docs/rules" className="home-footer-link">
                   Rules
                 </Link>
+                {" · "}
+                <Link href="/llms.txt" className="home-footer-link">
+                  llms.txt
+                </Link>
               </span>
-              <div className="flex items-center gap-0.5">
-                <StatusDot state="ready" />
-                <span>Registry nominal</span>
-              </div>
             </div>
           </div>
           {columns.map((column) => (
             <div key={column.title} className="home-footer-cell p-2">
-              <h4 className="h6 mb-1 text-accent-contrast">{column.title}</h4>
+              <h4 className="home-footer-heading mb-1">{column.title}</h4>
               <ul className="flex flex-col gap-1">
                 {column.links.map((link) => (
                   <li key={link.href}>
@@ -100,8 +112,14 @@ export default function Footer() {
             </div>
           ))}
         </div>
-        <div className="home-hatch home-wordmark" aria-hidden>
-        Agentic Design System.
+        <div className="home-footer-wordmark-wrap" aria-hidden="true">
+          <p className="home-wordmark">Aura Design System.</p>
+        </div>
+        <div className="home-footer-bottom">
+          <span>
+            © {year} Somos Gente Digital · Aura Design System
+          </span>
+          <span>Creado por agentes, cuidado por humanos.</span>
         </div>
       </div>
     </footer>

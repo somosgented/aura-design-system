@@ -30,7 +30,7 @@ const commands = [
 
 export const Default = () => {
   return (
-    <Mention className="smosh">
+    <Mention>
       <MentionLabel>Mention users</MentionLabel>
       <MentionInput placeholder="Type @ to mention someone…" asChild>
         <Textarea />
@@ -55,7 +55,7 @@ export const Default = () => {
 
 export const CustomTrigger = () => {
   return (
-    <Mention trigger="#" className="smosh">
+    <Mention trigger="#">
       <MentionLabel>Mention a topic</MentionLabel>
       <MentionInput placeholder="Type # to mention a topic…" asChild>
         <Textarea />
@@ -87,7 +87,7 @@ export const CustomFilter = () => {
 
   return (
     <Mention
-      className="smosh"
+
       inputValue={inputValue}
       onFilter={filterCommands}
       onInputValueChange={setInputValue}

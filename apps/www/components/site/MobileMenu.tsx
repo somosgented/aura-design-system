@@ -3,13 +3,17 @@
 import { type RefObject, useEffect, useMemo, useRef } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ArrowTopRightIcon } from "@radix-ui/react-icons";
+import { ArrowTopRightIcon, GitHubLogoIcon } from "@radix-ui/react-icons";
 import type * as PageTree from "fumadocs-core/page-tree";
 
 import { SidebarNodesList } from "@/components/site/DocsSidebarNav";
-import { ThemeColorSwitcher } from "@/components/ThemeColorSwitcher";
-import { ThemeToggle } from "@/components/ThemeToggle";
-import { Sheet, SheetContent, SheetTitle } from "@/components/ui/Sheet";
+import { Button } from "@/components/ui/Button";
+import {
+  Sheet,
+  SheetClose,
+  SheetContent,
+  SheetTitle,
+} from "@/components/ui/Sheet";
 import {
   SidebarGroup,
   SidebarGroupContent,
@@ -24,7 +28,7 @@ import {
   getDocsSections,
   normalizePathname,
 } from "@/utils/docs-sections";
-import { externalNavLinks } from "@/utils/site-nav";
+import { externalNavLinks, githubUrl } from "@/utils/site-nav";
 
 export interface MobileMenuProps {
   tree: PageTree.Root;
@@ -81,7 +85,7 @@ export function MobileMenu({ tree, variant, triggerRef }: MobileMenuProps) {
         id="docs-mobile-menu"
         side="top"
         aria-describedby={undefined}
-        className="top-(--fd-nav-height) bottom-0 h-auto inset-x-0 gap-0 border-b-0 shadow-none bg-gray-2 text-gray-12 data-[state=open]:animate-none data-[state=closed]:animate-none [&>button]:hidden"
+        className="top-(--fd-nav-height) bottom-0 h-auto [&>button]:hidden"
         onOpenAutoFocus={(event) => {
           event.preventDefault();
           const firstLink =
@@ -103,20 +107,38 @@ export function MobileMenu({ tree, variant, triggerRef }: MobileMenuProps) {
         <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
           <nav ref={navRef} aria-label="Docs">
             <SidebarGroup>
-              <SidebarGroupLabel className="text-xs tracking-wide text-gray-11">
-                Sections
-              </SidebarGroupLabel>
+              <SidebarGroupLabel>Sections</SidebarGroupLabel>
               <SidebarGroupContent>
                 <SidebarMenu>
+                  <SidebarMenuItem>
+                    <SidebarMenuButton
+                      asChild
+                      size="lg"
+                      isActive={normalizedPathname === "/docs/quick-start"}
+                    >
+                      <Link
+                        href="/docs/quick-start"
+                        aria-current={
+                          normalizedPathname === "/docs/quick-start"
+                            ? "page"
+                            : undefined
+                        }
+                        onClick={handleNavigate}
+                      >
+                        Quick start
+                      </Link>
+                    </SidebarMenuButton>
+                  </SidebarMenuItem>
                   {sections.map((section) => {
-                    const isActive = activeSection?.id === section.id;
+                    const isActive =
+                      normalizedPathname !== "/docs/quick-start" &&
+                      activeSection?.id === section.id;
                     return (
                       <SidebarMenuItem key={section.id}>
                         <SidebarMenuButton
                           asChild
                           size="lg"
                           isActive={isActive}
-                          className="text-base"
                         >
                           <Link
                             href={section.url}
@@ -131,11 +153,7 @@ export function MobileMenu({ tree, variant, triggerRef }: MobileMenuProps) {
                   })}
                   {externalNavLinks.map((link) => (
                     <SidebarMenuItem key={link.url}>
-                      <SidebarMenuButton
-                        asChild
-                        size="lg"
-                        className="text-base"
-                      >
+                      <SidebarMenuButton asChild size="lg">
                         <a
                           href={link.url}
                           target="_blank"
@@ -157,13 +175,15 @@ export function MobileMenu({ tree, variant, triggerRef }: MobileMenuProps) {
 
             {displaySection ? (
               <SidebarGroup>
-                <SidebarGroupLabel className="text-xs tracking-wide text-gray-11">
-                  {displaySection.title}
-                </SidebarGroupLabel>
+                <SidebarGroupLabel>{displaySection.title}</SidebarGroupLabel>
                 <SidebarGroupContent>
                   <SidebarMenu>
                     <SidebarNodesList
-                      nodes={displaySection.nodes}
+                      nodes={displaySection.nodes.filter(
+                        (node) =>
+                          node.type !== "page" ||
+                          node.url !== "/docs/quick-start",
+                      )}
                       pathname={pathname}
                       normalizedPathname={normalizedPathname}
                       mobile
@@ -175,9 +195,24 @@ export function MobileMenu({ tree, variant, triggerRef }: MobileMenuProps) {
             ) : null}
           </nav>
         </div>
-        <div className="flex shrink-0 items-center justify-between gap-0.5 border-t border-gray-a6 p-1">
-          <ThemeColorSwitcher />
-          <ThemeToggle />
+        <div className="flex shrink-0 items-center justify-end gap-0.5 border-t border-gray-6 bg-gray-2 p-1">
+          <div className="flex items-center gap-0.5">
+            <SheetClose asChild>
+              <Button variant="pill" size="sm">
+                Close menu
+              </Button>
+            </SheetClose>
+            <Button asChild variant="pill" size="icon">
+              <a
+                href={githubUrl}
+                target="_blank"
+                rel="noreferrer"
+                aria-label="GitHub repository"
+              >
+                <GitHubLogoIcon className="icon" aria-hidden />
+              </a>
+            </Button>
+          </div>
         </div>
       </SheetContent>
     </Sheet>

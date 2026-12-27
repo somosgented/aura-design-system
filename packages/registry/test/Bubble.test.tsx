@@ -5,7 +5,6 @@ import {
   BubbleReactions,
 } from "../registry/default/components/ui/Bubble";
 import { describe, it, expect } from "vitest";
-import * as React from "react";
 
 function bubbleOf(text: string) {
   const content = screen.getByText(text);

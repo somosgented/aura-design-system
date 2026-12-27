@@ -17,9 +17,9 @@ import {
 
 export const Default = () => (
   <ContextMenu>
-    <ContextMenuTrigger className="flex h-[150px] w-[300px] items-center justify-center rounded-md border border-dashed border-gray-6 text-sm">
+    <ContextMenuTrigger asChild><span className="flex h-12 w-23 items-center justify-center rounded-md border border-dashed border-gray-6 text-sm">
       Right click here
-    </ContextMenuTrigger>
+    </span></ContextMenuTrigger>
     <ContextMenuContent className="w-18">
       <ContextMenuItem>
         Back
@@ -45,9 +45,9 @@ export const Default = () => (
 
 export const WithSubmenu = () => (
   <ContextMenu>
-    <ContextMenuTrigger className="flex h-[150px] w-[300px] items-center justify-center rounded-md border border-dashed border-gray-6 text-sm">
+    <ContextMenuTrigger asChild><span className="flex h-12 w-23 items-center justify-center rounded-md border border-dashed border-gray-6 text-sm">
       Right click here
-    </ContextMenuTrigger>
+    </span></ContextMenuTrigger>
     <ContextMenuContent className="w-18">
       <ContextMenuItem>Back</ContextMenuItem>
       <ContextMenuItem>Forward</ContextMenuItem>
@@ -81,9 +81,9 @@ export const WithCheckboxes = () => {
 
   return (
     <ContextMenu>
-      <ContextMenuTrigger className="flex h-[150px] w-[300px] items-center justify-center rounded-md border border-dashed border-gray-6 text-sm">
+      <ContextMenuTrigger asChild><span className="flex h-12 w-23 items-center justify-center rounded-md border border-dashed border-gray-6 text-sm">
         Right click here
-      </ContextMenuTrigger>
+      </span></ContextMenuTrigger>
       <ContextMenuContent className="w-18">
         <ContextMenuCheckboxItem
           checked={showBookmarksBar}
@@ -108,9 +108,9 @@ export const WithRadioGroup = () => {
 
   return (
     <ContextMenu>
-      <ContextMenuTrigger className="flex h-[150px] w-[300px] items-center justify-center rounded-md border border-dashed border-gray-6 text-sm">
+      <ContextMenuTrigger asChild><span className="flex h-12 w-23 items-center justify-center rounded-md border border-dashed border-gray-6 text-sm">
         Right click here
-      </ContextMenuTrigger>
+      </span></ContextMenuTrigger>
       <ContextMenuContent className="w-18">
         <ContextMenuRadioGroup value={person} onValueChange={setPerson}>
           <ContextMenuLabel>People</ContextMenuLabel>
@@ -132,9 +132,9 @@ export const ComplexMenu = () => {
 
   return (
     <ContextMenu>
-      <ContextMenuTrigger className="flex h-[150px] w-[300px] items-center justify-center rounded-md border border-dashed border-gray-6 text-sm">
+      <ContextMenuTrigger asChild><span className="flex h-12 w-23 items-center justify-center rounded-md border border-dashed border-gray-6 text-sm">
         Right click here
-      </ContextMenuTrigger>
+      </span></ContextMenuTrigger>
       <ContextMenuContent className="w-20">
         <ContextMenuItem>
           Back

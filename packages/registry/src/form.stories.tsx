@@ -797,7 +797,7 @@ export const CompleteForm = () => {
       onSubmit={handleOnSubmit}
       errors={formErrors}
       id="form-complete"
-      className="flex flex-col gap-1 smash"
+      className="flex flex-col gap-1"
     >
       <FormAlert formData={formDataForAlert} />
       <FormField field={name} label="Full Name *">
@@ -826,7 +826,7 @@ export const CompleteForm = () => {
         field={interests}
         label="Select your interests *"
         options={interestsOptions}
-        className="bg-gray-1 p-2 border border-gray-a6 rounded-sm my-1"
+        className="my-1"
       />
       <FormCheckbox
         field={terms}
@@ -1110,9 +1110,9 @@ export const WithSortableList = () => {
 
   React.useEffect(() => {
     if (!Array.isArray(priorities.value)) {
-      priorities.setValue(["High Priority", "Medium Priority", "Low Priority"] as any);
+      priorities.setValue(["High Priority", "Medium Priority", "Low Priority"]);
     }
-  }, []);
+  }, [priorities]);
 
   const { isValid, errors } = validateFormData(
     sortableListSchema,

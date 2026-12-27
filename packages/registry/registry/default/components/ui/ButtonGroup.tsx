@@ -46,7 +46,7 @@ function visibleContent(props: {
 
 function isIconOnlyContent(node: React.ReactNode): boolean {
   const items = React.Children.toArray(node).filter(
-    (child) => child !== null && child !== undefined && child !== false && child !== "",
+    (child) => child !== "",
   )
   if (items.length === 0) return false
   return items.every((child) => {
@@ -65,7 +65,7 @@ function applyGroupSize(
   size: ButtonGroupSize,
 ): React.ReactNode {
   return React.Children.map(children, (child) => {
-    if (!React.isValidElement(child)) return child
+    if (!React.isValidElement<ButtonProps>(child)) return child
 
     if (child.type === React.Fragment) {
       const fragmentProps = child.props as { children?: React.ReactNode }

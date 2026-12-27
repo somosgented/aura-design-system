@@ -2,7 +2,6 @@ import { render, screen, fireEvent } from "@testing-library/react";
 import { Banner } from "../registry/default/components/ui/Banner";
 import { Button } from "../registry/default/components/ui/Button";
 import { describe, it, expect, vi } from "vitest";
-import * as React from "react";
 
 describe("Banner", () => {
   it("renders a static banner without a live region", () => {

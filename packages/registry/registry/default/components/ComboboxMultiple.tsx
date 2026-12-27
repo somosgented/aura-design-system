@@ -19,6 +19,7 @@ import {
   ComboboxChipRemove,
 } from "@/components/ui/Combobox";
 import { ChevronDownIcon, Cross2Icon, CheckIcon } from "@radix-ui/react-icons";
+import { useComposedRefs } from "@/utils/compose-refs";
 import { cn } from "@/utils/class-names";
 
 export interface ComboboxOption {
@@ -58,10 +59,12 @@ export const ComboboxMultiple = React.forwardRef<
       id,
       container,
     },
-    forwardedRef
+    forwardedRef,
   ) => {
     const containerRef = useRef<HTMLDivElement>(null);
-    const inputId = id || useId();
+    const composedRef = useComposedRefs(containerRef, forwardedRef);
+    const generatedId = useId();
+    const inputId = id || generatedId;
     const isControlled = controlledValue !== undefined;
 
     const currentValue = isControlled ? controlledValue : defaultValue;
@@ -81,7 +84,7 @@ export const ComboboxMultiple = React.forwardRef<
     };
 
     return (
-      <div ref={containerRef} className={cn("relative", className)}>
+      <div ref={composedRef} className={cn("relative", className)}>
         <Combobox
           items={options}
           multiple
@@ -90,28 +93,18 @@ export const ComboboxMultiple = React.forwardRef<
           disabled={disabled}
         >
           <div className="relative w-full flex flex-col gap-0.5">
-            <ComboboxChips
-              className={cn(
-                "w-full flex flex-wrap items-center gap-0.5 rounded-sm border border-gray-6 px-0.5 focus-within:ring-2 focus-within:ring-gray-8",
-                currentValue.length > 0 ? "h-auto py-1" : "py-0"
-              )}
-              onBlur={onBlur}
-            >
+            <ComboboxChips onBlur={onBlur}>
               <ComboboxValue>
                 {(valueItems: ComboboxOption[]) => (
                   <React.Fragment>
                     {valueItems.map((option) => (
                       <ComboboxChip
                         key={option.value}
-                        className="flex items-center gap-0.5 rounded-sm bg-gray-3 p-0.5 outline-none cursor-default hover:bg-accent-3 focus-within:bg-accent-3"
                         aria-label={option.value}
                       >
                         {option.label}
-                        <ComboboxChipRemove
-                          className="hover:text-accent-9 hover:cursor-pointer"
-                          aria-label="Remove"
-                        >
-                          <Cross2Icon className="size-1" />
+                        <ComboboxChipRemove aria-label="Remove">
+                          <Cross2Icon className="icon" />
                         </ComboboxChipRemove>
                       </ComboboxChip>
                     ))}
@@ -119,7 +112,7 @@ export const ComboboxMultiple = React.forwardRef<
                       id={inputId}
                       name={name}
                       placeholder={valueItems.length > 0 ? "" : placeholder}
-                      className="min-w-12 flex-1 h-4 rounded-sm border-0 bg-transparent pl-2 text-gray-12 outline-none"
+                      className="min-w-12 flex-1 h-4"
                     />
                   </React.Fragment>
                 )}
@@ -127,17 +120,14 @@ export const ComboboxMultiple = React.forwardRef<
             </ComboboxChips>
             {currentValue.length === 0 && (
               <div className="absolute right-1.5 top-1/2 -translate-y-1/2 flex items-center justify-center gap-0.5">
-                <ComboboxTrigger
-                  className="flex h-2 w-2 items-center justify-center rounded-sm bg-transparent p-0 cursor-pointer hover:bg-accent-3"
-                  aria-label="Open popup"
-                >
-                  <ChevronDownIcon className="size-1" />
+                <ComboboxTrigger aria-label="Open popup">
+                  <ChevronDownIcon className="icon" />
                 </ComboboxTrigger>
               </div>
             )}
           </div>
 
-          <ComboboxPortal>
+          <ComboboxPortal container={container ?? undefined}>
             <ComboboxPositioner sideOffset={4} anchor={containerRef}>
               <ComboboxPopup>
                 <ComboboxEmpty>No options found.</ComboboxEmpty>
@@ -146,7 +136,7 @@ export const ComboboxMultiple = React.forwardRef<
                     <ComboboxItem key={option.value} value={option}>
                       <span className="flex-1">{option.label}</span>
                       <ComboboxItemIndicator>
-                        <CheckIcon className="size-1" />
+                        <CheckIcon className="icon" />
                       </ComboboxItemIndicator>
                     </ComboboxItem>
                   )}
@@ -157,8 +147,7 @@ export const ComboboxMultiple = React.forwardRef<
         </Combobox>
       </div>
     );
-  }
+  },
 );
 
 ComboboxMultiple.displayName = "ComboboxMultiple";
-

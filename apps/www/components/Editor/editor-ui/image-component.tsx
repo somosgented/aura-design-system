@@ -1,7 +1,6 @@
-import * as React from "react"
+import NextImage from "next/image";
 import { JSX, Suspense, useCallback, useEffect, useRef, useState } from "react"
 import { AutoFocusPlugin } from "@lexical/react/LexicalAutoFocusPlugin"
-import { useCollaborationContext } from "@lexical/react/LexicalCollaborationContext"
 import { useLexicalComposerContext } from "@lexical/react/LexicalComposerContext"
 import { LexicalErrorBoundary } from "@lexical/react/LexicalErrorBoundary"
 import { HistoryPlugin } from "@lexical/react/LexicalHistoryPlugin"
@@ -82,7 +81,7 @@ function LazyImage({
 }): JSX.Element {
   useSuspenseImage(src)
   return (
-    <img
+    <NextImage unoptimized width={typeof width === "number" ? width : 800} height={typeof height === "number" ? height : 600}
       className={className || undefined}
       src={src}
       alt={altText}
@@ -99,17 +98,44 @@ function LazyImage({
 }
 
 function BrokenImage(): JSX.Element {
-  return (
-    <img
-      src={""}
-      style={{
-        height: 200,
-        opacity: 0.2,
-        width: 200,
-      }}
-      draggable="false"
-    />
-  )
+  return <span role="img" aria-label="Image unavailable">Image unavailable</span>
+}
+
+const getS3InfoFromUrl = (url: string): { s3Folder: string; fileName: string } => {
+  try {
+    const urlObj = new URL(url)
+    const pathname = urlObj.pathname
+
+    const pathParts = pathname.substring(1).split('/')
+
+    if (pathParts.length >= 2) {
+      const s3Folder = pathParts[0]
+      const fileName = pathParts[pathParts.length - 1]
+      return { s3Folder, fileName }
+    }
+
+    return { s3Folder: 'images', fileName: pathParts[pathParts.length - 1] || '' }
+  } catch {
+    const parts = url.split('/')
+    const fileName = parts[parts.length - 1] || ''
+    return { s3Folder: 'images', fileName }
+  }
+}
+
+const deleteImageFromS3 = async (imageSrc: string) => {
+  try {
+    const { s3Folder, fileName } = getS3InfoFromUrl(imageSrc)
+
+    const response = await fetch(`/api/images/delete?fileName=${encodeURIComponent(fileName)}&s3Folder=${encodeURIComponent(s3Folder)}`, {
+      method: 'DELETE',
+    })
+
+    if (!response.ok) {
+      console.error('Error al eliminar la imagen de S3:', await response.text())
+    }
+  } catch (error) {
+    console.error('Error al eliminar la imagen de S3:', error)
+  }
 }
 
 export default function ImageComponent({
@@ -142,56 +168,10 @@ export default function ImageComponent({
   const [isResizing, setIsResizing] = useState<boolean>(false)
   const [editor] = useLexicalComposerContext()
   
-  const useSafeCollaborationContext = () => {
-    try {
-      return useCollaborationContext()
-    } catch (error) {
-      return { isCollabActive: false }
-    }
-  }
-  
-  const { isCollabActive } = useSafeCollaborationContext()
   const [selection, setSelection] = useState<BaseSelection | null>(null)
   const activeEditorRef = useRef<LexicalEditor | null>(null)
   const [isLoadError, setIsLoadError] = useState<boolean>(false)
   const isEditable = useLexicalEditable()
-
-  const getS3InfoFromUrl = (url: string): { s3Folder: string; fileName: string } => {
-    try {
-      const urlObj = new URL(url)
-      const pathname = urlObj.pathname
-      
-      const pathParts = pathname.substring(1).split('/')
-      
-      if (pathParts.length >= 2) {
-        const s3Folder = pathParts[0]
-        const fileName = pathParts[pathParts.length - 1]
-        return { s3Folder, fileName }
-      }
-      
-      return { s3Folder: 'images', fileName: pathParts[pathParts.length - 1] || '' }
-    } catch {
-      const parts = url.split('/')
-      const fileName = parts[parts.length - 1] || ''
-      return { s3Folder: 'images', fileName }
-    }
-  }
-
-  const deleteImageFromS3 = async (imageSrc: string) => {
-    try {
-      const { s3Folder, fileName } = getS3InfoFromUrl(imageSrc)
-      
-      const response = await fetch(`/api/images/delete?fileName=${encodeURIComponent(fileName)}&s3Folder=${encodeURIComponent(s3Folder)}`, {
-        method: 'DELETE',
-      })
-
-      if (!response.ok) {
-        console.error('Error al eliminar la imagen de S3:', await response.text())
-      }
-    } catch (error) {
-      console.error('Error al eliminar la imagen de S3:', error)
-    }
-  }
 
   const $onDelete = useCallback(
     (payload: KeyboardEvent) => {
@@ -431,7 +411,7 @@ export default function ImageComponent({
             <LazyImage
               className={`max-w-full cursor-default ${
                 isFocused
-                  ? `${$isNodeSelection(selection) ? "draggable cursor-grab active:cursor-grabbing" : ""} focused ring-primary ring-2 ring-offset-2`
+                  ? `${$isNodeSelection(selection) ? "draggable cursor-grab active:cursor-grabbing" : ""} focused ring-accent-9 ring-2 ring-offset-2`
                   : null
               }`}
               src={src}
@@ -446,7 +426,7 @@ export default function ImageComponent({
         </div>
 
         {showCaption && (
-          <div className="image-caption-container absolute right-0 bottom-1 left-0 m-0 block min-w-[100px] overflow-hidden border-t bg-gray-1/90 p-0">
+          <div className="image-caption-container absolute right-0 bottom-1 left-0 m-0 block min-w-8 overflow-hidden border-t bg-gray-1/90 p-0">
             <LexicalNestedComposer
               initialEditor={caption}
               initialNodes={[RootNode, TextNode, ParagraphNode]}
@@ -456,8 +436,8 @@ export default function ImageComponent({
               <RichTextPlugin
                 contentEditable={
                   <ContentEditable
-                    className="ImageNode__contentEditable user-select-text word-break-break-word caret-primary relative block min-h-5 w-[calc(100%-20px)] cursor-text resize-none border-0 p-2.5 text-sm whitespace-pre-wrap outline-none"
-                    placeholderClassName="ImageNode__placeholder text-sm text-muted-foreground overflow-hidden absolute top-2.5 left-2.5 pointer-events-none text-ellipsis user-select-none whitespace-nowrap inline-block"
+                    className="ImageNode__contentEditable user-select-text word-break-break-word caret-accent-9 relative block min-h-5 w-full cursor-text resize-none border-0 p-2.5 text-sm whitespace-pre-wrap outline-none"
+                    placeholderClassName="ImageNode__placeholder text-sm text-gray-11 overflow-hidden absolute top-2.5 left-2.5 pointer-events-none text-ellipsis user-select-none whitespace-nowrap inline-block"
                     placeholder="Enter a caption..."
                   />
                 }

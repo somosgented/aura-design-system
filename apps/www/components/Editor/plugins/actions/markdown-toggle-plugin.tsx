@@ -64,11 +64,11 @@ export function MarkdownTogglePlugin({
 
   return (
     <Button
-      mode="pill"
+      variant="pill"
       size="icon"
       onClick={handleMarkdownToggle}
-      className={`bg-gray-2 border border-gray-6 ${isMarkdownActive ? "text-gray-11" : "text-gray-12"}`}
-      aria-label="Convert from markdown"
+      aria-pressed={isMarkdownActive}
+      aria-label="Toggle Markdown"
     >
       <PlayIcon className="icon" />
     </Button>

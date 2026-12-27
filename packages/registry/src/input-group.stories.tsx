@@ -67,7 +67,7 @@ export const BlockStart = () => (
   <div className="flex w-full max-w-sm flex-col gap-1">
     <InputGroup>
       <InputGroupInput placeholder="package.json" />
-      <InputGroupAddon align="block-start" className="border-b border-gray-6">
+      <InputGroupAddon align="block-start" >
         <InputGroupText>File</InputGroupText>
         <InputGroupButton size="icon-xs" aria-label="Copy" className="ml-auto">
           <CopyIcon className="icon" />
@@ -81,7 +81,7 @@ export const TextareaWithFooter = () => (
   <div className="flex w-full max-w-sm flex-col gap-1">
     <InputGroup>
       <InputGroupTextarea placeholder="Write a message..." />
-      <InputGroupAddon align="block-end" className="border-t border-gray-6">
+      <InputGroupAddon align="block-end" >
         <InputGroupText>0/240</InputGroupText>
         <InputGroupButton variant="fill" size="xs" className="ml-auto">
           Send

@@ -8,6 +8,7 @@ import {
 } from "react";
 import { useTheme } from "next-themes";
 
+import { setSgdClockPhase } from "@/components/sgd/clock-controller";
 import {
   presets,
   resolvePreset,
@@ -513,7 +514,9 @@ export function generateGlobalsCssContent(
 
 @theme inline {
   --spacing: 13px;
-  --font-sans: var(--font-gabarito, "Gabarito"), sans-serif;
+  --font-sans: var(--font-geist-sans, "Geist"), system-ui, sans-serif;
+  --font-display: var(--font-gabarito, "Gabarito"), system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono, "Geist Mono"), ui-monospace, monospace;
   --info: #e8ebfe;
   --info-contrast: #0927ec;
   --success: #e8fef7;
@@ -608,9 +611,7 @@ ${generateExtraVars("gray", lightColors)}
   --secundary-foreground: var(--accent-contrast);
 
   --aura: 13px;
-  --aura-font-stack: var(--font-gabarito, "Gabarito"), -apple-system, BlinkMacSystemFont, "Segoe UI",
-    "Roboto", "Oxygen", "Ubuntu", "Cantarell", "Fira Sans", "Droid Sans",
-    "Helvetica Neue", sans-serif;
+  --aura-font-stack: var(--font-sans);
   --aura-font-quotes: serif;
 
   --aura-bg: var(--gray-1);
@@ -735,6 +736,11 @@ export function useAuraThemeColors() {
       const next =
         typeof value === "function" ? value(theme ?? "system") : value;
       if (next !== (theme ?? "system")) requestThemeTransition();
+      if (next === "dark") {
+        setSgdClockPhase("noche");
+      } else if (next === "light") {
+        setSgdClockPhase("tarde");
+      }
       setThemeMode(value);
     },
     [setThemeMode, theme],

@@ -123,12 +123,12 @@ function Transcript({
   onSend: () => void;
 }) {
   return (
-    <div className="flex h-[28rem] w-full max-w-lg flex-col overflow-hidden rounded-md border border-gray-6 bg-gray-1">
+    <div className="flex h-36 w-full max-w-lg flex-col overflow-hidden rounded-md border border-gray-6 bg-gray-1">
       <MessageScrollerProvider defaultScrollPosition="end">
         <JumpControls messageIds={messages.map((m) => m.id)} />
         <MessageScroller className="flex-1">
           <MessageScrollerViewport>
-            <MessageScrollerContent className="gap-1 p-1">
+            <MessageScrollerContent>
               {messages.map((message) => (
                 <MessageScrollerItem
                   key={message.id}
@@ -229,11 +229,11 @@ export const AnchoredTurns = () => {
   ];
 
   return (
-    <div className="flex h-[24rem] w-full max-w-lg flex-col overflow-hidden rounded-md border border-gray-6 bg-gray-1">
+    <div className="flex h-31 w-full max-w-lg flex-col overflow-hidden rounded-md border border-gray-6 bg-gray-1">
       <MessageScrollerProvider defaultScrollPosition="last-anchor">
         <MessageScroller className="flex-1">
           <MessageScrollerViewport>
-            <MessageScrollerContent className="gap-1 p-1">
+            <MessageScrollerContent>
               {messages.map((message) => (
                 <MessageScrollerItem
                   key={message.id}

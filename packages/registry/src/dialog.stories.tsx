@@ -16,11 +16,11 @@ export const Default = () => (
     <DialogTrigger asChild>
       <Button variant="pill">Edit Profile</Button>
     </DialogTrigger>
-    <DialogContent className="sm:max-w-[425px]">
+    <DialogContent className="sm:max-w-md">
       <DialogHeader>
         <DialogTitle>Edit profile</DialogTitle>
         <DialogDescription>
-          Make changes to your profile here. Click save when you're done.
+          Make changes to your profile here. Click save when you’re done.
         </DialogDescription>
       </DialogHeader>
       <div className="grid gap-4 py-4">

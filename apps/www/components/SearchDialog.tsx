@@ -188,7 +188,7 @@ export function SearchDialog({ open, onOpenChange }: SearchDialogProps) {
     return groups;
   }, [query, searchItems, quickLinks]);
 
-  function handleItemClick(item: QuickLink | SearchItem) {
+  function handleItemClick() {
     onOpenChange(false);
   }
 
@@ -206,7 +206,7 @@ export function SearchDialog({ open, onOpenChange }: SearchDialogProps) {
             onChange={(e) => setQuery(e.target.value)}
           />
           <CommandPanel>
-            <ScrollArea className="max-h-[60vh] [&_[data-radix-scroll-area-viewport]>div]:block! [&_[data-radix-scroll-area-viewport]>div]:w-full! [&_[data-radix-scroll-area-viewport]>div]:min-w-0!">
+            <ScrollArea className="max-h-(--docs-search-height) [&_[data-radix-scroll-area-viewport]>div]:block! [&_[data-radix-scroll-area-viewport]>div]:w-full! [&_[data-radix-scroll-area-viewport]>div]:min-w-0!">
               {showLoading && (
                 <div className="flex items-center justify-center py-6">
                   <Loader2 className="size-1 text-gray-11 animate-spin" />
@@ -238,7 +238,7 @@ export function SearchDialog({ open, onOpenChange }: SearchDialogProps) {
                                 value={item.value}
                                 className="min-w-0"
                                 onClick={() => {
-                                  handleItemClick(item);
+                                  handleItemClick();
                                   window.location.href = item.url;
                                 }}
                               >
@@ -247,12 +247,12 @@ export function SearchDialog({ open, onOpenChange }: SearchDialogProps) {
                                   className="block w-full min-w-0"
                                   onClick={(e) => {
                                     e.preventDefault();
-                                    handleItemClick(item);
+                                    handleItemClick();
                                     window.location.href = item.url;
                                   }}
                                 >
                                   <div className="flex min-w-0 flex-col gap-0.5">
-                                    <div className="min-w-0 break-words font-medium text-gray-12 [overflow-wrap:anywhere]">
+                                    <div className="min-w-0 break-words font-medium text-gray-12 wrap-anywhere">
                                       {item.label.includes("<mark>") ? (
                                         <SearchHighlightedText text={item.label} />
                                       ) : "contentWithHighlights" in item &&
@@ -279,14 +279,14 @@ export function SearchDialog({ open, onOpenChange }: SearchDialogProps) {
                                     </div>
                                     {"description" in item &&
                                       item.description && (
-                                        <div className="min-w-0 break-words text-xs text-gray-11 [overflow-wrap:anywhere]">
+                                        <div className="min-w-0 break-words text-xs text-gray-11 wrap-anywhere">
                                           {item.description}
                                         </div>
                                       )}
                                     {"breadcrumbs" in item &&
                                       item.breadcrumbs &&
                                       item.breadcrumbs.length > 0 && (
-                                        <div className="min-w-0 break-words text-xs text-gray-11 [overflow-wrap:anywhere]">
+                                        <div className="min-w-0 break-words text-xs text-gray-11 wrap-anywhere">
                                           {item.breadcrumbs.join(" / ")}
                                         </div>
                                       )}

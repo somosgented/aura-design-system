@@ -25,7 +25,7 @@ export const Default = () => (
       <p className="text-sm text-gray-11 p-1">
         Use <code className="text-xs">data-variant</code> to style each surface.
       </p>
-      <ResponsiveDialogFooter className="gap-1 p-1">
+      <ResponsiveDialogFooter>
         <ResponsiveDialogClose asChild>
           <Button variant="pill">Cancel</Button>
         </ResponsiveDialogClose>
@@ -48,7 +48,7 @@ export const Confirmation = () => (
           permanently removed.
         </ResponsiveDialogDescription>
       </ResponsiveDialogHeader>
-      <ResponsiveDialogFooter className="gap-1 p-1 data-[variant=drawer]:flex-col data-[variant=dialog]:flex-row data-[variant=dialog]:justify-end">
+      <ResponsiveDialogFooter className="data-[variant=drawer]:flex-col data-[variant=dialog]:flex-row data-[variant=dialog]:justify-end">
         <ResponsiveDialogClose asChild>
           <Button variant="pill">Cancel</Button>
         </ResponsiveDialogClose>
@@ -72,7 +72,7 @@ export const CustomBreakpoint = () => (
           Switches to drawer below 1024px instead of the default 768px.
         </ResponsiveDialogDescription>
       </ResponsiveDialogHeader>
-      <ResponsiveDialogFooter className="p-1">
+      <ResponsiveDialogFooter>
         <ResponsiveDialogClose asChild>
           <Button variant="fill">Got it</Button>
         </ResponsiveDialogClose>

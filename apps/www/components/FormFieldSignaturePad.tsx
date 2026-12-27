@@ -13,7 +13,7 @@ interface FormFieldSignaturePadProps
   labelProps?: FormRadix.FormLabelProps;
   controlProps?: FormRadix.FormControlProps;
   field?: FieldProps;
-  errors?: ErrorObject<string, Record<string, any>, unknown>[];
+  errors?: ErrorObject[];
   onSave?: (signature: Base64URLString) => void;
 }
 

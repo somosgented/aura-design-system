@@ -47,8 +47,6 @@ Make sure that `namespace` is set in your component.json file. Namespace docs: [
 pnpm dlx shadcn@latest add @aura/alert
 ```
 
-
-
 ### Manual
 
 <Steps>
@@ -77,9 +75,6 @@ export function cn(...inputs: ClassValue[]) {
     Copy and paste the Alert component into your `components/ui/Alert.tsx` file.
 
 ```tsx
-/**
- * @description Displays a callout for user attention with contextual feedback messages.
- */
 import * as React from "react";
 import { cva, type VariantProps } from "class-variance-authority";
 import {
@@ -95,7 +90,7 @@ import { cn } from "@/utils/class-names";
 const alertVariants = cva("flex items-start gap-1 p-1 rounded-md border", {
   variants: {
     variant: {
-      default: "bg-background text-foreground border-gray-6",
+      default: "bg-gray-1 text-gray-12 border-gray-6",
       info: "bg-info text-info-contrast border-info-contrast",
       success: "bg-success text-success-contrast border-success-contrast",
       warning: "bg-warning text-warning-contrast border-warning-contrast",
@@ -175,22 +170,23 @@ const alertStatusIcons = {
 
 type AlertStatusName = keyof typeof alertStatusIcons;
 
-// Local AlertStatus component definition
 const AlertStatus = ({
   title,
   description,
   status,
+  className,
   icon,
 }: {
   title: string;
   description: string;
   status: AlertStatusName;
+  className?: string;
   icon?: React.ElementType;
 }) => {
   const Icon = icon || alertStatusIcons[status];
 
   return (
-    <Alert variant={status}>
+    <Alert variant={status} className={className}>
       <AlertIcon>
         <Icon className="icon" />
       </AlertIcon>
@@ -272,4 +268,3 @@ export const AlertStatusStatusesDemo = () => {
   );
 };
 ```
-

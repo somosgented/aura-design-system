@@ -1,7 +1,6 @@
 import { render, screen } from "@testing-library/react";
 import { Input } from "../registry/default/components/ui/Input";
 import { describe, expect, it } from "vitest";
-import * as React from "react";
 
 describe("Input", () => {
   it("matches Button sm, md, and lg heights", () => {

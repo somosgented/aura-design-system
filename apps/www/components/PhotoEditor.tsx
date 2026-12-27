@@ -1,6 +1,6 @@
 "use client";
 
-import { Crop, RotateCw, Sliders, Wand2 } from "lucide-react";
+import { Crop, RotateCw, Wand2 } from "lucide-react";
 import Image from "next/image";
 
 import { Button } from "@/components/ui/Button";
@@ -32,55 +32,54 @@ const FILTERS = [
 
 export function PhotoEditor() {
   return (
-    <Card
-      className="h-full bg-gray-2 text-gray-12 border-gray-6 flex flex-col overflow-hidden"
-      data-block="photo-editor"
-    >
-      <div className="relative flex-1 bg-gray-3 min-h-[200px]">
-        <Image
-          src="https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?w=800&q=80"
-          alt="Preview"
-          fill
-          className="object-contain p-1.5"
-        />
-        <div className="absolute top-1.5 right-1.5 flex flex-col gap-0.5">
-          <Button variant="link">
-            <Crop className="icon" />
-          </Button>
-          <Button variant="link">
-            <RotateCw className="icon" />
-          </Button>
-        </div>
-      </div>
-
-      <div className="p-1.5 bg-gray-2 border-t border-gray-6 space-y-1.5">
-        <div className="flex items-center justify-between px-0.5">
-          <span className="text-xs font-medium text-gray-11">Filters</span>
-          <Wand2 className="icon text-accent-9" />
-        </div>
-        <ScrollArea className="w-full whitespace-nowrap">
-          <div className="flex w-max space-x-1.5 pb-0.5">
-            {FILTERS.map((filter) => (
-              <button
-                key={filter.name}
-                className="flex flex-col items-center gap-0.5 group"
-              >
-                <div className="relative w-6 h-6 rounded-lg overflow-hidden border-2 border-transparent group-hover:border-accent-9 transition-all">
-                  <Image
-                    src={filter.src}
-                    alt={filter.name}
-                    fill
-                    className="object-cover"
-                  />
-                </div>
-                <span className="text-gray-11 group-hover:text-gray-12 transition-colors">
-                  {filter.name}
-                </span>
-              </button>
-            ))}
+    <Card className="h-full" data-block="photo-editor">
+      <div className="h-full flex flex-col">
+        <div className="relative flex-1 bg-gray-3 min-h-15">
+          <Image
+            src="https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?w=800&q=80"
+            alt="Preview"
+            fill
+            className="object-contain p-1.5"
+          />
+          <div className="absolute top-1.5 right-1.5 flex flex-col gap-0.5">
+            <Button variant="link">
+              <Crop className="icon" />
+            </Button>
+            <Button variant="link">
+              <RotateCw className="icon" />
+            </Button>
           </div>
-          <ScrollBar orientation="horizontal" className="hidden" />
-        </ScrollArea>
+        </div>
+
+        <div className="p-1.5 bg-gray-2 border-t border-gray-6 space-y-1.5">
+          <div className="flex items-center justify-between px-0.5">
+            <span className="text-xs font-medium text-gray-11">Filters</span>
+            <Wand2 className="icon text-accent-9" />
+          </div>
+          <ScrollArea className="w-full whitespace-nowrap">
+            <div className="flex w-max space-x-1.5 pb-0.5">
+              {FILTERS.map((filter) => (
+                <button
+                  key={filter.name}
+                  className="flex flex-col items-center gap-0.5 group"
+                >
+                  <div className="relative w-6 h-6 rounded-lg overflow-hidden border-2 border-transparent group-hover:border-accent-9 transition-all">
+                    <Image
+                      src={filter.src}
+                      alt={filter.name}
+                      fill
+                      className="object-cover"
+                    />
+                  </div>
+                  <span className="text-gray-11 group-hover:text-gray-12 transition-colors">
+                    {filter.name}
+                  </span>
+                </button>
+              ))}
+            </div>
+            <ScrollBar orientation="horizontal" className="hidden" />
+          </ScrollArea>
+        </div>
       </div>
     </Card>
   );

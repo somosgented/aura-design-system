@@ -1,5 +1,6 @@
 "use client";
 
+import NextImage from "next/image";
 import * as React from "react";
 import {
   ArchiveIcon,
@@ -640,6 +641,8 @@ function FileUpload(props: FileUploadProps) {
     [dropzoneId, inputId, listId, labelId, dir, disabled, urlCache],
   );
 
+  const getInvalid = () => store.getState().invalid;
+  const inputInvalid = React.useSyncExternalStore(store.subscribe, getInvalid, getInvalid);
   const RootPrimitive = asChild ? SlotPrimitive.Slot : "div";
 
   return (
@@ -655,6 +658,7 @@ function FileUpload(props: FileUploadProps) {
           {children}
           <input
             type="file"
+            aria-invalid={inputInvalid}
             id={inputId}
             aria-labelledby={labelId}
             aria-describedby={dropzoneId}
@@ -856,11 +860,10 @@ function FileUploadDropzone(props: FileUploadDropzoneProps) {
 
   return (
     <DropzonePrimitive
-      role="region"
+      role="button"
       id={context.dropzoneId}
       aria-controls={`${context.inputId} ${context.listId}`}
       aria-disabled={context.disabled}
-      aria-invalid={invalid}
       data-disabled={context.disabled ? "" : undefined}
       data-dragging={dragOver ? "" : undefined}
       data-invalid={invalid ? "" : undefined}
@@ -949,7 +952,6 @@ function FileUploadList(props: FileUploadListProps) {
     <ListPrimitive
       role="list"
       id={context.listId}
-      aria-orientation={orientation}
       data-orientation={orientation}
       data-slot="file-upload-list"
       data-state={shouldRender ? "active" : "inactive"}
@@ -1079,7 +1081,7 @@ function FileUploadItemPreview(props: FileUploadItemPreviewProps) {
         }
 
         return (
-          <img src={url} alt={file.name} className="size-full object-cover" />
+          <NextImage unoptimized width={64} height={64} src={url} alt={file.name} className="size-full object-cover" />
         );
       }
 
