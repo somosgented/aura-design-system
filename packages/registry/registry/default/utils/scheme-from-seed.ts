@@ -13,8 +13,8 @@ function hex(color: Color) {
   return color.to("srgb").toString({ format: "hex" }).toLowerCase();
 }
 
-function finiteOrZero(value: number) {
-  return Number.isFinite(value) ? value : 0;
+function finiteOrZero(value: number | null) {
+  return value !== null && Number.isFinite(value) ? value : 0;
 }
 
 function canvasFromGray(gray: string, appearance: "light" | "dark") {
@@ -30,8 +30,12 @@ function canvasFromGray(gray: string, appearance: "light" | "dark") {
 
 function schemeFromSeed(seed: string) {
   const base = new Color(seed.startsWith("#") ? seed : `#${seed}`).to("oklch");
-  const chroma = Number.isFinite(base.coords[1]) ? base.coords[1] : 0.12;
-  const hue = Number.isFinite(base.coords[2]) ? base.coords[2] : 280;
+  const chromaCoord = base.coords[1];
+  const chroma =
+    chromaCoord !== null && Number.isFinite(chromaCoord) ? chromaCoord : 0.12;
+  const hueCoord = base.coords[2];
+  const hue =
+    hueCoord !== null && Number.isFinite(hueCoord) ? hueCoord : 280;
 
   const light: ThemeTriple = {
     accent: hex(new Color("oklch", [0.55, Math.min(0.18, Math.max(0.08, chroma)), hue])),

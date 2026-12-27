@@ -89,10 +89,10 @@ function MonthLabel({
   width = 0,
   value,
 }: {
-  x?: string | number;
-  y?: string | number;
-  width?: string | number;
-  value?: string | number;
+  x?: string | number | null;
+  y?: string | number | null;
+  width?: string | number | null;
+  value?: string | number | boolean | null;
 }) {
   const label = String(value ?? "").slice(0, 3);
   return (
@@ -148,7 +148,6 @@ function BarChart({
       dataKey="desktop"
       fill="var(--color-desktop)"
       radius={stacked ? [0, 0, 0, 0] : 4}
-      layout={horizontal ? "vertical" : "horizontal"}
       stackId={stacked ? "a" : undefined}
     >
       {variant === "label" ? (
@@ -196,7 +195,7 @@ function BarChart({
   ) : (
     <RechartsBarChart
       accessibilityLayer
-      data={data}
+      data={data as never}
       layout={horizontal ? "vertical" : "horizontal"}
       margin={chartPlotMargin(
         variant === "label" || variant === "custom"
@@ -253,8 +252,7 @@ function BarChart({
           dataKey="mobile"
           fill="var(--color-mobile)"
           radius={4}
-          layout={horizontal ? "vertical" : "horizontal"}
-          stackId={stacked ? "a" : undefined}
+              stackId={stacked ? "a" : undefined}
         />
       ) : null}
       {showLegend ? <ChartLegend content={<ChartLegendContent />} /> : null}

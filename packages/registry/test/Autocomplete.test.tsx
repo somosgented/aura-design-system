@@ -147,10 +147,16 @@ describe("Autocomplete", () => {
       "ps-(--autocomplete-addon-padding)",
       "has-[+[data-size=sm]]:ps-(--autocomplete-addon-padding-sm)",
     );
-    expect(addon?.parentElement).toHaveStyle({
-      "--autocomplete-addon-padding": "calc(var(--spacing) * 3 - 1px)",
-      "--autocomplete-input-padding": "calc(var(--spacing) * 8.5 - 1px)",
-    });
+    expect(
+      addon?.parentElement?.style.getPropertyValue(
+        "--autocomplete-addon-padding",
+      ),
+    ).toBe("calc(var(--spacing) * 3 - 1px)");
+    expect(
+      addon?.parentElement?.style.getPropertyValue(
+        "--autocomplete-input-padding",
+      ),
+    ).toBe("calc(var(--spacing) * 8.5 - 1px)");
 
     const trigger = document.querySelector("[data-slot='autocomplete-trigger']");
     const clear = document.querySelector("[data-slot='autocomplete-clear']");

@@ -21,7 +21,7 @@
     "test": "pnpm -r run test",
     "sonar:up": "docker start sonarqube 2>/dev/null || docker run -d --name sonarqube -p 9000:9000 sonarqube:lts",
     "sonar:setup": "sleep 45 && curl -fsS -u admin:admin -X POST \"http://localhost:9000/api/users/change_password?login=admin&previousPassword=admin&password=$npm_package_name\" && curl -fsS -u admin:$npm_package_name -X POST \"http://localhost:9000/api/user_tokens/generate?name=local-token\" | jq -r .token > .sonar-token",
-    "sonar:scan": "sonar-scanner -Dsonar.login=$(cat .sonar-token) -Dsonar.projectKey=$npm_package_name -Dsonar.host.url=http://localhost:9000",
+    "sonar:scan": "sonar-scanner-npm -Dsonar.login=$(cat .sonar-token) -Dsonar.projectKey=$npm_package_name -Dsonar.host.url=http://localhost:9000",
     "sonar:report": "curl -u admin:$npm_package_name \"http://localhost:9000/api/issues/search?componentKeys=$npm_package_name&resolved=false\" | jq '[.issues[] | {message: .message, severity: .severity, component: .component, line: .line}]' > sonar-issues.json",
     "sonar:full": "pnpm run sonar:up && pnpm run sonar:setup && pnpm run sonar:scan"
   },
@@ -35,10 +35,21 @@
   "devDependencies": {
     "ajv": "^8.21.0",
     "prettier": "^3.10.3",
+    "sonarqube-scanner": "^5.1.0",
+    "tsx": "^4.23.16",
     "turbo": "^2.11.17",
-    "typescript": "^5.4.5",
-    "sonarqube-scanner": "^4.3.5",
-    "tsx": "^4.23.16"
+    "typescript": "^6.0.3"
   },
-  "packageManager": "pnpm@10.2.1"
+  "packageManager": "pnpm@10.2.1",
+  "pnpm": {
+    "overrides": {
+      "cross-spawn@<7.1.2": "7.1.2",
+      "proxy-addr@<2.0.8": "2.0.8",
+      "vite@<6.4.6": "^6.4.6",
+      "happy-dom@<21.0.4": "^21.0.4",
+      "tmp@<0.2.6": "^0.2.7",
+      "decode-uri-component@<0.5.1": "^0.5.1",
+      "image-size@<2.0.3": "^2.0.3"
+    }
+  }
 }

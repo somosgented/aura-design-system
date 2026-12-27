@@ -4,8 +4,8 @@ const P3_ALPHA_STEPS = [0.215, 0.037, 0.104, 0.249, 0.345, 0.399, 0.469, 0.590, 
 
 function createSolidScale(baseColorHex: string, isGray = false) {
     const baseOklch = new Color(baseColorHex).to("oklch");
-    const baseL = baseOklch.coords[0];
-    const baseC = baseOklch.coords[1];
+    const baseL = baseOklch.coords[0] ?? 0;
+    const baseC = baseOklch.coords[1] ?? 0;
     const H = baseOklch.coords[2];
 
     const scale: string[] = [];
@@ -120,8 +120,8 @@ export function generateRadixColors({ accent, gray, background }: { accent: stri
 
 export function getColorName(value: string) {
     const color = new Color(value).to('hsl');
-    if (color.coords[1] < 25) return 'custom';
-    const h = color.coords[0];
+    if ((color.coords[1] ?? 0) < 25) return 'custom';
+    const h = color.coords[0] ?? 0;
     if (h >= 0 && h < 20) return 'red';
     if (h >= 20 && h < 40) return 'orange';
     if (h >= 40 && h < 65) return 'yellow';

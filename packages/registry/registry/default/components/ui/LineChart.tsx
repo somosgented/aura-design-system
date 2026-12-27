@@ -182,7 +182,7 @@ function LineChart({
         <ChartContainer config={chartConfig} label={title}>
           <RechartsLineChart
             accessibilityLayer
-            data={plotted}
+            data={plotted as never}
             margin={chartPlotMargin(
               variant === "label" ? { top: chartTickMargin() * 2 } : undefined
             )}

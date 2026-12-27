@@ -33,19 +33,19 @@
     "test": "tsx --test test/*.test.ts"
   },
   "dependencies": {
-    "@clack/prompts": "^0.11.0",
+    "@clack/prompts": "^1.9.1",
     "@radix-ui/colors": "^3.0.0",
-    "bezier-easing": "^2.1.0",
-    "chalk": "^5.4.1",
-    "colorjs.io": "^0.5.2",
-    "commander": "^11.1.0",
-    "execa": "^9.5.3",
-    "glob": "^13.0.0",
-    "inquirer": "^12.6.1",
+    "bezier-easing": "^3.0.1",
+    "chalk": "^6.0.0",
+    "colorjs.io": "^0.7.1",
+    "commander": "^15.1.0",
+    "execa": "^10.0.0",
+    "glob": "^15.0.0",
+    "inquirer": "^16.0.0",
     "picocolors": "^1.1.1"
   },
   "devDependencies": {
-    "@types/node": "^20",
-    "typescript": "^5.0.0"
+    "@types/node": "^26.6.12",
+    "typescript": "^6.0.3"
   }
 }

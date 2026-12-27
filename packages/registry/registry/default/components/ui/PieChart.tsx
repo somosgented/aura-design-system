@@ -142,7 +142,6 @@ function PieChart({
                   strokeWidth={variant === "joined" ? 0 : 2}
                   label={variant === "label"}
                   labelLine={variant === "label"}
-                  activeIndex={variant === "active" ? 0 : undefined}
                   activeShape={variant === "active" ? ActiveSlice : undefined}
                 />
               )}

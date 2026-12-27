@@ -94,7 +94,7 @@ function RadialChart({
             className="mx-auto aspect-square h-20 max-w-20"
           >
             <RechartsRadialBarChart
-              data={stacked ? stackedShare : browserShare}
+              data={(stacked ? stackedShare : browserShare) as never}
               innerRadius={stacked ? "45%" : "30%"}
               outerRadius="90%"
               startAngle={stacked ? 180 : 90}

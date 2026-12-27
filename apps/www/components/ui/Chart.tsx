@@ -452,13 +452,18 @@ type SeriesSource = {
   getComposedData?: (...args: never[]) => unknown;
 };
 
-function useChartMotion(isAnimationActive?: boolean, animationDuration = 250) {
+function useChartMotion(
+  isAnimationActive?: boolean | "auto",
+  animationDuration = 250,
+) {
   const { reducedMotion } = useChart();
 
   return {
     animationDuration,
     animationEasing: "ease-out" as const,
-    isAnimationActive: isAnimationActive ?? !reducedMotion,
+    isAnimationActive:
+      (isAnimationActive === "auto" ? true : isAnimationActive) ??
+      !reducedMotion,
   };
 }
 
@@ -527,12 +532,16 @@ function ChartRadialBar({
 
 // Recharts identifies a series by displayName, reads axis ids from defaultProps,
 // and skips a composed child that does not implement getComposedData.
-bindRechartsSeries(ChartArea, Area, "Area");
-bindRechartsSeries(ChartBar, Bar, "Bar");
-bindRechartsSeries(ChartLine, Line, "Line");
-bindRechartsSeries(ChartPie, Pie, "Pie");
-bindRechartsSeries(ChartRadar, Radar, "Radar");
-bindRechartsSeries(ChartRadialBar, RadialBar, "RadialBar");
+bindRechartsSeries(ChartArea, Area as unknown as SeriesSource, "Area");
+bindRechartsSeries(ChartBar, Bar as unknown as SeriesSource, "Bar");
+bindRechartsSeries(ChartLine, Line as unknown as SeriesSource, "Line");
+bindRechartsSeries(ChartPie, Pie as unknown as SeriesSource, "Pie");
+bindRechartsSeries(ChartRadar, Radar as unknown as SeriesSource, "Radar");
+bindRechartsSeries(
+  ChartRadialBar,
+  RadialBar as unknown as SeriesSource,
+  "RadialBar",
+);
 
 function getPayloadConfigFromPayload(
   config: ChartConfig,
