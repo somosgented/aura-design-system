@@ -73,7 +73,7 @@ export const Default = () => {
       <Presentation
         file={source ?? undefined}
         readOnly
-        className="h-32 w-full overflow-hidden rounded-md border border-gray-6 bg-gray-1"
+        className="h-32 w-full overflow-hidden"
       >
         <PresentationThumbnailList />
         <PresentationContent>
@@ -147,7 +147,7 @@ export const Editing = () => {
       <Presentation
         file={source ?? undefined}
         readOnly={false}
-        className="h-32 w-full overflow-hidden rounded-md border border-gray-6 bg-gray-1"
+        className="h-32 w-full overflow-hidden"
       >
         <PresentationThumbnailList />
         <PresentationContent>

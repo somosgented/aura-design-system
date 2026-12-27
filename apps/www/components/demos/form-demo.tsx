@@ -186,6 +186,96 @@ const completeFormSchema = {
   required: ["name", "email", "terms", "interests"],
 };
 
+const comboboxSingleSchema = {
+  type: "object",
+  properties: {
+    country: {
+      type: "string",
+      minLength: 1,
+      errorMessage: {
+        minLength: "Please select a country",
+      },
+    },
+  },
+  required: ["country"],
+};
+
+const comboboxMultipleSchema = {
+  type: "object",
+  properties: {
+    interests: {
+      type: "array",
+      minItems: 1,
+      errorMessage: {
+        minItems: "Please select at least one interest",
+      },
+    },
+  },
+  required: ["interests"],
+};
+
+const comboboxOptions = [
+  { label: "United States", value: "us" },
+  { label: "United Kingdom", value: "uk" },
+  { label: "Canada", value: "ca" },
+  { label: "Australia", value: "au" },
+  { label: "Germany", value: "de" },
+  { label: "France", value: "fr" },
+  { label: "Japan", value: "jp" },
+  { label: "China", value: "cn" },
+];
+
+const comboboxInterestsOptions = [
+  { label: "Web Development", value: "web" },
+  { label: "Mobile Development", value: "mobile" },
+  { label: "UI/UX Design", value: "design" },
+  { label: "Data Science", value: "data" },
+  { label: "Machine Learning", value: "ml" },
+  { label: "DevOps", value: "devops" },
+];
+
+const signaturePadSchema = {
+  type: "object",
+  properties: {
+    signature: {
+      type: "string",
+      minLength: 1,
+      errorMessage: {
+        minLength: "Please provide your signature",
+      },
+    },
+  },
+  required: ["signature"],
+};
+
+const sortableListSchema = {
+  type: "object",
+  properties: {
+    priorities: {
+      type: "array",
+      minItems: 1,
+      errorMessage: {
+        minItems: "Please add at least one priority",
+      },
+    },
+  },
+  required: ["priorities"],
+};
+
+const editorSchema = {
+  type: "object",
+  properties: {
+    content: {
+      type: "string",
+      minLength: 1,
+      errorMessage: {
+        minLength: "Please enter some content",
+      },
+    },
+  },
+  required: ["content"],
+};
+
 export const FormDemo = () => {
   const formRef = useRef<HTMLFormElement>(null);
 
@@ -797,7 +887,7 @@ export const FormDemoCompleteForm = () => {
       onSubmit={handleOnSubmit}
       errors={formErrors}
       id="form-complete"
-      className="flex flex-col gap-1 smash"
+      className="flex flex-col gap-1"
     >
       <FormAlert formData={formDataForAlert} />
       <FormField field={name} label="Full Name *">
@@ -826,7 +916,7 @@ export const FormDemoCompleteForm = () => {
         field={interests}
         label="Select your interests *"
         options={interestsOptions}
-        className="bg-gray-1 p-2 border border-gray-a6 rounded-sm my-1"
+        className="my-1"
       />
       <FormCheckbox
         field={terms}
@@ -1034,9 +1124,9 @@ export const FormDemoWithSortableList = () => {
 
   React.useEffect(() => {
     if (!Array.isArray(priorities.value)) {
-      priorities.setValue(["High Priority", "Medium Priority", "Low Priority"] as any);
+      priorities.setValue(["High Priority", "Medium Priority", "Low Priority"]);
     }
-  }, []);
+  }, [priorities]);
 
   const { isValid, errors } = validateFormData(
     sortableListSchema,

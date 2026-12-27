@@ -344,3 +344,28 @@
     @slot;
   }
 }
+
+:root {
+  --docs-search-height: 60vh;
+  --docs-menu-height: 80svh;
+  --docs-toc-height: 50vh;
+  --docs-sidebar-height: calc(100svh - var(--fd-nav-height));
+}
+
+@media (width >= 64rem) {
+  #nd-docs-layout.docs-expanded {
+    --fd-sidebar-width: var(--sidebar-width);
+  }
+}
+
+@media (width < 80rem) {
+  :root:has(#nd-tocnav) {
+    --fd-tocnav-height: calc(3 * var(--spacing));
+  }
+}
+
+@media (width >= 80rem) {
+  :root:has(#nd-docs-layout) {
+    --fd-toc-width: calc(22 * var(--spacing));
+  }
+}

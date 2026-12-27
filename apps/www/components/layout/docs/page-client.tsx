@@ -23,7 +23,6 @@ import {
   type BreadcrumbOptions,
   getBreadcrumbItemsFromPath,
 } from "fumadocs-core/breadcrumb";
-import { useNav } from "@/components/layout/contexts/layout";
 import { isActive } from "@/utils/is-active";
 import {
   Collapsible,
@@ -52,8 +51,8 @@ export function PageTOCPopoverTrigger(props: ComponentProps<"button">) {
   const showItem = selected !== -1 && !open;
 
   return (
-    <CollapsibleTrigger
-      {...props}
+    <CollapsibleTrigger asChild>
+      <button type="button" {...props}
       className={cn(
         "flex w-full h-(--fd-tocnav-height) items-center text-sm text-fd-muted-foreground gap-1 pl-1.5 pr-2 py-1 text-start focus-visible:outline-none [&_svg]:size-1 md:px-2",
         props.className
@@ -89,6 +88,7 @@ export function PageTOCPopoverTrigger(props: ComponentProps<"button">) {
           open && "rotate-180"
         )}
       />
+      </button>
     </CollapsibleTrigger>
   );
 }
@@ -153,12 +153,13 @@ function ProgressCircle({
 
 export function PageTOCPopoverContent(props: ComponentProps<"div">) {
   return (
-    <CollapsibleContent
-      data-toc-popover=""
+    <CollapsibleContent asChild>
+      <div data-toc-popover=""
       {...props}
-      className={cn("flex flex-col px-4 max-h-[50vh] md:px-6", props.className)}
+      className={cn("flex flex-col px-4 max-h-(--docs-toc-height) md:px-6", props.className)}
     >
       {props.children}
+      </div>
     </CollapsibleContent>
   );
 }
@@ -168,7 +169,6 @@ export function PageTOCPopover(props: ComponentProps<"div">) {
   const [open, setOpen] = useState(false);
   const { state, isMobile } = useSidebar();
   const collapsed = state === "collapsed" || isMobile;
-  const { isTransparent } = useNav();
 
   const onClick = useCallback(
     (e: Event) => {
@@ -204,7 +204,7 @@ export function PageTOCPopover(props: ComponentProps<"div">) {
           id="nd-tocnav"
           {...props}
           className={cn(
-            "fixed pr-(--removed-body-scroll-bar-size,0) z-10 border-b transition-colors bg-gray-2 xl:hidden max-xl:on-root:[--fd-tocnav-height:40px]",
+            "fixed pr-(--removed-body-scroll-bar-size,0) z-10 border-b transition-colors bg-gray-2 xl:hidden",
             open && "shadow-lg",
             props.className
           )}
@@ -313,7 +313,7 @@ export function PageFooter({ items, ...props }: FooterProps) {
 
 function FooterItem({ item, index }: { item: Item; index: 0 | 1 }) {
   const { text } = useDocsI18n();
-  const Icon = index === 0 ? ChevronLeft : ChevronRight;
+  const DirectionIcon = index === 0 ? ChevronLeft : ChevronRight;
 
   return (
     <Link
@@ -329,7 +329,7 @@ function FooterItem({ item, index }: { item: Item; index: 0 | 1 }) {
           index === 1 && "flex-row-reverse"
         )}
       >
-        <Icon className="-mx-0.5 icon shrink-0 rtl:rotate-180" />
+        <DirectionIcon className="-mx-0.5 icon shrink-0 rtl:rotate-180" />
         <p className="m-0">{item.name}</p>
       </div>
       <p className="text-fd-muted-foreground truncate m-0">
@@ -403,7 +403,7 @@ export function PageTOC(props: ComponentProps<"div">) {
       id="nd-toc"
       {...props}
       className={cn(
-        "fixed bottom-0 pt-3.5 pb-2 pr-(--removed-body-scroll-bar-size,0) xl:on-root:[--fd-toc-width:286px] max-xl:hidden",
+        "fixed bottom-0 pt-3.5 pb-2 pr-(--removed-body-scroll-bar-size,0) max-xl:hidden",
         props.className
       )}
       style={{

@@ -2,19 +2,19 @@ import { useEffect, useState } from "react";
 import { Progress } from "../registry/default/components/ui/Progress";
 
 export const Default = () => (
-  <div className="w-[300px]">
+  <div className="w-23">
     <Progress value={60} />
   </div>
 );
 
 export const Zero = () => (
-  <div className="w-[300px]">
+  <div className="w-23">
     <Progress value={0} />
   </div>
 );
 
 export const Complete = () => (
-  <div className="w-[300px]">
+  <div className="w-23">
     <Progress value={100} />
   </div>
 );
@@ -28,7 +28,7 @@ export const Simulated = () => {
   }, []);
 
   return (
-    <div className="w-[300px]">
+    <div className="w-23">
       <Progress value={progress} />
     </div>
   );

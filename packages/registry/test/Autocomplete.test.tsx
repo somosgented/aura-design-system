@@ -15,7 +15,6 @@ import {
   AutocompleteStatus,
 } from "../registry/default/components/ui/Autocomplete";
 import { describe, expect, it } from "vitest";
-import * as React from "react";
 
 const items = [
   { label: "Apple", value: "apple" },
@@ -60,7 +59,7 @@ describe("Autocomplete", () => {
     expect(surface).not.toHaveClass("shadow-md");
   });
 
-  it("lets className override item, separator, label, empty, and status", () => {
+  it("lets className override item, separator, label, empty, and status", async () => {
     render(
       <Autocomplete items={items} open onOpenChange={() => {}}>
         <AutocompleteInput aria-label="Search items" />
@@ -94,11 +93,11 @@ describe("Autocomplete", () => {
 
     expect(screen.getByText("Fruit")).toHaveClass("text-accent-11");
     expect(screen.getByText("Fruit")).not.toHaveClass("text-gray-12");
-    expect(screen.getByText("Loading")).toHaveClass("text-accent-11");
-    expect(screen.getByText("Loading")).not.toHaveClass("text-gray-12");
+    expect(await screen.findByText("Loading")).toHaveClass("text-accent-11");
+    expect(await screen.findByText("Loading")).not.toHaveClass("text-gray-12");
   });
 
-  it("lets className override the empty state", () => {
+  it("lets className override the empty state", async () => {
     render(
       <Autocomplete items={items} open onOpenChange={() => {}} value="zzzz">
         <AutocompleteInput aria-label="Search items" />
@@ -110,8 +109,8 @@ describe("Autocomplete", () => {
       </Autocomplete>,
     );
 
-    expect(screen.getByText("No items found.")).toHaveClass("text-accent-11");
-    expect(screen.getByText("No items found.")).not.toHaveClass("text-gray-12");
+    expect(await screen.findByText("No items found.")).toHaveClass("text-accent-11");
+    expect(await screen.findByText("No items found.")).not.toHaveClass("text-gray-12");
   });
 
   it("dims a disabled item to 50%", () => {

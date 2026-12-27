@@ -28,7 +28,6 @@ const skills = [
 export const BadgeOverflowDemo = () => (
   <div className="w-64">
     <BadgeOverflow
-      className="gap-1"
       items={[...frameworks]}
       renderBadge={(_, label) => <Badge variant="secondary">{label}</Badge>}
     />
@@ -38,9 +37,8 @@ export const BadgeOverflowDemo = () => (
 export const BadgeOverflowDemoWithObjects = () => (
   <div className="w-64">
     <BadgeOverflow
-      className="gap-1"
       items={[...skills]}
-      getBadgeLabel={(item) => item.name}
+      getBadgeLabel={(item: (typeof skills)[number]) => item.name}
       renderBadge={(_, label) => <Badge variant="secondary">{label}</Badge>}
     />
   </div>
@@ -49,7 +47,6 @@ export const BadgeOverflowDemoWithObjects = () => (
 export const BadgeOverflowDemoMultiLine = () => (
   <div className="w-64">
     <BadgeOverflow
-      className="gap-1"
       items={[...frameworks]}
       lineCount={2}
       renderBadge={(_, label) => <Badge variant="secondary">{label}</Badge>}
@@ -60,11 +57,10 @@ export const BadgeOverflowDemoMultiLine = () => (
 export const BadgeOverflowDemoCustomOverflow = () => (
   <div className="w-64">
     <BadgeOverflow
-      className="gap-1"
       items={[...frameworks]}
       renderBadge={(_, label) => <Badge variant="secondary">{label}</Badge>}
       renderOverflow={(count) => (
-        <Badge className="bg-accent-9 text-accent-contrast hover:bg-accent-10">
+        <Badge>
           +{count} more
         </Badge>
       )}
@@ -88,7 +84,6 @@ export const BadgeOverflowDemoInteractiveTags = () => {
   return (
     <div className="flex w-80 flex-col gap-2">
       <BadgeOverflow
-        className="gap-1"
         items={tags}
         lineCount={2}
         renderBadge={(item) => (

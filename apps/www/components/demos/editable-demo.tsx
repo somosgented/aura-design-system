@@ -16,10 +16,10 @@ import { Button } from "@/components/ui/Button";
 export const EditableDemo = () => (
   <Editable defaultValue="Untitled document" placeholder="Enter a title…">
     <EditableLabel>Title</EditableLabel>
-    <EditableArea className="flex w-full items-center gap-0.5">
+    <EditableArea asChild><div className="flex w-full items-center gap-0.5">
       <EditablePreview />
       <EditableInput />
-    </EditableArea>
+    </div></EditableArea>
     <EditableToolbar>
       <EditableSubmit asChild>
         <Button type="button" variant="pill" size="sm">
@@ -39,10 +39,10 @@ export const EditableDemoWithTrigger = () => (
   <Editable defaultValue="Click the pencil to edit" placeholder="Empty…">
     <EditableLabel>Project name</EditableLabel>
     <div className="flex items-center gap-0.5">
-      <EditableArea className="flex min-w-0 flex-1 items-center">
+      <EditableArea asChild><div className="flex min-w-0 flex-1 items-center">
         <EditablePreview />
         <EditableInput />
-      </EditableArea>
+      </div></EditableArea>
       <EditableTrigger asChild>
         <Button type="button" variant="pill" size="icon" aria-label="Edit">
           <Pencil1Icon className="icon" />
@@ -71,10 +71,10 @@ export const EditableDemoDoubleClick = () => (
     triggerMode="dblclick"
   >
     <EditableLabel>Nickname</EditableLabel>
-    <EditableArea className="flex w-full items-center gap-0.5">
+    <EditableArea asChild><div className="flex w-full items-center gap-0.5">
       <EditablePreview />
       <EditableInput />
-    </EditableArea>
+    </div></EditableArea>
     <EditableToolbar>
       <EditableSubmit asChild>
         <Button type="button" variant="pill" size="sm">
@@ -97,10 +97,10 @@ export const EditableDemoAutosize = () => (
     autosize
   >
     <EditableLabel>Short label</EditableLabel>
-    <EditableArea className="flex items-center gap-0.5">
+    <EditableArea asChild><div className="flex items-center gap-0.5">
       <EditablePreview />
       <EditableInput />
-    </EditableArea>
+    </div></EditableArea>
     <EditableToolbar>
       <EditableSubmit asChild>
         <Button type="button" variant="pill" size="sm">
@@ -138,10 +138,10 @@ export const EditableDemoTodoList = () => {
             }}
             placeholder="Todo…"
           >
-            <EditableArea className="flex w-full items-center gap-0.5">
+            <EditableArea asChild><div className="flex w-full items-center gap-0.5">
               <EditablePreview className="w-full" />
               <EditableInput />
-            </EditableArea>
+            </div></EditableArea>
           </Editable>
         </li>
       ))}
@@ -168,10 +168,10 @@ export const EditableDemoWithForm = () => {
         required
       >
         <EditableLabel>Display name</EditableLabel>
-        <EditableArea className="flex w-full items-center gap-0.5">
+        <EditableArea asChild><div className="flex w-full items-center gap-0.5">
           <EditablePreview />
           <EditableInput />
-        </EditableArea>
+        </div></EditableArea>
         <EditableToolbar>
           <EditableSubmit asChild>
             <Button type="button" variant="pill" size="sm">

@@ -1,11 +1,11 @@
 "use client"
-import { $convertToMarkdownString, CHECK_LIST, ELEMENT_TRANSFORMERS, MULTILINE_ELEMENT_TRANSFORMERS, TEXT_FORMAT_TRANSFORMERS, TEXT_MATCH_TRANSFORMERS, TRANSFORMERS } from "@lexical/markdown";
+import { $convertToMarkdownString, CHECK_LIST, ELEMENT_TRANSFORMERS, MULTILINE_ELEMENT_TRANSFORMERS, TEXT_FORMAT_TRANSFORMERS, TEXT_MATCH_TRANSFORMERS } from "@lexical/markdown";
 import { useLexicalComposerContext } from "@lexical/react/LexicalComposerContext";
 import { useEffect } from "react";
 import { HR } from "../transformers/markdown-hr-transformer";
 import { IMAGE } from "../transformers/markdown-image-transformer";
 
-export function ConverToMarkdownChangePlugin({ onChange }: { onChange: (state: any) => void }) {
+export function ConverToMarkdownChangePlugin({ onChange }: { onChange: (state: string) => void }) {
     const [editor] = useLexicalComposerContext();
 
     useEffect(() => {

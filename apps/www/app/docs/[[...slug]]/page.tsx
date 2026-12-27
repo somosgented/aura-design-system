@@ -13,7 +13,7 @@ type PageProps = {
   params: Promise<{ slug?: string[] }>;
 };
 
-function parseFrontmatter(raw: string) {
+function parseFrontmatter(raw: string): { links?: Record<string, string> } {
   const frontmatterRegex = /^---\s*\n([\s\S]*?)\n---\s*\n/;
   const match = raw.match(frontmatterRegex);
 
@@ -22,7 +22,7 @@ function parseFrontmatter(raw: string) {
   }
 
   const yamlContent = match[1];
-  const attributes: Record<string, any> = {};
+  const attributes: Record<string, string | Record<string, string>> & { links?: Record<string, string> } = {};
 
   const lines = yamlContent.split("\n");
   let inLinks = false;
@@ -95,14 +95,14 @@ export default async function Page(props: PageProps) {
       {links ? (
         <div className="flex items-center gap-1 mb-1">
           {links?.doc && (
-            <Badge variant="secondary" className="rounded-full" asChild>
+            <Badge variant="secondary" asChild>
               <a href={links.doc} target="_blank" rel="noreferrer">
                 Docs <ArrowTopRightIcon className="icon" />
               </a>
             </Badge>
           )}
           {links?.api && (
-            <Badge variant="secondary" className="rounded-full" asChild>
+            <Badge variant="secondary" asChild>
               <a href={links.api} target="_blank" rel="noreferrer">
                 API Reference <ArrowTopRightIcon className="icon" />
               </a>

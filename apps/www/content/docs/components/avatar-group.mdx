@@ -37,8 +37,6 @@ Make sure that `namespace` is set in your component.json file. Namespace docs: [
 pnpm dlx shadcn@latest add @aura/avatar-group
 ```
 
-
-
 ### Manual
 
 <Steps>
@@ -69,9 +67,6 @@ export function cn(...inputs: ClassValue[]) {
 ```tsx
 "use client";
 
-/**
- * @description Overlapping avatars with truncation, orientation, and custom overflow.
- */
 import * as React from "react";
 import { Slot } from "@radix-ui/react-slot";
 import { cva, type VariantProps } from "class-variance-authority";
@@ -121,7 +116,6 @@ const avatarGroupVariants = cva("flex items-center", {
   },
 });
 
-/** Non-circle radii. `rounded-full` is the round avatar, not a square shape. */
 const SQUARE_RADIUS =
   /(?:^|\s)rounded(?:-(?:none|sm|md|lg|xl|2xl|3xl))?(?=\s|$)/;
 
@@ -165,9 +159,6 @@ function cutoutMaskImage(options: {
   const cutsStart = reverse ? direction !== "ltr" : direction === "ltr";
 
   if (isSquare) {
-    // Same midline depth as the circular bite, plus 2px, so squares overlap
-    // instead of sitting edge to edge. A straight edge follows `rounded-none`
-    // and the flat side of a `rounded-md` stack; outer corners stay on the avatar.
     const cut = `${Number((Math.max(maskRadius - maskOffset, 0) + 2).toFixed(2))}px`;
     if (orientation === "vertical") {
       return cutsStart
@@ -204,25 +195,18 @@ function cutoutMaskImage(options: {
 interface AvatarGroupProps
   extends React.ComponentProps<"div">,
     VariantProps<typeof avatarGroupVariants> {
-  /** Pixel size applied to each item (default matches Aura `size-3` = 39px). */
   size?: number;
-  /** Max visible slots including the overflow indicator when truncating. */
   max?: number;
   asChild?: boolean;
   reverse?: boolean;
-  /**
-   * Cutout shape. `round` (default) uses a circular mask. `square` uses a
-   * straight mask and drops `rounded-full`, so `rounded-none` and `rounded-md`
-   * avatars keep a gap. Square radii on a child are detected either way.
-   */
   shape?: AvatarGroupShape;
   renderOverflow?: (count: number) => React.ReactNode;
 }
 
 function AvatarGroup(props: AvatarGroupProps) {
   const {
-    orientation = "horizontal",
-    direction = "ltr",
+    orientation: orientationProp,
+    direction: directionProp,
     size = 39,
     max,
     asChild,
@@ -234,6 +218,8 @@ function AvatarGroup(props: AvatarGroupProps) {
     ...rootProps
   } = props;
 
+  const orientation = orientationProp ?? "horizontal";
+  const direction = directionProp ?? "ltr";
   const childrenArray = React.Children.toArray(children).filter(
     React.isValidElement,
   );
@@ -330,11 +316,12 @@ function AvatarGroupItem(props: AvatarGroupItemProps) {
     style,
   } = props;
 
-  if (!React.isValidElement<{ className?: string; style?: React.CSSProperties; "data-slot"?: string }>(child)) {
+  if (!React.isValidElement<{ shape?: "round" | "square" | "rounded"; className?: string; style?: React.CSSProperties; "data-slot"?: string }>(child)) {
     return child;
   }
 
-  const isSquare = resolvesToSquare(shape, child.props.className);
+  const childHasCorners = child.props.shape === "square" || child.props.shape === "rounded";
+  const isSquare = childHasCorners || resolvesToSquare(shape, child.props.className);
   const shouldMask =
     orientation === "vertical" && direction === "rtl" && reverse
       ? index !== itemCount - 1
@@ -364,7 +351,7 @@ function AvatarGroupItem(props: AvatarGroupItemProps) {
       : { "data-slot": "avatar-group-item" }),
     className: cn(
       "size-full shrink-0 overflow-hidden [&_img]:size-full",
-      radiusClass(isSquare, child.props.className),
+      !childHasCorners && radiusClass(isSquare, child.props.className),
       isSquare ? stripCircle(child.props.className) : child.props.className,
       className,
     ),
@@ -378,6 +365,7 @@ function AvatarGroupItem(props: AvatarGroupItemProps) {
 
 export { AvatarGroup, avatarGroupVariants };
 export type { AvatarGroupProps };
+
 ```
   </Step>
 </Steps>
@@ -467,7 +455,7 @@ export const Reverse = () => (
 
 ### Square
 
-The circular mask only follows round avatars. `shape="square"` uses a straight cutout, so `rounded-none` and `rounded-md` avatars keep a gap. A child with one of those radii is detected even when `shape` stays `round`.
+The group uses a straight cutout for avatars with `shape="rounded"` or `shape="square"`. Set `shape="square"` on the group to apply the straight cutout to the whole stack, including the overflow indicator.
 
 ```tsx
 export const Square = () => (
@@ -477,7 +465,7 @@ export const Square = () => (
         <PersonAvatar
           key={person.fallback}
           person={person}
-          className="rounded-none"
+          shape="square"
         />
       ))}
     </AvatarGroup>
@@ -486,7 +474,7 @@ export const Square = () => (
         <PersonAvatar
           key={person.fallback}
           person={person}
-          className="rounded-md"
+          shape="rounded"
         />
       ))}
     </AvatarGroup>
@@ -500,15 +488,14 @@ export const Square = () => (
 export const WithIcons = () => (
   <AvatarGroup size={39}>
     <Avatar>
-      <AvatarFallback className="bg-accent-3 text-accent-11">A</AvatarFallback>
+      <AvatarFallback><span className="flex size-full items-center justify-center bg-accent-3 text-accent-11">A</span></AvatarFallback>
     </Avatar>
     <Avatar>
-      <AvatarFallback className="bg-gray-4 text-gray-12">B</AvatarFallback>
+      <AvatarFallback><span className="flex size-full items-center justify-center bg-gray-4 text-gray-12">B</span></AvatarFallback>
     </Avatar>
     <Avatar>
-      <AvatarFallback className="bg-info text-info-contrast">C</AvatarFallback>
+      <AvatarFallback><span className="flex size-full items-center justify-center bg-info text-info-contrast">C</span></AvatarFallback>
     </Avatar>
   </AvatarGroup>
 )
 ```
-

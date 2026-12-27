@@ -5,7 +5,6 @@ import { ImageIcon } from "@radix-ui/react-icons";
 import { useToolbarContext } from "../../context/toolbar-context";
 import { InsertImageDialog } from "../images-plugin";
 import Button from "@/components/ui/Button";
-import { Toggle } from "@/components/ui/Toggle";
 
 export function InsertImage() {
   const { activeEditor, showModal } = useToolbarContext();
@@ -13,7 +12,7 @@ export function InsertImage() {
   return (
     <Button
       mode="pill"
-      onClick={(e) => {
+      onClick={() => {
         showModal("Insertar imagen", (onClose) => (
           <InsertImageDialog activeEditor={activeEditor} onClose={onClose} />
         ));

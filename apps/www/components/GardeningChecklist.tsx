@@ -5,7 +5,6 @@ import Image from "next/image";
 import { AspectRatio } from "@/components/ui/AspectRatio";
 import { Card } from "@/components/ui/Card";
 import { Checkbox } from "@/components/ui/Checkbox";
-import { Label } from "@/components/ui/Label";
 
 export function GardeningChecklist() {
   return (
@@ -22,48 +21,38 @@ export function GardeningChecklist() {
         />
       </AspectRatio>
 
-      <Card className="absolute bottom-1.5 right-1.5 w-16 p-1.5 bg-gray-2 shadow-lg border-gray-6 rotate-[-2deg] hover:rotate-0 transition-transform duration-300">
+      <div className="absolute rounded-md border bottom-1.5 right-1.5 w-16 p-1.5 bg-gray-2 shadow-lg border-gray-6 -rotate-2 hover:rotate-0 transition-transform duration-300">
         <h4 className="h4  text-lg mb-1 text-success-contrast">To Water</h4>
         <div className="space-y-1">
           <div className="flex items-center space-x-1">
-            <Checkbox
-              id="plant1"
-              className="data-[state=checked]:bg-success data-[state=checked]:border-success-contrast"
-            />
-            <Label
+            <Checkbox id="plant1" />
+            <label
               htmlFor="plant1"
               className="text-sm font-medium text-gray-12"
             >
               Snake plant
-            </Label>
+            </label>
           </div>
           <div className="flex items-center space-x-1">
-            <Checkbox
-              id="plant2"
-              defaultChecked
-              className="data-[state=checked]:bg-success data-[state=checked]:border-success-contrast"
-            />
-            <Label
+            <Checkbox id="plant2" defaultChecked />
+            <label
               htmlFor="plant2"
               className="text-sm font-medium text-gray-11 line-through opacity-50"
             >
               Pothos
-            </Label>
+            </label>
           </div>
           <div className="flex items-center space-x-1">
-            <Checkbox
-              id="plant3"
-              className="data-[state=checked]:bg-success data-[state=checked]:border-success-contrast"
-            />
-            <Label
+            <Checkbox id="plant3" />
+            <label
               htmlFor="plant3"
               className="text-sm font-medium text-gray-12"
             >
               Monstera
-            </Label>
+            </label>
           </div>
         </div>
-      </Card>
+      </div>
     </Card>
   );
 }

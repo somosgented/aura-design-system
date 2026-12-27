@@ -110,7 +110,6 @@ function SegmentedInput(props: SegmentedInputProps) {
     <SegmentedInputContext.Provider value={contextValue}>
       <RootPrimitive
         role="group"
-        aria-orientation={orientation}
         data-slot="segmented-input"
         data-orientation={orientation}
         data-disabled={disabled ? "" : undefined}
@@ -189,7 +188,7 @@ const segmentedInputItemVariants = cva(
 
 interface SegmentedInputItemProps
   extends
-    React.ComponentProps<"input">,
+    React.ComponentProps<typeof Input>,
     Omit<VariantProps<typeof segmentedInputItemVariants>, "size"> {
   asChild?: boolean;
 }

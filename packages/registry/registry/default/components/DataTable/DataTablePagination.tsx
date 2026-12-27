@@ -105,8 +105,19 @@ export function DataTablePagination<TData>({
           : defaultSummary}
       </div>
       <div className="flex flex-wrap items-center gap-1">
-     
-        
+        {sortControl}
+        <Select value={String(pageSize)} onValueChange={(value) => table.setPageSize(Number(value))}>
+          <SelectTrigger aria-label="Rows per page">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectGroup>
+              {resolvedPageSizes.map((size) => (
+                <SelectItem key={size} value={String(size)}>{size}</SelectItem>
+              ))}
+            </SelectGroup>
+          </SelectContent>
+        </Select>
         <div className="flex items-center gap-0.5">
           <Button
            variant="pill"
@@ -139,7 +150,7 @@ export function DataTablePagination<TData>({
             type="button"
             onClick={() => table.nextPage()}
             isDisabled={!table.getCanNextPage() || filteredRows === 0}
-            aria-label="Previous page"
+            aria-label="Next page"
           >
             <ChevronRightIcon className="icon" />
           </Button>

@@ -19,16 +19,20 @@ function Breadcrumb({ className, ...props }: React.ComponentProps<"nav">) {
   );
 }
 
-type Crumb = {
-  item: React.ReactElement;
-  separator: React.ReactElement | null;
+type CrumbProps = React.ComponentProps<"li"> & {
+  "data-breadcrumb"?: "middle" | "ellipsis";
 };
 
-function isElement(node: React.ReactNode): node is React.ReactElement {
+type Crumb = {
+  item: React.ReactElement<CrumbProps>;
+  separator: React.ReactElement<CrumbProps> | null;
+};
+
+function isElement(node: React.ReactNode): node is React.ReactElement<CrumbProps> {
   return React.isValidElement(node);
 }
 
-function isSeparator(node: React.ReactNode): node is React.ReactElement {
+function isSeparator(node: React.ReactNode): node is React.ReactElement<CrumbProps> {
   return isElement(node) && node.type === BreadcrumbSeparator;
 }
 
@@ -57,8 +61,8 @@ function readCrumbs(children: React.ReactNode): Crumb[] {
 }
 
 function clonePart(
-  node: React.ReactElement,
-  props: React.ComponentProps<"li"> & { key?: React.Key },
+  node: React.ReactElement<CrumbProps>,
+  props: CrumbProps,
 ) {
   const { key, ...rest } = props;
   const current = node.props as { className?: string };
@@ -70,8 +74,8 @@ function clonePart(
 }
 
 function separatorNode(
-  source: React.ReactElement | null,
-  props?: React.ComponentProps<"li"> & { key?: React.Key },
+  source: React.ReactElement<CrumbProps> | null,
+  props?: CrumbProps,
 ) {
   if (!source) return <BreadcrumbSeparator {...props} />;
   return clonePart(source, props ?? {});

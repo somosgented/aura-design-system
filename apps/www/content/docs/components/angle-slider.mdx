@@ -1,6 +1,6 @@
 ---
 title: Angle Slider
-description: A circular slider for selecting an angle or value along an arc.
+description: A circular slider for selecting an angle or value along an arc. Set tone to accent or gray to style the range and thumb.
 ---
 
 import { ComponentPreview } from "@/components/ComponentPreview"
@@ -9,7 +9,7 @@ import { Steps, Step } from "fumadocs-ui/components/steps"
 
 ## Preview
 
-<ComponentPreview name="angle-slider-demo" description="A circular slider for selecting an angle or value along an arc.">
+<ComponentPreview name="angle-slider-demo" description="A circular slider for selecting an angle or value along an arc. Set tone to accent or gray to style the range and thumb.">
 
 ```tsx
 import * as React from "react";
@@ -40,15 +40,13 @@ export function AngleSliderDemo() {
 
 `max` defaults to **360**. Callers that omitted `max` previously received `100`. Pass `max={100}` to keep that range.
 
-The root exposes `--angle-slider-size` from the `size` prop and `--angle-slider-padding` as `calc(var(--spacing) * 1.5)` (19.5px on the 13px scale). The box, track, range, thumb, and value are positioned from those variables. The track rail’s stroke comes from `stroke-gray-6` on `data-slot="angle-slider-track-rail"`, so a parent `*:data-[slot=angle-slider-track-rail]:stroke-*` class can restyle it.
+The root exposes `--angle-slider-size` from the `size` prop and `--angle-slider-padding` as `calc(var(--spacing) * 1.5)` (19.5px on the 13px scale). The box, track, range, thumb, and value are positioned from those variables. Use `tone="gray"` for a neutral range and thumb. The default tone is `accent`.
 
 ## Installation
 Make sure that `namespace` is set in your component.json file. Namespace docs: [Learn more about namespaces](/docs/namespace)
 ```bash
 pnpm dlx shadcn@latest add @aura/angle-slider
 ```
-
-
 
 ### Manual
 
@@ -78,32 +76,21 @@ export function cn(...inputs: ClassValue[]) {
     Copy and paste the compose refs utility into your `utils/compose-refs.tsx` file.
 
 ```tsx
-/**
- * @see https://github.com/radix-ui/primitives/blob/main/packages/react/compose-refs/src/compose-refs.tsx
- */
- 
+
 import * as React from "react";
- 
+
 type PossibleRef<T> = React.Ref<T> | undefined;
- 
-/**
- * Set a given ref to a given value
- * This utility takes care of different types of refs: callback refs and RefObject(s)
- */
+
 function setRef<T>(ref: PossibleRef<T>, value: T) {
   if (typeof ref === "function") {
     return ref(value);
   }
- 
+
   if (ref !== null && ref !== undefined) {
     ref.current = value;
   }
 }
- 
-/**
- * A utility to compose multiple refs together
- * Accepts callback refs and RefObject(s)
- */
+
 function composeRefs<T>(...refs: PossibleRef<T>[]): React.RefCallback<T> {
   return (node) => {
     let hasCleanup = false;
@@ -114,11 +101,9 @@ function composeRefs<T>(...refs: PossibleRef<T>[]): React.RefCallback<T> {
       }
       return cleanup;
     });
- 
-    // React <19 will log an error to the console if a callback ref returns a
-    // value. We don't use ref cleanups internally so this will only happen if a
-    // user's ref callback returns a value, which we only expect if they are
-    // using the cleanup functionality added in React 19.
+
+    // React <19 logs an error when a callback ref returns a value. Only return a
+    // cleanup when a caller's ref uses the React 19 cleanup form.
     if (hasCleanup) {
       return () => {
         for (let i = 0; i < cleanups.length; i++) {
@@ -133,17 +118,30 @@ function composeRefs<T>(...refs: PossibleRef<T>[]): React.RefCallback<T> {
     }
   };
 }
- 
-/**
- * A custom hook that composes multiple refs
- * Accepts callback refs and RefObject(s)
- */
+
 function useComposedRefs<T>(...refs: PossibleRef<T>[]): React.RefCallback<T> {
-  // biome-ignore lint/correctness/useExhaustiveDependencies: we want to memoize by all values
-  return React.useCallback(composeRefs(...refs), refs);
+  const [first, second] = refs;
+  const additional = refs.length > 2 ? refs.slice(2) : undefined;
+  return React.useMemo(
+    () => composeRefs(first, second, ...(additional ?? [])),
+    [first, second, additional],
+  );
 }
- 
-export { composeRefs, useComposedRefs };
+
+function composeEventHandlers<E extends { defaultPrevented: boolean }>(
+  originalEventHandler?: (event: E) => void,
+  ourEventHandler?: (event: E) => void,
+  { checkForDefaultPrevented = true } = {},
+) {
+  return function handleEvent(event: E) {
+    originalEventHandler?.(event);
+    if (checkForDefaultPrevented === false || !event.defaultPrevented) {
+      return ourEventHandler?.(event);
+    }
+  };
+}
+
+export { composeRefs, useComposedRefs, composeEventHandlers };
 ```
   </Step>
   <Step>
@@ -207,9 +205,6 @@ export { useLazyRef };
 ```tsx
 "use client";
 
-/**
- * @description A visually hidden input that mirrors a control for form submission.
- */
 import * as React from "react";
 
 type InputValue = string[] | string;
@@ -376,9 +371,6 @@ export { VisuallyHiddenInput };
 ```tsx
 "use client";
 
-/**
- * @description A circular slider for selecting an angle or value along an arc.
- */
 import * as React from "react";
 import { Direction as DirectionPrimitive, Slot as SlotPrimitive } from "radix-ui";
 
@@ -395,7 +387,6 @@ const THUMB_NAME = "AngleSliderThumb";
 const PAGE_KEYS = ["PageUp", "PageDown"];
 const ARROW_KEYS = ["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"];
 
-/** Inset on the 13px scale: 1.5 × `--spacing` (19.5px), the step for the old 20px inset. */
 const ANGLE_SLIDER_PADDING = "calc(var(--spacing) * 1.5)";
 const ANGLE_SLIDER_PADDING_PX = 19.5;
 
@@ -565,6 +556,7 @@ function useSliderContext(consumerName: string) {
 }
 
 interface AngleSliderProps extends Omit<DivProps, "defaultValue"> {
+  tone?: "accent" | "gray";
   value?: number[];
   defaultValue?: number[];
   onValueChange?: (value: number[]) => void;
@@ -604,6 +596,7 @@ function AngleSlider(props: AngleSliderProps) {
     disabled = false,
     inverted = false,
     asChild,
+    tone = "accent",
     className,
     ref,
     onPointerMove: onPointerMoveProp,
@@ -976,11 +969,12 @@ function AngleSlider(props: AngleSliderProps) {
         <RootPrimitive
           data-disabled={disabled ? "" : undefined}
           data-slot="angle-slider"
+          data-tone={tone}
           dir={dir}
           {...restRootProps}
           ref={composedRef}
           className={cn(
-            "relative touch-none select-none",
+            "group/angle-slider relative touch-none select-none",
             disabled && "opacity-50",
             className,
           )}
@@ -1123,7 +1117,7 @@ function AngleSliderRange(props: React.ComponentProps<"path">) {
       strokeLinecap="round"
       vectorEffect="non-scaling-stroke"
       {...rangeProps}
-      className={cn("stroke-accent-9", className)}
+      className={cn("stroke-accent-9 group-data-[tone=gray]/angle-slider:stroke-gray-12", className)}
     />
   );
 }
@@ -1185,14 +1179,15 @@ function AngleSliderThumb(props: AngleSliderThumbProps) {
     };
   }, [value, store]);
 
+  const { onFocus: onFocusProp } = props;
   const onFocus = React.useCallback(
     (event: React.FocusEvent<ThumbElement>) => {
-      props.onFocus?.(event);
+      onFocusProp?.(event);
       if (event.defaultPrevented) return;
 
       store.setState("valueIndexToChange", index);
     },
-    [props.onFocus, store, index],
+    [onFocusProp, store, index],
   );
 
   const ThumbPrimitive = asChild ? SlotPrimitive.Slot : "div";
@@ -1214,7 +1209,7 @@ function AngleSliderThumb(props: AngleSliderThumbProps) {
         {...thumbProps}
         ref={composedRef}
         className={cn(
-          "block size-1.5 shrink-0 rounded-full border border-accent-9 bg-gray-1 ring-accent-a6 transition-[color,box-shadow] hover:ring-2 focus-visible:ring-2 focus-visible:outline-none disabled:pointer-events-none disabled:opacity-50",
+          "block size-1.5 shrink-0 rounded-full border border-accent-9 group-data-[tone=gray]/angle-slider:border-gray-12 bg-gray-1 ring-accent-a6 transition-[color,box-shadow] hover:ring-2 focus-visible:ring-2 focus-visible:outline-none disabled:pointer-events-none disabled:opacity-50",
           className,
         )}
         onFocus={onFocus}
@@ -1303,6 +1298,7 @@ export {
   AngleSliderValue,
   useStore as useAngleSlider,
 };
+
 ```
   </Step>
 </Steps>
@@ -1368,18 +1364,18 @@ export const RangeSelection = () => (
 export const Themes = () => (
   <div className="flex flex-wrap items-center justify-center gap-4">
     <AngleSlider defaultValue={[72]}>
-      <AngleSliderTrack className="*:data-[slot=angle-slider-track-rail]:stroke-gray-5">
-        <AngleSliderRange className="stroke-accent-9" />
+      <AngleSliderTrack>
+        <AngleSliderRange />
       </AngleSliderTrack>
-      <AngleSliderThumb className="border-accent-9 bg-gray-1" />
-      <AngleSliderValue className="text-accent-11" />
+      <AngleSliderThumb />
+      <AngleSliderValue />
     </AngleSlider>
-    <AngleSlider defaultValue={[210]}>
-      <AngleSliderTrack className="*:data-[slot=angle-slider-track-rail]:stroke-gray-6">
-        <AngleSliderRange className="stroke-gray-12" />
+    <AngleSlider tone="gray" defaultValue={[210]}>
+      <AngleSliderTrack>
+        <AngleSliderRange />
       </AngleSliderTrack>
-      <AngleSliderThumb className="border-gray-12 bg-gray-1" />
-      <AngleSliderValue className="text-gray-12" />
+      <AngleSliderThumb />
+      <AngleSliderValue />
     </AngleSlider>
   </div>
 )
@@ -1417,4 +1413,3 @@ export const WithForm = () => {
   );
 };
 ```
-

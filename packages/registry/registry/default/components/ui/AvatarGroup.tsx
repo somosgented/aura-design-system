@@ -138,8 +138,8 @@ interface AvatarGroupProps
 
 function AvatarGroup(props: AvatarGroupProps) {
   const {
-    orientation = "horizontal",
-    direction = "ltr",
+    orientation: orientationProp,
+    direction: directionProp,
     size = 39,
     max,
     asChild,
@@ -151,6 +151,8 @@ function AvatarGroup(props: AvatarGroupProps) {
     ...rootProps
   } = props;
 
+  const orientation = orientationProp ?? "horizontal";
+  const direction = directionProp ?? "ltr";
   const childrenArray = React.Children.toArray(children).filter(
     React.isValidElement,
   );
@@ -247,11 +249,12 @@ function AvatarGroupItem(props: AvatarGroupItemProps) {
     style,
   } = props;
 
-  if (!React.isValidElement<{ className?: string; style?: React.CSSProperties; "data-slot"?: string }>(child)) {
+  if (!React.isValidElement<{ shape?: "round" | "square" | "rounded"; className?: string; style?: React.CSSProperties; "data-slot"?: string }>(child)) {
     return child;
   }
 
-  const isSquare = resolvesToSquare(shape, child.props.className);
+  const childHasCorners = child.props.shape === "square" || child.props.shape === "rounded";
+  const isSquare = childHasCorners || resolvesToSquare(shape, child.props.className);
   const shouldMask =
     orientation === "vertical" && direction === "rtl" && reverse
       ? index !== itemCount - 1
@@ -281,7 +284,7 @@ function AvatarGroupItem(props: AvatarGroupItemProps) {
       : { "data-slot": "avatar-group-item" }),
     className: cn(
       "size-full shrink-0 overflow-hidden [&_img]:size-full",
-      radiusClass(isSquare, child.props.className),
+      !childHasCorners && radiusClass(isSquare, child.props.className),
       isSquare ? stripCircle(child.props.className) : child.props.className,
       className,
     ),

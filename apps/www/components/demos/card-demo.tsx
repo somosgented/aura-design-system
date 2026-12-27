@@ -1,3 +1,4 @@
+import NextImage from "next/image";
 import {
   Card,
   CardHeader,
@@ -93,12 +94,12 @@ export const CardDemoNestedCards = () => (
     </CardHeader>
     <CardContent>
       <div className="flex flex-col gap-1">
-        <Card className="bg-gray-3">
+        <Card>
           <CardContent>
             <p className="small text-gray-12">Nested card 1</p>
           </CardContent>
         </Card>
-        <Card className="bg-gray-3">
+        <Card>
           <CardContent>
             <p className="small text-gray-12">Nested card 2</p>
           </CardContent>
@@ -140,7 +141,7 @@ export const CardGridDemo = () => (
 export const CardDemo = () => (
   <Card className="max-w-sm">
     <AspectRatio ratio={16 / 9}>
-      <img
+      <NextImage width={800} height={450}
         src="https://images.unsplash.com/photo-1588345921523-c2dcdb7f1dcd?w=800&dpr=2&q=80"
         alt="Photo by Drew Beamer"
         className="size-full object-cover"
@@ -152,7 +153,7 @@ export const CardDemo = () => (
     </CardHeader>
     <CardContent>
       <p className="small text-gray-12">
-        A stunning view of nature's beauty captured at golden hour.
+        A stunning view of nature’s beauty captured at golden hour.
       </p>
     </CardContent>
     <CardFooter>
@@ -182,7 +183,7 @@ export const CardDemoImageGrid = () => (
     ].map((item, i) => (
       <Card key={i}>
         <AspectRatio ratio={4 / 3}>
-          <img
+          <NextImage width={800} height={450}
             src={item.src}
             alt={item.title}
             className="size-full object-cover"

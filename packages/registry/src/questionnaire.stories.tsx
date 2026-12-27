@@ -51,7 +51,7 @@ const items = [
       { value: "complete", label: "Complete flow" },
     ],
   },
-] as const satisfies readonly (QuestionnaireItemDefinition & {
+] as const satisfies readonly (Omit<QuestionnaireItemDefinition, "choices" | "input"> & {
   prompt: string;
   description: string;
   choices: readonly {

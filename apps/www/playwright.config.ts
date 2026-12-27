@@ -21,7 +21,8 @@ export default defineConfig({
     },
   ],
   webServer: {
-    command: `pnpm exec next start --hostname 127.0.0.1 --port ${port}`,
+    command: "node scripts/start-e2e.mjs",
+    env: { HOSTNAME: "127.0.0.1", PORT: String(port) },
     url: baseURL,
     reuseExistingServer: !process.env.CI,
     timeout: 120_000,

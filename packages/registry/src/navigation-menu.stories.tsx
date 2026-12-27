@@ -1,5 +1,4 @@
 import React from "react";
-import type { Story } from "@ladle/react";
 import { ChevronDownIcon } from "@radix-ui/react-icons";
 
 import {
@@ -8,15 +7,13 @@ import {
   NavigationMenuItem,
   NavigationMenuContent,
   NavigationMenuTrigger,
-  NavigationMenuLink,
-  NavigationMenuIndicator,
-  NavigationMenuViewport,
+  NavigationMenuLink
 } from "@/components/ui/NavigationMenu";
 
 export const Default = () => {
   return (
     <NavigationMenu className="relative z-10 w-full justify-end flex">
-      <NavigationMenuList className="center m-0 flex p-1">
+      <NavigationMenuList className="flex">
         <NavigationMenuItem>
           <NavigationMenuTrigger>
             <li>
@@ -118,7 +115,7 @@ function ListItem({
 }: React.ComponentPropsWithoutRef<"li"> & { href: string }) {
   return (
     <li {...props}>
-      <NavigationMenuLink className="h-full">
+      <NavigationMenuLink href={href} className="h-full">
         <div>
           <div className="font-medium">{title}</div>
           <p className="my-0 text-sm">{children}</p>
@@ -135,7 +132,7 @@ export function NavigationMenuDemo() {
         <NavigationMenuItem>
           <NavigationMenuTrigger>Home</NavigationMenuTrigger>
           <NavigationMenuContent>
-            <ul className="w-[400px]">
+            <ul className="w-31">
               <ListItem href="/docs" title="Introduction">
                 Re-usable components built using Radix UI and Tailwind CSS.
               </ListItem>
@@ -151,7 +148,7 @@ export function NavigationMenuDemo() {
         <NavigationMenuItem>
           <NavigationMenuTrigger>Components</NavigationMenuTrigger>
           <NavigationMenuContent>
-            <ul className="grid gap-0.5 w-[500px] grid-cols-2">
+            <ul className="grid gap-0.5 w-38 grid-cols-2">
               {components.map((component) => (
                 <ListItem
                   key={component.title}
@@ -170,7 +167,7 @@ export function NavigationMenuDemo() {
         <NavigationMenuItem>
           <NavigationMenuTrigger>List</NavigationMenuTrigger>
           <NavigationMenuContent>
-            <ul className="grid gap-1 w-[400px]">
+            <ul className="grid gap-1 w-31">
               <li>
                 <NavigationMenuLink>
                   <div>

@@ -1,11 +1,14 @@
 @import "tailwindcss";
 @import "../styles/theme-color-transition.css";
+@import "../styles/sgd-theme.css";
 @import "../styles/fumadocs-preset.css";
 @import "../../../packages/registry/registry/default/styles/overlay.css";
 
 @theme inline {
   --spacing: 13px;
-  --font-sans: var(--font-gabarito, "Gabarito"), sans-serif;
+  --font-sans: var(--font-geist-sans, "Geist"), system-ui, sans-serif;
+  --font-display: var(--font-gabarito, "Gabarito"), system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono, "Geist Mono"), ui-monospace, monospace;
   --info: #e8ebfe;
   --info-contrast: #0927ec;
   --success: #e8fef7;
@@ -19,6 +22,7 @@
   --radius-lg: calc(var(--spacing) * 1.5);
   --radius-xl: calc(var(--spacing) * 2);
   --aura-loader: var(--aura-loader);
+  --color-card: var(--card);
   --color-warning-contrast: var(--warning-contrast);
   --color-warning: var(--warning);
   --color-danger-contrast: var(--danger-contrast);
@@ -102,12 +106,9 @@
 }
 
 :root {
-  color-scheme: light;
   background-color: var(--gray-1);
   --aura: 13px;
-  --aura-font-stack: var(--font-gabarito, "Gabarito"), -apple-system, BlinkMacSystemFont, "Segoe UI",
-    "Roboto", "Oxygen", "Ubuntu", "Cantarell", "Fira Sans", "Droid Sans",
-    "Helvetica Neue", sans-serif;
+  --aura-font-stack: var(--font-sans);
   --aura-font-quotes: serif;
 
   --aura-bg: var(--gray-1);
@@ -133,80 +134,7 @@
   --aura-skeleton-start: var(--gray-8);
   --aura-skeleton-end: var(--gray-5);
   --aura-input-border-color: var(--gray-a6);
-
-  --accent-1: #fcfdff;
-  --accent-2: #f8f9ff;
-  --accent-3: #eff1ff;
-  --accent-4: #e2e6ff;
-  --accent-5: #d5dbff;
-  --accent-6: #c6ccff;
-  --accent-7: #afb7ff;
-  --accent-8: #929afa;
-  --accent-9: #4015ca;
-  --accent-10: #3500b6;
-  --accent-11: #4a3ec9;
-  --accent-12: #241e6c;
-
-  --accent-a1: #0055ff03;
-  --accent-a2: #0025ff07;
-  --accent-a3: #0020ff10;
-  --accent-a4: #0024ff1d;
-  --accent-a5: #0025ff2a;
-  --accent-a6: #001bff39;
-  --accent-a7: #001aff50;
-  --accent-a8: #0013f46d;
-  --accent-a9: #2f00c5ea;
-  --accent-a10: #3500b6;
-  --accent-a11: #1000b8c1;
-  --accent-a12: #070058e1;
-
-  --accent-contrast: #fff;
-  --accent-surface: #f6f8ffcc;
-  --accent-indicator: #4015ca;
-  --accent-track: #4015ca;
-
-  --gray-1: #fcfcfd;
-  --gray-2: #f8f9fc;
-  --gray-3: #eff0f4;
-  --gray-4: #e7e8ee;
-  --gray-5: #dfe0e7;
-  --gray-6: #d7d8e1;
-  --gray-7: #cccdd8;
-  --gray-8: #b8bac8;
-  --gray-9: #898b9a;
-  --gray-10: #7f818f;
-  --gray-11: #5e5f6c;
-  --gray-12: #1a1b24;
-
-  --gray-a1: #00005503;
-  --gray-a2: #00259207;
-  --gray-a3: #00105010;
-  --gray-a4: #000b4b18;
-  --gray-a5: #00084020;
-  --gray-a6: #00074028;
-  --gray-a7: #00053c33;
-  --gray-a8: #00083a47;
-  --gray-a9: #00052576;
-  --gray-a10: #00042080;
-  --gray-a11: #000216a1;
-  --gray-a12: #00010be5;
-
-  --gray-contrast: #ffffff;
-  --gray-surface: #ffffffcc;
-  --gray-indicator: #898b9a;
-  --gray-track: #898b9a;
-
   --aura-overlay: rgb(16 11 33 / 0.08);
-
-  --info: #e8ebfe;
-  --info-contrast: #0927ec;
-  --success: #e8fef7;
-  --success-contrast: #045d3c;
-  --danger: #feefe8;
-  --danger-contrast: #8e3106;
-  --warning: #fefbe8;
-  --warning-contrast: #5d5104;
-  --ecru: #debc7a;
 
   --aura-accents-success: var(--success-contrast);
   --aura-accents-success-bg: var(--success);
@@ -217,8 +145,6 @@
   --aura-accents-danger: var(--danger-contrast);
   --aura-accents-danger-bg: var(--danger);
 
-  --primary: var(--accent-9);
-  --primary-foreground: var(--accent-contrast);
   --secundary: var(--accent-8);
   --secundary-foreground: var(--accent-contrast);
 
@@ -238,185 +164,28 @@
   --aura-status-dot-ring: var(--gray-1);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root:not(.light) {
-    color-scheme: dark;
-    --accent-1: #101221;
-    --accent-2: #16182c;
-    --accent-3: #20214e;
-    --accent-4: #28266a;
-    --accent-5: #302e7d;
-    --accent-6: #3a388f;
-    --accent-7: #4645a8;
-    --accent-8: #5755cd;
-    --accent-9: #533aed;
-    --accent-10: #5d4ff8;
-    --accent-11: #abb3ff;
-    --accent-12: #e0e4ff;
-
-    --accent-a1: #1e2ef311;
-    --accent-a2: #4f59ff1c;
-    --accent-a3: #5253fe41;
-    --accent-a4: #534cff5f;
-    --accent-a5: #5852fd74;
-    --accent-a6: #615bff87;
-    --accent-a7: #6663fea2;
-    --accent-a8: #6a68feca;
-    --accent-a9: #593effec;
-    --accent-a10: #6051fff8;
-    --accent-a11: #abb3ff;
-    --accent-a12: #e0e4ff;
-
-    --accent-contrast: #fff;
-    --accent-surface: #1d204680;
-    --accent-indicator: #533aed;
-    --accent-track: #533aed;
-
-    --gray-1: #0f1012;
-    --gray-2: #17181b;
-    --gray-3: #202126;
-    --gray-4: #27282e;
-    --gray-5: #2f3037;
-    --gray-6: #383941;
-    --gray-7: #454650;
-    --gray-8: #5d5f6c;
-    --gray-9: #6b6e7d;
-    --gray-10: #787b8a;
-    --gray-11: #b3b5c0;
-    --gray-12: #eeeff2;
-
-    --gray-a1: #00000000;
-    --gray-a2: #dbdcf80a;
-    --gray-a3: #d5d6fa16;
-    --gray-a4: #d5d6f91f;
-    --gray-a5: #dbdcfe28;
-    --gray-a6: #dcddfd33;
-    --gray-a7: #dddefe43;
-    --gray-a8: #dde0ff61;
-    --gray-a9: #dadffd74;
-    --gray-a10: #dde2fe82;
-    --gray-a11: #eef0febc;
-    --gray-a12: #fafbfef2;
-
-    --gray-contrast: #ffffff;
-    --gray-surface: rgba(0, 0, 0, 0.05);
-    --gray-indicator: #6b6e7d;
-    --gray-track: #6b6e7d;
-
-    --aura-overlay: rgb(16 11 33 / 0.08);
-
-    --info: #0d2157;
-    --info-contrast: #8cb4ff;
-    --success: #0b2e1e;
-    --success-contrast: #67cf9d;
-    --danger: #3c1405;
-    --danger-contrast: #ff9469;
-    --warning: #2a2402;
-    --warning-contrast: #efe08e;
-
-    --aura-status-dot-queued: #333333;
-    --aura-status-dot-building: #f5a623;
-    --aura-status-dot-error: #ff0000;
-    --aura-status-dot-ready: #50e3c2;
-    --aura-status-dot-canceled: #333333;
-    --aura-status-dot-ring: var(--gray-1);
-
-    /* WCAG non-text contrast needs 3:1 on gray-1. Dark accent-9 is 1.99:1 and accent-10 is 1.59:1. */
-    --chart-1: var(--accent-11);
-  }
-}
-
-.dark {
-    color-scheme: dark;
-    --accent-1: #101221;
-    --accent-2: #16182c;
-    --accent-3: #20214e;
-    --accent-4: #28266a;
-    --accent-5: #302e7d;
-    --accent-6: #3a388f;
-    --accent-7: #4645a8;
-    --accent-8: #5755cd;
-    --accent-9: #533aed;
-    --accent-10: #5d4ff8;
-    --accent-11: #abb3ff;
-    --accent-12: #e0e4ff;
-
-    --accent-a1: #1e2ef311;
-    --accent-a2: #4f59ff1c;
-    --accent-a3: #5253fe41;
-    --accent-a4: #534cff5f;
-    --accent-a5: #5852fd74;
-    --accent-a6: #615bff87;
-    --accent-a7: #6663fea2;
-    --accent-a8: #6a68feca;
-    --accent-a9: #593effec;
-    --accent-a10: #6051fff8;
-    --accent-a11: #abb3ff;
-    --accent-a12: #e0e4ff;
-
-    --accent-contrast: #fff;
-    --accent-surface: #1d204680;
-    --accent-indicator: #533aed;
-    --accent-track: #533aed;
-
-    --gray-1: #0f1012;
-    --gray-2: #17181b;
-    --gray-3: #202126;
-    --gray-4: #27282e;
-    --gray-5: #2f3037;
-    --gray-6: #383941;
-    --gray-7: #454650;
-    --gray-8: #5d5f6c;
-    --gray-9: #6b6e7d;
-    --gray-10: #787b8a;
-    --gray-11: #b3b5c0;
-    --gray-12: #eeeff2;
-
-    --gray-a1: #00000000;
-    --gray-a2: #dbdcf80a;
-    --gray-a3: #d5d6fa16;
-    --gray-a4: #d5d6f91f;
-    --gray-a5: #dbdcfe28;
-    --gray-a6: #dcddfd33;
-    --gray-a7: #dddefe43;
-    --gray-a8: #dde0ff61;
-    --gray-a9: #dadffd74;
-    --gray-a10: #dde2fe82;
-    --gray-a11: #eef0febc;
-    --gray-a12: #fafbfef2;
-
-    --gray-contrast: #ffffff;
-    --gray-surface: rgba(0, 0, 0, 0.05);
-    --gray-indicator: #6b6e7d;
-    --gray-track: #6b6e7d;
-
-    --aura-overlay: rgb(16 11 33 / 0.08);
-
-    --info: #0d2157;
-    --info-contrast: #8cb4ff;
-    --success: #0b2e1e;
-    --success-contrast: #67cf9d;
-    --danger: #3c1405;
-    --danger-contrast: #ff9469;
-    --warning: #2a2402;
-    --warning-contrast: #efe08e;
-
-    --aura-status-dot-queued: #333333;
-    --aura-status-dot-building: #f5a623;
-    --aura-status-dot-error: #ff0000;
-    --aura-status-dot-ready: #50e3c2;
-    --aura-status-dot-canceled: #333333;
-    --aura-status-dot-ring: var(--gray-1);
-
-    /* WCAG non-text contrast needs 3:1 on gray-1. Dark accent-9 is 1.99:1 and accent-10 is 1.59:1. */
-    --chart-1: var(--accent-11);
-}
-
 @layer base {
   @import "../styles/main.css";
 
   html {
     font-size: 17px;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  .h1,
+  .h2,
+  .h3,
+  .h4 {
+    font-family: var(--font-display);
+  }
+
+  code,
+  kbd,
+  pre {
+    font-family: var(--font-mono);
   }
 
   .xs {
@@ -433,31 +202,14 @@
   main {
     background-color: var(--gray-1);
   }
-
-  ::selection {
-    background-color: var(--ecru);
-  }
 }
 
-/*
- * Mobile UX: form controls ≥17px (prevents iOS Safari focus zoom).
- * Kept outside @layer so this beats Tailwind text-sm/text-xs utilities.
- * See .cursor/rules/fundations-typography.mdc and DESIGN.md.
- */
 input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):not([type="hidden"]):not([type="button"]):not([type="submit"]):not([type="reset"]):not([type="image"]):not([type="color"]),
 textarea,
 select {
   font-size: max(1rem, 17px);
 }
 
-/*
- * MDX prose corrections. Unlayered so they beat the fumadocs typography
- * plugin, which emits its prose rules in the Tailwind utilities layer.
- */
-
-/* Paths such as `packages/registry/registry/default/components/` offer no
- * break opportunity, so an unwrapped inline token widens the whole document
- * and the page scrolls horizontally on narrow viewports. */
 .prose :not(pre) > code {
   overflow-wrap: anywhere;
 }
@@ -480,11 +232,11 @@ select {
     --spacing: 4px;
   }
 
-  @import "../styles/accordion.css" ;
-  @import "../styles/alert-dialog.css" ;
-  @import "../styles/collapsible.css" ;
-  @import "../styles/dialog.css" ;
-  @import "../styles/not-found.css" ;
+  @import "../styles/accordion.css";
+  @import "../styles/alert-dialog.css";
+  @import "../styles/collapsible.css";
+  @import "../styles/dialog.css";
+  @import "../styles/not-found.css";
   @import "../../../packages/registry/registry/default/styles/responsive-dropdown-menu.css";
   @import "../../../packages/registry/registry/default/styles/selection-toolbar.css";
   @import "../../../packages/registry/registry/default/styles/action-bar.css";
@@ -494,23 +246,23 @@ select {
   @import "../../../packages/registry/registry/default/styles/marquee.animation.css";
 
   .fd-step:before {
-    width: 39px!important;
-    height: 39px!important;
-    inset-inline-start: -19.5px!important;
+    width: 39px !important;
+    height: 39px !important;
+    inset-inline-start: -19.5px !important;
   }
   .fd-steps {
-    padding-left: 39px!important;
-    margin-left: 19.5px!important;
+    padding-left: 39px !important;
+    margin-left: 19.5px !important;
   }
   @media screen and (max-width: 768px) {
     .fd-step:before {
-      width: 26px!important;
-      height: 26px!important;
-      inset-inline-start: -13px!important;
+      width: 26px !important;
+      height: 26px !important;
+      inset-inline-start: -13px !important;
     }
     .fd-steps {
-      padding-left: 26px!important;
-      margin-left: 6.5px!important;
+      padding-left: 26px !important;
+      margin-left: 6.5px !important;
     }
   }
 }
@@ -570,17 +322,6 @@ select {
 
 .aura-mark-to {
   stop-color: var(--aura-mark-to);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root:not(.light) .aura-mark {
-    --aura-mark-plate: var(--gray-4);
-    --aura-mark-stroke: var(--gray-4);
-    --aura-mark-stroke-width: 0;
-    --aura-mark-hole: var(--gray-1);
-    --aura-mark-from: var(--gray-12);
-    --aura-mark-to: var(--accent-9);
-  }
 }
 
 .dark .aura-mark {

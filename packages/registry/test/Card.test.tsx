@@ -62,7 +62,7 @@ describe("Card", () => {
   });
 
   it("forwards additional props to Card", () => {
-    const { container } = render(
+    render(
       <Card data-testid="custom-card">Content</Card>
     );
     const card = screen.getByTestId("custom-card");

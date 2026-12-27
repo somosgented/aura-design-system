@@ -1991,7 +1991,7 @@ export const Registry = {
 } as const
 
 export type RegistryItem = {
-  component: React.ComponentType<any>
+  component: React.ComponentType
 }
 
 export type RegistryName = keyof typeof Registry

@@ -8,7 +8,6 @@
  *
  */
 import { JSX, useEffect, useRef, useState } from "react"
-import * as React from "react"
 import { useLexicalComposerContext } from "@lexical/react/LexicalComposerContext"
 import { $wrapNodeInElement, mergeRegister } from "@lexical/utils"
 import {
@@ -18,9 +17,7 @@ import {
   $insertNodes,
   $isNodeSelection,
   $isRootOrShadowRoot,
-  $setSelection,
-  CLICK_COMMAND,
-  COMMAND_PRIORITY_EDITOR,
+  $setSelection, COMMAND_PRIORITY_EDITOR,
   COMMAND_PRIORITY_HIGH,
   COMMAND_PRIORITY_LOW,
   createCommand,
@@ -28,7 +25,7 @@ import {
   DRAGSTART_COMMAND,
   DROP_COMMAND,
   LexicalCommand,
-  LexicalEditor,
+  LexicalEditor
 } from "lexical"
 
 import {
@@ -42,13 +39,7 @@ import Button from "@/components/ui/Button"
 import { DialogFooter } from "@/components/ui/Dialog"
 import { Input } from "@/components/ui/Input"
 import { Label } from "@/components/ui/Label"
-import {
-  Tabs,
-  TabsContent,
-  TabsList,
-  TabsTrigger,
-} from "@/components/ui/Tabs"
-import { CrossCircledIcon, TrashIcon } from "@radix-ui/react-icons"
+import { TrashIcon } from "@radix-ui/react-icons"
 
 export type InsertImagePayload = Readonly<ImagePayload>
 
@@ -222,11 +213,11 @@ export function InsertImageUploadedDialogBody({
               className="max-w-full h-auto max-h-32 rounded-lg border"
             />
             <Button
-              mode="link"
+              variant="pill" size="icon" aria-label="Remove image"
               onClick={handleImageDelete}
-              className="absolute top-1 right-0  text-primary hover:text-red-600 rounded-full flex items-center justify-center text-xs"
+              className="absolute top-1 right-0"
             >
-              <TrashIcon className="h-2 w-2" />
+              <TrashIcon className="icon" />
             </Button>
           </div>
         </div>
@@ -298,11 +289,11 @@ export function ImagesPlugin({
   const [previousImageUrls, setPreviousImageUrls] = useState<Set<string>>(new Set())
   const [isInitialized, setIsInitialized] = useState(false)
 
-  const getCurrentImageUrls = (editorState: any): Set<string> => {
+  const getCurrentImageUrls = (editorState: import("lexical").EditorState): Set<string> => {
     const currentImageUrls = new Set<string>()
     const root = editorState._nodeMap
     
-    root.forEach((node: any) => {
+    root.forEach((node) => {
       if ($isImageNode(node)) {
         const src = node.getSrc()
         if (src && isS3ImageUrl(src)) {

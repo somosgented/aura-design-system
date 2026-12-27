@@ -6,7 +6,7 @@ const tags = Array.from({ length: 50 }).map(
 );
 
 export const Default = () => (
-  <ScrollArea className="h-[70dvh] w-48 rounded-md border border-gray-6">
+  <ScrollArea className="h-36 w-full max-w-lg">
     <div className="p-2">
       <h4 className="mb-2 text-sm font-medium leading-none">Tags</h4>
       {tags.map((tag) => (

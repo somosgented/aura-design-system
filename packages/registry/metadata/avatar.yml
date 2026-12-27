@@ -1,5 +1,5 @@
 header:
-  description: An image element with a fallback for representing the user.
+  description: An image element with a fallback for representing the user. Choose round, rounded, or square corners with shape.
 links:
   doc: https://www.radix-ui.com/docs/primitives/components/avatar
   api: https://www.radix-ui.com/docs/primitives/components/avatar#api-reference

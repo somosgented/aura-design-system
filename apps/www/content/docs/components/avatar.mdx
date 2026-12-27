@@ -1,6 +1,6 @@
 ---
 title: Avatar
-description: An image element with a fallback for representing the user.
+description: An image element with a fallback for representing the user. Choose round, rounded, or square corners with shape.
 links:
   doc: https://www.radix-ui.com/docs/primitives/components/avatar
   api: https://www.radix-ui.com/docs/primitives/components/avatar#api-reference
@@ -12,7 +12,7 @@ import { Steps, Step } from "fumadocs-ui/components/steps"
 
 ## Preview
 
-<ComponentPreview name="avatar-demo" description="An image element with a fallback for representing the user.">
+<ComponentPreview name="avatar-demo" description="An image element with a fallback for representing the user. Choose round, rounded, or square corners with shape.">
 
 ```tsx
 import {
@@ -20,6 +20,7 @@ import {
   AvatarImage,
   AvatarFallback,
 } from "@/components/ui/Avatar";
+import { StatusDot } from "@/components/ui/StatusDot";
 
 export function AvatarDemo() {
   return (
@@ -41,8 +42,6 @@ Make sure that `namespace` is set in your component.json file. Namespace docs: [
 ```bash
 pnpm dlx shadcn@latest add @aura/avatar
 ```
-
-
 
 ### Manual
 
@@ -73,12 +72,15 @@ export function cn(...inputs: ClassValue[]) {
 
 ```tsx
 "use client";
-/**
- * @description An image element with a fallback for representing the user.
- */
 import * as React from "react";
 import { Avatar as AvatarRadix } from "radix-ui";
 import { cn } from "@/utils/class-names";
+
+const avatarShapes = {
+  round: "rounded-full",
+  rounded: "rounded-md",
+  square: "rounded-none",
+} as const;
 
 const avatarSizes = {
   sm: "size-2",
@@ -90,19 +92,22 @@ type AvatarSize = keyof typeof avatarSizes;
 
 function Avatar({
   className,
+  shape = "round",
   size = "default",
   ...props
 }: React.ComponentProps<typeof AvatarRadix.Root> & {
   size?: AvatarSize;
+  shape?: keyof typeof avatarShapes;
 }) {
   return (
     <AvatarRadix.Root
       data-slot="avatar"
       data-size={size}
       className={cn(
-        "inline-flex items-center justify-center overflow-hidden rounded-full",
+        "inline-flex items-center justify-center overflow-hidden",
+        avatarShapes[shape],
         avatarSizes[size],
-        className
+        className,
       )}
       {...props}
     />
@@ -131,7 +136,7 @@ function AvatarFallback({
       data-slot="avatar-fallback"
       className={cn(
         "flex size-full items-center justify-center bg-gray-3 text-gray-12 h6",
-        className
+        className,
       )}
       {...props}
     />
@@ -250,14 +255,14 @@ export const DifferentShapes = () => (
       />
       <AvatarFallback>RD</AvatarFallback>
     </Avatar>
-    <Avatar className="rounded-md">
+    <Avatar shape="rounded">
       <AvatarImage
         src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=128&h=128&fit=crop"
         alt="Rounded avatar"
       />
       <AvatarFallback>SQ</AvatarFallback>
     </Avatar>
-    <Avatar className="rounded-none">
+    <Avatar shape="square">
       <AvatarImage
         src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=128&h=128&fit=crop"
         alt="Square avatar"
@@ -274,19 +279,18 @@ export const DifferentShapes = () => (
 export const CustomFallbackStyles = () => (
   <div className="flex gap-4 items-center">
     <Avatar>
-      <AvatarFallback className="bg-accent-9 text-white">AC</AvatarFallback>
+      <AvatarFallback><span className="flex size-full items-center justify-center bg-accent-9 text-accent-contrast">AC</span></AvatarFallback>
     </Avatar>
     <Avatar>
-      <AvatarFallback className="bg-gradient-to-br from-accent-9 to-accent-11 text-white">
+      <AvatarFallback><span className="flex size-full items-center justify-center bg-gradient-to-br from-accent-9 to-accent-11 text-accent-contrast">
         GR
-      </AvatarFallback>
+      </span></AvatarFallback>
     </Avatar>
     <Avatar>
-      <AvatarFallback className="bg-gray-9 text-white font-bold">
+      <AvatarFallback><span className="flex size-full items-center justify-center bg-gray-12 text-gray-1 font-bold">
         BL
-      </AvatarFallback>
+      </span></AvatarFallback>
     </Avatar>
   </div>
 )
 ```
-

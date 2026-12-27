@@ -72,7 +72,7 @@ export function BlockFormatDropDown({
       }}
     >
       <SelectTrigger
-        className="w-14 h-3 flex items-center justify-start gap-0.5"
+        className="w-14 h-3 flex items-center justify-start"
         aria-label={`Block format: ${blockTypeToBlockName[blockType].label}`}
       >
         {blockTypeToBlockName[blockType].icon}

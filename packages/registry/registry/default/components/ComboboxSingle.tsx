@@ -16,6 +16,7 @@ import {
   ComboboxEmpty,
 } from "@/components/ui/Combobox";
 import { Cross2Icon, ChevronDownIcon, CheckIcon } from "@radix-ui/react-icons";
+import { useComposedRefs } from "@/utils/compose-refs";
 import { cn } from "@/utils/class-names";
 
 export interface ComboboxOption {
@@ -55,10 +56,12 @@ export const ComboboxSingle = React.forwardRef<
       id,
       container,
     },
-    forwardedRef
+    forwardedRef,
   ) => {
     const containerRef = useRef<HTMLDivElement>(null);
-    const inputId = id || useId();
+    const composedRef = useComposedRefs(containerRef, forwardedRef);
+    const generatedId = useId();
+    const inputId = id || generatedId;
     const isControlled = controlledValue !== undefined;
 
     const currentValue = isControlled ? controlledValue : defaultValue;
@@ -77,7 +80,7 @@ export const ComboboxSingle = React.forwardRef<
     };
 
     return (
-      <div ref={containerRef} className={cn("relative", className)}>
+      <div ref={composedRef} className={cn("relative", className)}>
         <Combobox
           items={options}
           value={isControlled ? selectedOption : undefined}
@@ -91,26 +94,19 @@ export const ComboboxSingle = React.forwardRef<
                 placeholder={placeholder}
                 onBlur={onBlur}
                 name={name}
-                className="flex-1 outline-none bg-transparent"
               />
               <div className="absolute right-1.5 top-1/2 -translate-y-1/2 flex items-center justify-center gap-0.5">
-                <ComboboxClear
-                  className="flex h-2 w-2 items-center justify-center rounded-sm bg-transparent p-0 cursor-pointer hover:bg-accent-3"
-                  aria-label="Clear selection"
-                >
-                  <Cross2Icon className="size-1" />
+                <ComboboxClear aria-label="Clear selection">
+                  <Cross2Icon className="icon" />
                 </ComboboxClear>
-                <ComboboxTrigger
-                  className="flex h-2 w-2 items-center justify-center rounded-sm bg-transparent p-0 cursor-pointer hover:bg-accent-3"
-                  aria-label="Open popup"
-                >
-                  <ChevronDownIcon className="size-1" />
+                <ComboboxTrigger aria-label="Open popup">
+                  <ChevronDownIcon className="icon" />
                 </ComboboxTrigger>
               </div>
             </div>
           </div>
 
-          <ComboboxPortal>
+          <ComboboxPortal container={container ?? undefined}>
             <ComboboxPositioner sideOffset={4} anchor={containerRef}>
               <ComboboxPopup>
                 <ComboboxEmpty>No options found.</ComboboxEmpty>
@@ -121,7 +117,7 @@ export const ComboboxSingle = React.forwardRef<
                         <span className="flex-1">{option.label}</span>
                       </div>
                       <ComboboxItemIndicator>
-                        <CheckIcon className="size-1" />
+                        <CheckIcon className="icon" />
                       </ComboboxItemIndicator>
                     </ComboboxItem>
                   )}
@@ -132,7 +128,7 @@ export const ComboboxSingle = React.forwardRef<
         </Combobox>
       </div>
     );
-  }
+  },
 );
 
 ComboboxSingle.displayName = "ComboboxSingle";

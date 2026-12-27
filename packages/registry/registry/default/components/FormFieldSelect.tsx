@@ -26,7 +26,7 @@ interface FormFieldSelectProps extends Partial<FormRadix.FormFieldProps> {
   labelProps?: FormRadix.FormLabelProps;
   controlProps?: FormRadix.FormControlProps;
   field?: FieldProps;
-  errors?: ErrorObject<string, Record<string, any>, unknown>[];
+  errors?: ErrorObject[];
   options: SelectOption[];
   placeholder?: string;
   disabled?: boolean;
@@ -80,6 +80,7 @@ export const FormFieldSelect = React.forwardRef<
         )}
         <FormRadix.Control {...controlProps} asChild>
           <Select
+            value={value}
             defaultValue={defaultValue}
             onValueChange={handleValueChange}
             disabled={disabled}

@@ -8,17 +8,16 @@ import { Input } from "@/components/ui/Input";
 
 export function VoiceAssistant() {
   return (
-    <Card className="p-1 pl-2 flex items-center gap-1 bg-gray-2 border-gray-6 shadow-lg shadow-gray-a3">
-      <div className="text-accent-9">
-        <Sparkles className="icon" />
+    <Card className="w-full">
+      <div className="p-1 pl-2 flex items-center gap-1">
+        <div className="text-accent-9">
+          <Sparkles className="icon" />
+        </div>
+        <Input placeholder="Make me a fit..." />
+        <Button>
+          <Mic className="icon" />
+        </Button>
       </div>
-      <Input
-        className="border-0 bg-transparent text-gray-12"
-        placeholder="Make me a fit..."
-      />
-      <Button>
-        <Mic className="icon" />
-      </Button>
     </Card>
   );
 }

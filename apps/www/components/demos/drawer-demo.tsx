@@ -25,7 +25,7 @@ export const DrawerDemo = () => (
           <div className="flex items-center justify-center space-x-2">
             <div className="flex-1 text-center">
               <div className="h1 font-bold tracking-tighter">350</div>
-              <div className="text-[0.70rem] text-muted-foreground">
+              <div className="text-xs text-gray-11">
                 Calories/day
               </div>
             </div>

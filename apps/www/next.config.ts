@@ -21,9 +21,6 @@ const config: NextConfig = {
       },
     ],
   },
-  typescript: {
-    ignoreBuildErrors: true,
-  },
   async redirects() {
     const utils = [
       "client-only",

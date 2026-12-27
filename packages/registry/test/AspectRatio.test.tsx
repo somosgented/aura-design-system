@@ -1,4 +1,3 @@
-import * as React from "react";
 import { render, screen } from "@testing-library/react";
 import { AspectRatio } from "../registry/default/components/ui/AspectRatio";
 import { describe, it, expect } from "vitest";
@@ -25,7 +24,7 @@ describe("AspectRatio", () => {
   });
 
   it("renders with different aspect ratios", () => {
-    const { rerender, container } = render(
+    const { rerender } = render(
       <AspectRatio ratio={1}>
         <div>Square</div>
       </AspectRatio>

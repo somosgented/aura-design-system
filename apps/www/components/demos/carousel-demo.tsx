@@ -20,7 +20,7 @@ export const CarouselDemo = () => {
         {Array.from({ length: 5 }).map((_, index) => (
           <CarouselItem key={index}>
             <Card>
-              <CardContent className="flex aspect-square items-center justify-center p-2">
+              <CardContent className="flex aspect-square items-center justify-center">
                 <span className="h1 font-semibold">{index + 1}</span>
               </CardContent>
             </Card>

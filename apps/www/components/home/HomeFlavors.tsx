@@ -58,7 +58,7 @@ export function HomeFlavors() {
                   alt={`${flavor.name} flavor applied to an Aura page`}
                   fill
                   sizes="(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw"
-                  className="object-cover object-top transition-transform duration-300 ease-out motion-safe:group-hover:scale-[1.02]"
+                  className="object-cover object-top transition-transform duration-300 ease-out motion-safe:group-hover:scale-102"
                 />
               </span>
               <span className="flex items-center justify-between gap-1">

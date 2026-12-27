@@ -60,7 +60,7 @@ export function MarkdownCopyButton({
       size="sm"
       disabled={isLoading}
       onClick={onClick}
-      className={cn("gap-0.5", className)}
+      className={className}
       aria-label={checked ? "Copied Markdown" : "Copy Markdown"}
       {...props}
     >
@@ -149,8 +149,7 @@ export function ViewOptionsPopover({
         {...props}
         className={cn(
           buttonVariants({ variant: "pill", size: "sm" }),
-          "gap-0.5 data-[state=open]:bg-gray-3",
-          className
+          className,
         )}
       >
         {children ?? "Open"}
@@ -158,7 +157,7 @@ export function ViewOptionsPopover({
       </PopoverTrigger>
       <PopoverContent
         align="start"
-        className="flex min-w-20 flex-col overflow-hidden p-0.5"
+        className="flex min-w-20 flex-col overflow-hidden"
       >
         {items.map((item) => (
           <a
@@ -191,7 +190,7 @@ export function DocsPageActions({
     <div
       className={cn(
         "mb-1 flex flex-row flex-wrap items-center gap-0.5 border-b border-gray-6 pb-1",
-        className
+        className,
       )}
     >
       <MarkdownCopyButton markdownUrl={markdownUrl} />

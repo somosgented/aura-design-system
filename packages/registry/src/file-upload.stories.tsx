@@ -306,7 +306,7 @@ export const CircularProgress = () => {
       </FileUploadDropzone>
       <FileUploadList orientation="horizontal">
         {files.map((file) => (
-          <FileUploadItem key={file.name} value={file} className="p-0">
+          <FileUploadItem key={file.name} value={file} >
             <FileUploadItemPreview className="size-5">
               <FileUploadItemProgress variant="circular" size={40} />
             </FileUploadItemPreview>
@@ -393,7 +393,7 @@ export const FillProgress = () => {
       </FileUploadDropzone>
       <FileUploadList orientation="horizontal">
         {files.map((file) => (
-          <FileUploadItem key={file.name} value={file} className="p-0">
+          <FileUploadItem key={file.name} value={file} >
             <FileUploadItemPreview className="size-5">
               <FileUploadItemProgress variant="fill" />
             </FileUploadItemPreview>

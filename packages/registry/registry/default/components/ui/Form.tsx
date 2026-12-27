@@ -17,10 +17,11 @@ import { Switch } from "@/components/ui/Switch";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/RadioGroup";
 
 interface FormProps extends FormRadix.FormProps {
-  errors?: ErrorObject<string, Record<string, any>, unknown>[];
+  errors?: ErrorObject[];
 }
 
 type FormChildProps = {
+  errors?: ErrorObject[];
   field?: FieldProps;
   children?: React.ReactNode;
 };
@@ -47,7 +48,7 @@ export const Form = React.forwardRef<HTMLFormElement, FormProps>(
           return React.cloneElement(child, {
             ...child.props,
             errors: fieldErrors,
-          } as FormChildProps);
+          });
         }
 
         if (nested) {
@@ -94,7 +95,7 @@ interface FormFieldProps extends Partial<FormRadix.FormFieldProps> {
   labelProps?: FormRadix.FormLabelProps;
   controlProps?: FormRadix.FormControlProps;
   field?: FieldProps;
-  errors?: ErrorObject<string, Record<string, any>, unknown>[];
+  errors?: ErrorObject[];
 }
 
 export const FormField = React.forwardRef<HTMLDivElement, FormFieldProps>(
@@ -105,7 +106,7 @@ export const FormField = React.forwardRef<HTMLDivElement, FormFieldProps>(
     const classNameConnect: string[] = ["flex flex-col gap-0.5"];
     const hasError = field?.touch && errors && errors.length > 0;
     const hasSelect = React.Children.toArray(children).some(
-      (child: any) => child?.type === "select"
+      (child) => React.isValidElement(child) && child.type === "select"
     );
 
     if (props.className) {
@@ -155,16 +156,17 @@ interface FormSwitchProps extends Partial<FormRadix.FormFieldProps> {
   labelProps?: FormRadix.FormLabelProps;
   controlProps?: FormRadix.FormControlProps;
   field?: FieldProps;
-  errors?: ErrorObject<string, Record<string, any>, unknown>[];
+  errors?: ErrorObject[];
 }
 
 export const FormSwitch = React.forwardRef<HTMLDivElement, FormSwitchProps>(
   (
-    { labelProps, label, controlProps, field, children, id, errors, ...props },
+    { labelProps, label, controlProps, field, id, errors, ...props },
     forwardedRef
   ) => {
     const hasError = field?.touch && errors && errors.length > 0;
-    const idConnect = id ? id : React.useId();
+    const generatedId = React.useId();
+    const idConnect = id ?? generatedId;
     const name = props.name || field?.name || "";
 
     return (
@@ -176,7 +178,7 @@ export const FormSwitch = React.forwardRef<HTMLDivElement, FormSwitchProps>(
       >
         <div className="flex items-center gap-1">
           {label && (
-            <FormRadix.Label htmlFor={idConnect}>{label}</FormRadix.Label>
+            <FormRadix.Label {...labelProps} htmlFor={idConnect}>{label}</FormRadix.Label>
           )}
           <Switch
             id={idConnect}
@@ -185,6 +187,7 @@ export const FormSwitch = React.forwardRef<HTMLDivElement, FormSwitchProps>(
           />
         </div>
         <FormRadix.Control
+          {...controlProps}
           value="on"
           type="checkbox"
           checked={Boolean(field?.value)}
@@ -208,16 +211,17 @@ interface FormCheckboxProps extends Partial<FormRadix.FormFieldProps> {
   labelProps?: FormRadix.FormLabelProps;
   controlProps?: FormRadix.FormControlProps;
   field?: FieldProps;
-  errors?: ErrorObject<string, Record<string, any>, unknown>[];
+  errors?: ErrorObject[];
 }
 
 export const FormCheckbox = React.forwardRef<HTMLDivElement, FormCheckboxProps>(
   (
-    { labelProps, label, controlProps, field, children, id, errors, ...props },
+    { labelProps, label, controlProps, field, id, errors, ...props },
     forwardedRef
   ) => {
     const hasError = field?.touch && errors && errors.length > 0;
-    const idConnect = id ? id : React.useId();
+    const generatedId = React.useId();
+    const idConnect = id ?? generatedId;
     const name = props.name || field?.name || "";
     return (
       <FormRadix.Field
@@ -236,10 +240,11 @@ export const FormCheckbox = React.forwardRef<HTMLDivElement, FormCheckboxProps>(
             />
           </div>
           {label && (
-            <FormRadix.Label htmlFor={idConnect}>{label}</FormRadix.Label>
+            <FormRadix.Label {...labelProps} htmlFor={idConnect}>{label}</FormRadix.Label>
           )}
         </div>
         <FormRadix.Control
+          {...controlProps}
           value="on"
           type="checkbox"
           checked={Boolean(field?.value)}
@@ -276,7 +281,7 @@ interface FormCheckboxGroupProps extends Partial<FormRadix.FormFieldProps> {
   labelProps?: FormRadix.FormLabelProps;
   controlProps?: FormRadix.FormControlProps;
   field?: FieldProps;
-  errors?: ErrorObject<string, Record<string, any>, unknown>[];
+  errors?: ErrorObject[];
   options: CheckboxGroupOption[];
   className?: string;
 }
@@ -307,7 +312,7 @@ export const FormCheckboxGroup = React.forwardRef<
     const handleValueChange = React.useCallback(
       (value: string[]) => {
         if (field?.setValue) {
-          field.setValue(value as any);
+          field.setValue(value);
         }
       },
       [field]
@@ -359,7 +364,7 @@ interface FormRadioGroupProps extends Partial<FormRadix.FormFieldProps> {
   labelProps?: FormRadix.FormLabelProps;
   controlProps?: FormRadix.FormControlProps;
   field?: FieldProps;
-  errors?: ErrorObject<string, Record<string, any>, unknown>[];
+  errors?: ErrorObject[];
   options: RadioGroupOption[];
   className?: string;
 }
@@ -458,7 +463,7 @@ export const FormRadioGroup = React.forwardRef<
 );
 
 interface FormAlertProps {
-  formData: any;
+  formData: { fetchStatus: string; error: React.ReactNode };
 }
 
 export const FormAlert = ({ formData, ...props }: FormAlertProps) => {
@@ -474,3 +479,11 @@ export const FormAlert = ({ formData, ...props }: FormAlertProps) => {
     <AlertStatus status="danger" {...props} description={formData.error} />
   );
 };
+
+Form.displayName = "Form";
+FormSubmit.displayName = "FormSubmit";
+FormField.displayName = "FormField";
+FormSwitch.displayName = "FormSwitch";
+FormCheckbox.displayName = "FormCheckbox";
+FormCheckboxGroup.displayName = "FormCheckboxGroup";
+FormRadioGroup.displayName = "FormRadioGroup";
