@@ -340,7 +340,8 @@ EOF
 log "build: pnpm --filter @aura-design/www build"
 BUILD_START="$(date +%s)"
 set +e
-CI=1 pnpm --filter @aura-design/www build >"$EVIDENCE_DIR/build.log" 2>&1
+CI=1 NODE_OPTIONS="${NODE_OPTIONS:+$NODE_OPTIONS }--max-old-space-size=${VERIFY_GATE_NODE_MAX_OLD_SPACE_SIZE:-8192}" \
+  pnpm --filter @aura-design/www build >"$EVIDENCE_DIR/build.log" 2>&1
 BUILD_EXIT=$?
 set -e
 BUILD_MS="$(( ($(date +%s) - BUILD_START) * 1000 ))"
