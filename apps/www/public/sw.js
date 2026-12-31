@@ -102,15 +102,22 @@ self.addEventListener("fetch", (event) => {
 
   if (request.mode === "navigate") {
     event.respondWith(
-      fetch(request)
-        .then((response) => response)
-        .catch(async () => {
-          const cached = await caches.match("/offline", { ignoreSearch: true });
+      (async () => {
+        const offline = () => caches.match("/offline", { ignoreSearch: true });
+        try {
+          const network = fetch(request);
+          const timeout = new Promise((_, reject) => {
+            setTimeout(() => reject(new Error("navigate-timeout")), 2500);
+          });
+          return await Promise.race([network, timeout]);
+        } catch {
+          const cached = await offline();
           if (cached) {
             return cached;
           }
           return Response.error();
-        }),
+        }
+      })(),
     );
     return;
   }
