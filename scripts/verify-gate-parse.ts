@@ -9,7 +9,7 @@ import {
   statSync,
   writeFileSync,
 } from "node:fs";
-import { dirname, join, relative, resolve } from "node:path";
+import { join, relative, resolve } from "node:path";
 import { pipeline } from "node:stream/promises";
 import Ajv from "ajv";
 
@@ -20,7 +20,6 @@ type GuardStatus = {
 };
 
 type VerdictInput = {
-  verdict?: "PASS" | "FAIL";
   initialHead: string;
   finalHead: string;
   baseRef: string;
@@ -148,7 +147,7 @@ const reportSchema = {
 
 function usage(): never {
   process.stderr.write(
-    "usage: tsx scripts/verify-gate-parse.ts --input <verdict-input.json>\n",
+    "usage: tsx scripts/verify-gate-parse.ts --input <verdict-input.json>\n       tsx scripts/verify-gate-parse.ts --seal <evidence-dir>\n",
   );
   process.exit(2);
 }
@@ -239,15 +238,35 @@ function listFiles(dir: string): string[] {
   return out.sort();
 }
 
-async function main() {
-  const inputPath = readArg("--input");
-  if (!inputPath) usage();
+async function sealEvidence(evidenceDir: string) {
+  const verdictPath = join(evidenceDir, "verdict.json");
+  if (!existsSync(verdictPath)) failClosed(`missing verdict.json in ${evidenceDir}`);
 
-  const input = loadJson(inputPath) as VerdictInput;
-  if (!input.evidenceDir || !input.e2e?.reportPath) {
-    failClosed("verdict input missing evidenceDir or e2e.reportPath");
+  const verdict = loadJson(verdictPath) as {
+    artifacts?: string[];
+    [key: string]: unknown;
+  };
+
+  const files = listFiles(evidenceDir).filter(
+    (path) => relative(evidenceDir, path) !== "SHA256SUMS",
+  );
+  verdict.artifacts = [
+    ...files.map((file) => relative(evidenceDir, file)),
+    "SHA256SUMS",
+  ].sort();
+  writeFileSync(verdictPath, `${JSON.stringify(verdict, null, 2)}\n`);
+
+  const sums: string[] = [];
+  for (const file of listFiles(evidenceDir).filter(
+    (path) => relative(evidenceDir, path) !== "SHA256SUMS",
+  )) {
+    const digest = await sha256File(file);
+    sums.push(`${digest}  ${relative(evidenceDir, file)}`);
   }
+  writeFileSync(join(evidenceDir, "SHA256SUMS"), `${sums.join("\n")}\n`);
+}
 
+async function writeVerdict(input: VerdictInput) {
   const evidenceDir = resolve(input.evidenceDir);
   const reportPath = resolve(input.e2e.reportPath);
   const metrics = parseReport(reportPath);
@@ -274,7 +293,6 @@ async function main() {
   }
 
   const verdict = reasons.length === 0 ? "PASS" : "FAIL";
-  const verdictPath = join(evidenceDir, "verdict.json");
   const payload = {
     verdict,
     initialHead: input.initialHead,
@@ -300,45 +318,39 @@ async function main() {
     artifacts: [] as string[],
   };
 
-  writeFileSync(verdictPath, `${JSON.stringify(payload, null, 2)}\n`);
-
-  const files = listFiles(evidenceDir).filter(
-    (path) => relative(evidenceDir, path) !== "SHA256SUMS",
+  writeFileSync(
+    join(evidenceDir, "verdict.json"),
+    `${JSON.stringify(payload, null, 2)}\n`,
   );
-  const sums: string[] = [];
-  for (const file of files) {
-    const digest = await sha256File(file);
-    sums.push(`${digest}  ${relative(evidenceDir, file)}`);
-  }
-  const sumsPath = join(evidenceDir, "SHA256SUMS");
-  writeFileSync(sumsPath, `${sums.join("\n")}\n`);
-
-  payload.artifacts = [
-    ...files.map((file) => relative(evidenceDir, file)),
-    "SHA256SUMS",
-  ].sort();
-  writeFileSync(verdictPath, `${JSON.stringify(payload, null, 2)}\n`);
-
-  const resealed: string[] = [];
-  for (const file of listFiles(evidenceDir).filter(
-    (path) => relative(evidenceDir, path) !== "SHA256SUMS",
-  )) {
-    const digest = await sha256File(file);
-    resealed.push(`${digest}  ${relative(evidenceDir, file)}`);
-  }
-  writeFileSync(sumsPath, `${resealed.join("\n")}\n`);
 
   const ajv = new Ajv({ allErrors: true, strict: false });
   const validateVerdict = ajv.compile(verdictSchema);
-  const written = loadJson(verdictPath);
-  if (!validateVerdict(written)) {
+  if (!validateVerdict(payload)) {
     failClosed(
       `verdict.json schema invalid: ${ajv.errorsText(validateVerdict.errors)}`,
     );
   }
 
-  process.stdout.write(`${JSON.stringify({ verdict, e2e: payload.e2e, failReasons: reasons })}\n`);
+  process.stdout.write(
+    `${JSON.stringify({ verdict, e2e: payload.e2e, failReasons: reasons })}\n`,
+  );
   if (verdict !== "PASS") process.exit(1);
+}
+
+async function main() {
+  const sealDir = readArg("--seal");
+  if (sealDir) {
+    await sealEvidence(resolve(sealDir));
+    return;
+  }
+
+  const inputPath = readArg("--input");
+  if (!inputPath) usage();
+  const input = loadJson(inputPath) as VerdictInput;
+  if (!input.evidenceDir || !input.e2e?.reportPath) {
+    failClosed("verdict input missing evidenceDir or e2e.reportPath");
+  }
+  await writeVerdict(input);
 }
 
 main().catch((error: unknown) => {

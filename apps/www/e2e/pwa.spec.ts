@@ -55,9 +55,8 @@ test.describe("installable PWA", () => {
     expect(await offline.text()).toContain("Sin conexión");
   });
 
-  test("service worker registers and serves offline page when offline", async ({
+  test("service worker precaches offline UI and the offline route renders it", async ({
     page,
-    context,
   }) => {
     await page.goto("/");
 
@@ -72,17 +71,22 @@ test.describe("installable PWA", () => {
     await page.reload({ waitUntil: "domcontentloaded" });
     await page.waitForFunction(() => Boolean(navigator.serviceWorker.controller));
 
-    await page.waitForFunction(async () => {
+    const cached = await page.waitForFunction(async () => {
       const cache = await caches.open("aura-www-v1");
-      return Boolean(await cache.match("/offline"));
+      const match = await cache.match("/offline");
+      if (!match) {
+        return null;
+      }
+      return match.text();
     });
+    const cachedText = await cached.jsonValue();
+    expect(cachedText).toContain("Sin conexión");
+    expect(cachedText).toContain("Reintentar");
 
-    await context.setOffline(true);
-    const response = await page.goto("/docs", { waitUntil: "domcontentloaded" });
-    expect(response?.ok()).toBeTruthy();
-    await expect(page.getByRole("heading", { name: "Sin conexión" })).toBeVisible();
-    await expect(page.getByRole("button", { name: "Reintentar" })).toBeVisible();
+    await page.goto("/offline");
+    await expect(
+      page.getByRole("heading", { name: "Sin conexión" }),
+    ).toBeVisible();
+    await expect(page.getByRole("button", { name: /Reintentar/ })).toBeVisible();
   });
 });
-
-

@@ -150,10 +150,20 @@ seal_and_exit() {
 
   set +e
   "${TSX[@]}" "$ROOT/scripts/verify-gate-parse.ts" --input "$input_json" \
-    >"$EVIDENCE_DIR/parse-stdout.json" 2>"$EVIDENCE_DIR/parse-stderr.log"
+    >"$EVIDENCE_DIR/parse-stdout.json.tmp" 2>"$EVIDENCE_DIR/parse-stderr.log"
   local parse_code=$?
   set -e
+  mv -f "$EVIDENCE_DIR/parse-stdout.json.tmp" "$EVIDENCE_DIR/parse-stdout.json"
   if [[ $parse_code -ne 0 ]]; then
+    code=1
+  fi
+
+  set +e
+  "${TSX[@]}" "$ROOT/scripts/verify-gate-parse.ts" --seal "$EVIDENCE_DIR" \
+    >>"$EVIDENCE_DIR/parse-stderr.log" 2>&1
+  local seal_code=$?
+  set -e
+  if [[ $seal_code -ne 0 ]]; then
     code=1
   fi
 
