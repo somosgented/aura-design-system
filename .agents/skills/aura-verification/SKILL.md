@@ -62,11 +62,15 @@ For each changed interactive component:
 - For www UI: run `pnpm lint` in `apps/www` and fix `@shadcn/lint` / Aura rule findings (tokens, spacing, no-restyle, no-icon-margin).
 - Do not “fix” lint by disabling rules without a one-line reason.
 
+## Fail-closed verify gate (Cloud Agents)
+
+Before handing a clean `HEAD` to Hume QA, Cloud Agents run `pnpm verify:gate` on a committed, clean tree: it pins `HEAD`, checks ancestry vs `VERIFY_BASE_REF` (default `origin/canary`), fail-closes on dirty trees / `.only` / `.skip` / grep filters / unauthorized sensitive-path edits (first introduction of `scripts/verify-gate*` is recorded as self-bootstrap; later edits need `VERIFY_GATE_ALLOW_SENSITIVE_EDITS=1`, and e2e deletions need `VERIFY_GATE_ALLOW_E2E_DELETIONS=1`), builds `@aura-design/www`, runs the existing Playwright suite with a JSON report, requires `executed > 0` and zero failed/skipped/flaky, seals `.verify-gate/<run-id>/verdict.json` + `SHA256SUMS`, and exits non-zero unless every guard passes and `FINAL_HEAD === INITIAL_HEAD`.
+
 ## Explicit non-goals
 
 - No Famity Care E2E, Playwright product suites, or staging product URLs as proof for Aura PRs.
 - No requirement to boot the full docs site for pure registry story fixes (Ladle is enough).
-- No inventing CI jobs in the verification skill — use what the package already exposes.
+- No inventing CI jobs in the verification skill — use what the package already exposes. No GitHub Actions test workflows for this gate; it runs locally inside Cloud Agents.
 
 ## Done when
 
