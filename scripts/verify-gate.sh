@@ -4,6 +4,11 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT"
 
+TSX=("$ROOT/node_modules/.bin/tsx")
+if [[ ! -x "${TSX[0]}" ]]; then
+  TSX=(pnpm exec tsx)
+fi
+
 VERIFY_BASE_REF="${VERIFY_BASE_REF:-origin/canary}"
 ALLOW_E2E_DELETIONS="${VERIFY_GATE_ALLOW_E2E_DELETIONS:-0}"
 ALLOW_SENSITIVE_EDITS="${VERIFY_GATE_ALLOW_SENSITIVE_EDITS:-0}"
@@ -36,7 +41,7 @@ set_guard() {
   local status="$2"
   local detail="${3:-}"
   GUARD_NAME="$name" GUARD_STATUS="$status" GUARD_DETAIL="$detail" GUARDS_JSON="$GUARDS_JSON" \
-    tsx -e '
+    "${TSX[@]}" -e '
       import { readFileSync, writeFileSync } from "node:fs";
       const path = process.env.GUARDS_JSON!;
       const data = JSON.parse(readFileSync(path, "utf8"));
@@ -107,7 +112,7 @@ seal_and_exit() {
   EVIDENCE_DIR="$EVIDENCE_DIR" \
   ALLOW_E2E_DELETIONS="$ALLOW_E2E_DELETIONS" \
   ALLOW_SENSITIVE_EDITS="$ALLOW_SENSITIVE_EDITS" \
-    tsx -e '
+    "${TSX[@]}" -e '
       import { readFileSync, writeFileSync, existsSync } from "node:fs";
       const guards = existsSync(process.env.GUARDS_JSON!)
         ? JSON.parse(readFileSync(process.env.GUARDS_JSON!, "utf8"))
@@ -144,7 +149,7 @@ seal_and_exit() {
   fi
 
   set +e
-  tsx "$ROOT/scripts/verify-gate-parse.ts" --input "$input_json" \
+  "${TSX[@]}" "$ROOT/scripts/verify-gate-parse.ts" --input "$input_json" \
     >"$EVIDENCE_DIR/parse-stdout.json" 2>"$EVIDENCE_DIR/parse-stderr.log"
   local parse_code=$?
   set -e
@@ -154,10 +159,10 @@ seal_and_exit() {
 
   if [[ -f "$EVIDENCE_DIR/verdict.json" ]]; then
     local verdict
-    verdict="$(tsx -e 'import { readFileSync } from "node:fs"; const v=JSON.parse(readFileSync(process.argv[1],"utf8")); process.stdout.write(v.verdict);' "$EVIDENCE_DIR/verdict.json")"
-    log "verdict: $verdict (evidence: $EVIDENCE_DIR)"
+    verdict="$("${TSX[@]}" -e 'import { readFileSync } from "node:fs"; const v=JSON.parse(readFileSync(process.argv[1],"utf8")); process.stdout.write(v.verdict);' "$EVIDENCE_DIR/verdict.json")"
+    printf '%s\n' "verdict: $verdict (evidence: $EVIDENCE_DIR)"
   else
-    log "verdict: FAIL (missing verdict.json)"
+    printf '%s\n' "verdict: FAIL (missing verdict.json)"
     code=1
   fi
 
@@ -216,14 +221,15 @@ DIFF_HIT="$EVIDENCE_DIR/anti-cheat-diff-hits.txt"
 : >"$HIT_FILE"
 : >"$DIFF_HIT"
 set +e
-grep -nE "$ANTI_PATTERN" -- "${scan_paths[@]}" >"$HIT_FILE" 2>/dev/null
-git diff -U0 "$VERIFY_BASE_REF"...HEAD -- apps/www/e2e apps/www/playwright.config.ts apps/www/package.json | grep -nE "$ANTI_PATTERN" >"$DIFF_HIT" 2>/dev/null
+grep -nE "$ANTI_PATTERN" -- "${scan_paths[@]}" >"$HIT_FILE" 2>/dev/null || true
+git diff -U0 "$VERIFY_BASE_REF"...HEAD -- apps/www/e2e apps/www/playwright.config.ts apps/www/package.json \
+  | grep -nE "$ANTI_PATTERN" >"$DIFF_HIT" 2>/dev/null || true
 set -e
 
 if [[ -s "$HIT_FILE" || -s "$DIFF_HIT" ]]; then
   fail "anti-cheat: focused/skipped/filtered tests or relaxed runner knobs detected"
 fi
-set_guard "antiCheatFocusSkipFilter" "PASS" "no .only/.skip/grep/testIgnore/maxFailures/continue-on-error"
+set_guard "antiCheatFocusSkipFilter" "PASS" "no focused skip or filter knobs"
 
 DELETED_E2E="$EVIDENCE_DIR/deleted-e2e.txt"
 : >"$DELETED_E2E"
@@ -290,8 +296,8 @@ fi
 WWW_DIR="$ROOT/apps/www"
 REPORT_JSON="$EVIDENCE_DIR/playwright-report.json"
 CONFIG_OVERRIDE="$EVIDENCE_DIR/playwright.gate.config.ts"
-WWW_JSON="$(tsx -e 'process.stdout.write(JSON.stringify(process.argv[1]))' "$WWW_DIR")"
-REPORT_JSON_LIT="$(tsx -e 'process.stdout.write(JSON.stringify(process.argv[1]))' "$REPORT_JSON")"
+WWW_JSON="$("${TSX[@]}" -e 'process.stdout.write(JSON.stringify(process.argv[1]))' "$WWW_DIR")"
+REPORT_JSON_LIT="$("${TSX[@]}" -e 'process.stdout.write(JSON.stringify(process.argv[1]))' "$REPORT_JSON")"
 cat >"$CONFIG_OVERRIDE" <<EOF
 import { defineConfig, devices } from "@playwright/test";
 
