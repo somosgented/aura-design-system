@@ -144,6 +144,7 @@ node_modules/
 test-results/
 playwright-report/
 playwright/.cache/
+.verify-gate/
 
 # Turbo
 .turbo
