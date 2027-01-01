@@ -36,7 +36,6 @@ const ROOT_NAME = "ResponsiveDialog";
 
 interface StoreState {
   open: boolean;
-  isMobile: boolean;
 }
 
 interface Store {
@@ -47,6 +46,7 @@ interface Store {
 }
 
 const StoreContext = React.createContext<Store | null>(null);
+const IsMobileContext = React.createContext(false);
 
 function useStore<T>(
   selector: (state: StoreState) => T,
@@ -67,6 +67,10 @@ function useStore<T>(
   return React.useSyncExternalStore(store.subscribe, getSnapshot, getSnapshot);
 }
 
+function useIsMobileVariant() {
+  return React.useContext(IsMobileContext);
+}
+
 interface ResponsiveDialogProps extends React.ComponentProps<typeof Dialog> {
   breakpoint?: number;
 }
@@ -83,7 +87,6 @@ function ResponsiveDialog({
   const listenersRef = useLazyRef(() => new Set<() => void>());
   const stateRef = useLazyRef<StoreState>(() => ({
     open: openProp ?? defaultOpen,
-    isMobile,
   }));
 
   const onOpenChangeRef = useAsRef(onOpenChangeProp);
@@ -117,10 +120,6 @@ function ResponsiveDialog({
     };
   }, [listenersRef, stateRef, onOpenChangeRef]);
 
-  if (stateRef.current.isMobile !== isMobile) {
-    stateRef.current.isMobile = isMobile;
-  }
-
   const open = useStore((state) => state.open, store);
 
   useIsomorphicLayoutEffect(() => {
@@ -136,17 +135,17 @@ function ResponsiveDialog({
     [store]
   );
 
-  if (isMobile) {
-    return (
-      <StoreContext.Provider value={store}>
-        <Drawer open={open} onOpenChange={onOpenChange} {...props} />
-      </StoreContext.Provider>
-    );
-  }
+  const root = isMobile ? (
+    <Drawer open={open} onOpenChange={onOpenChange} {...props} />
+  ) : (
+    <Dialog open={open} onOpenChange={onOpenChange} {...props} />
+  );
 
   return (
     <StoreContext.Provider value={store}>
-      <Dialog open={open} onOpenChange={onOpenChange} {...props} />
+      <IsMobileContext.Provider value={isMobile}>
+        {root}
+      </IsMobileContext.Provider>
     </StoreContext.Provider>
   );
 }
@@ -154,7 +153,7 @@ function ResponsiveDialog({
 function ResponsiveDialogTrigger({
   ...props
 }: React.ComponentProps<typeof DialogTrigger>) {
-  const isMobile = useStore((state) => state.isMobile);
+  const isMobile = useIsMobileVariant();
 
   if (isMobile) {
     return <DrawerTrigger data-variant="drawer" {...props} />;
@@ -166,7 +165,7 @@ function ResponsiveDialogTrigger({
 function ResponsiveDialogClose({
   ...props
 }: React.ComponentProps<typeof DialogClose>) {
-  const isMobile = useStore((state) => state.isMobile);
+  const isMobile = useIsMobileVariant();
 
   if (isMobile) {
     return <DrawerClose data-variant="drawer" {...props} />;
@@ -178,7 +177,7 @@ function ResponsiveDialogClose({
 function ResponsiveDialogPortal({
   ...props
 }: React.ComponentProps<typeof DialogPortal>) {
-  const isMobile = useStore((state) => state.isMobile);
+  const isMobile = useIsMobileVariant();
 
   if (isMobile) {
     return <DrawerPortal data-variant="drawer" {...props} />;
@@ -190,7 +189,7 @@ function ResponsiveDialogPortal({
 function ResponsiveDialogOverlay({
   ...props
 }: React.ComponentProps<typeof DialogOverlay>) {
-  const isMobile = useStore((state) => state.isMobile);
+  const isMobile = useIsMobileVariant();
 
   if (isMobile) {
     return <DrawerOverlay data-variant="drawer" {...props} />;
@@ -203,7 +202,7 @@ function ResponsiveDialogContent({
   className,
   ...props
 }: React.ComponentProps<typeof DialogContent>) {
-  const isMobile = useStore((state) => state.isMobile);
+  const isMobile = useIsMobileVariant();
 
   if (isMobile) {
     return (
@@ -223,7 +222,7 @@ function ResponsiveDialogContent({
 function ResponsiveDialogHeader({
   ...props
 }: React.ComponentProps<typeof DialogHeader>) {
-  const isMobile = useStore((state) => state.isMobile);
+  const isMobile = useIsMobileVariant();
 
   if (isMobile) {
     return <DrawerHeader data-variant="drawer" {...props} />;
@@ -236,7 +235,7 @@ function ResponsiveDialogFooter({
   className,
   ...props
 }: React.ComponentProps<typeof DialogFooter>) {
-  const isMobile = useStore((state) => state.isMobile);
+  const isMobile = useIsMobileVariant();
 
   if (isMobile) {
     return (
@@ -263,7 +262,7 @@ function ResponsiveDialogFooter({
 function ResponsiveDialogTitle({
   ...props
 }: React.ComponentProps<typeof DialogTitle>) {
-  const isMobile = useStore((state) => state.isMobile);
+  const isMobile = useIsMobileVariant();
 
   if (isMobile) {
     return <DrawerTitle data-variant="drawer" {...props} />;
@@ -275,7 +274,7 @@ function ResponsiveDialogTitle({
 function ResponsiveDialogDescription({
   ...props
 }: React.ComponentProps<typeof DialogDescription>) {
-  const isMobile = useStore((state) => state.isMobile);
+  const isMobile = useIsMobileVariant();
 
   if (isMobile) {
     return <DrawerDescription data-variant="drawer" {...props} />;
