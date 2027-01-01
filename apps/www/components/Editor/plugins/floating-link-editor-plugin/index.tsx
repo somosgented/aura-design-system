@@ -35,7 +35,7 @@ import { createPortal } from "react-dom"
 
 import { getSelectedNode } from "./get-selected-node"
 import { setFloatingElemPositionForLinkEditor } from "./set-floating-elem-position-for-link-editor"
-import { sanitizeUrl } from "./url"
+import { getSafeLinkUrl, sanitizeUrl } from "./url"
 import Button from "@/components/ui/Button"
 import { Input } from "@/components/ui/Input"
 
@@ -365,7 +365,10 @@ function useFloatingLinkEditorToolbar(
             const node = getSelectedNode(selection)
             const linkNode = $findMatchingParent(node, $isLinkNode)
             if ($isLinkNode(linkNode) && (payload.metaKey || payload.ctrlKey)) {
-              window.open(linkNode.getURL(), "_blank")
+              const safeUrl = getSafeLinkUrl(linkNode.getURL())
+              if (safeUrl) {
+                window.open(safeUrl, "_blank", "noopener,noreferrer")
+              }
               return true
             }
           }
