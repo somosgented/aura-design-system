@@ -48,6 +48,7 @@ Rules and skills live only under `.agents/`. `.cursor/` must not exist (`pnpm li
 - Always-on process: `.agents/rules/` (`feature-map`, `no-comments`, `design-md`, `agents-md`).
 - Design guardrails: `.agents/skills/aura/` (Aura Keep wins over shadcn skill).
 - Monorepo skills: `aura-constraints`, `aura-verification`.
+- Repo-level engineering/product criteria (not registry-synced): `design-principles`, `project-goals`, `empirical-research`.
 - Consumer skills (registry-synced): `aura`, `aura-forms`, `verify-aura-ui`, `update-feature-map`, `port-component-to-aura`, `generate-brand-images`, `generate-design-md`.
 - Upstream (blueprint / `skills add`, not registry): shadcn, gdp-ts. Do not vendor them into `sync-skills.ts`.
 
